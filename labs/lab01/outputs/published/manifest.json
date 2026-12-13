@@ -1,88 +1,88 @@
 {
-  "generated_at_utc": "2026-12-13T03:55:26.325528+00:00",
+  "generated_at_utc": "2026-12-13T04:10:20.441620+00:00",
   "selection_policy": "explicit_run_ids_only",
   "selected_runs": {
-    "lab01": "run_20261213T035501Z"
+    "lab01": "run_20261213T040958Z"
   },
   "file_count": 13,
   "files": [
     {
       "alias": "lab01",
-      "run_id": "run_20261213T035501Z",
+      "run_id": "run_20261213T040958Z",
       "path": "outputs/published/lab01/config.yaml",
       "sha256": "8a4e41698400f02438eeba9a1efe976f3e820bd16279d54ba8403c4943dc542a"
     },
     {
       "alias": "lab01",
-      "run_id": "run_20261213T035501Z",
+      "run_id": "run_20261213T040958Z",
       "path": "outputs/published/lab01/environment_snapshot.json",
-      "sha256": "e48c01e57893803f1d3afa8550cd7566951321bc066109a7bdb9eefba2f8be7c"
+      "sha256": "d53a5c7803a7f63945e7a4ee306d11b79ae4429274c214ab578a827fab57e519"
     },
     {
       "alias": "lab01",
-      "run_id": "run_20261213T035501Z",
+      "run_id": "run_20261213T040958Z",
       "path": "outputs/published/lab01/provenance.json",
-      "sha256": "9ccea8a78f089deed220392ef754bcf4e572f814f541d25ee7562266595f461f"
+      "sha256": "81eebeac429ec85450f26181c08fdf934610d0cf7abb98b6282bf1568c8cf3e6"
     },
     {
       "alias": "lab01",
-      "run_id": "run_20261213T035501Z",
+      "run_id": "run_20261213T040958Z",
       "path": "outputs/published/lab01/plots/01_airpassengers_overview.png",
-      "sha256": "7827ddbf8b26116e5f1252cf14f778899cc03120766ab499ca068efeaa6e304a"
+      "sha256": "93df3048909242e49e70de82def6f697bad688465014deb82492a5e9abc51afd"
     },
     {
       "alias": "lab01",
-      "run_id": "run_20261213T035501Z",
+      "run_id": "run_20261213T040958Z",
       "path": "outputs/published/lab01/plots/02_acf_pacf_airpassengers.png",
-      "sha256": "4cd31b7c488b1f42a68257c162e6013fd7f23b37448aeadf5639cef4eeac167a"
+      "sha256": "843e2e4c7cf26e60df0a393a8604eeaf728dee302a424eb05250b4e353b7be08"
     },
     {
       "alias": "lab01",
-      "run_id": "run_20261213T035501Z",
+      "run_id": "run_20261213T040958Z",
       "path": "outputs/published/lab01/plots/03_white_noise_vs_airpassengers_acf.png",
-      "sha256": "0cbcc15188c050eb0f7e01a553ccb9c9eee354a8dd19327f1370f03b1b249ae9"
+      "sha256": "d282a6e9f109de41925c0913dfad9d28a7fbb96ffa86085066f7b42543860b33"
     },
     {
       "alias": "lab01",
-      "run_id": "run_20261213T035501Z",
+      "run_id": "run_20261213T040958Z",
       "path": "outputs/published/lab01/plots/04_decomposition_stl.png",
-      "sha256": "b3a59a105ffcad7a8bf65454c7b3fd3484f5bc18c8ab794e9049453dd8a3799d"
+      "sha256": "e330aad64ad73615a455a2602689291003bf3c82ff67e318e495519c3cb36dc7"
     },
     {
       "alias": "lab01",
-      "run_id": "run_20261213T035501Z",
+      "run_id": "run_20261213T040958Z",
       "path": "outputs/published/lab01/plots/04b_decomposition_classical.png",
-      "sha256": "7d855c102c43ce3638e88b7bd62a5911e14926a48a27a99e880c5fa76e3cacbf"
+      "sha256": "08199d31fe142f95cd5e669fa5368f2434e0d7e89ab71b67a926d63efb5042cc"
     },
     {
       "alias": "lab01",
-      "run_id": "run_20261213T035501Z",
+      "run_id": "run_20261213T040958Z",
       "path": "outputs/published/lab01/plots/05_data_quality_missing_outliers.png",
-      "sha256": "9563cef530485074719688d076f9c0337083cf18da6befd4d9ea75f30382e599"
+      "sha256": "c7f8dd5270c4924aac26fc1c8b294675251935edb7f04aad3df41b60ae55838d"
     },
     {
       "alias": "lab01",
-      "run_id": "run_20261213T035501Z",
+      "run_id": "run_20261213T040958Z",
       "path": "outputs/published/lab01/plots/06_rolling_mean_std.png",
-      "sha256": "0b74cd1926aa7b57fb6232ccb4255b3818eab25c6e4654830be335161d59d64a"
+      "sha256": "11755c357c901bf1951777b39e60144d9090e21d85ac5672c9efc54f530a4298"
     },
     {
       "alias": "lab01",
-      "run_id": "run_20261213T035501Z",
+      "run_id": "run_20261213T040958Z",
       "path": "outputs/published/lab01/plots/07_seasonal_monthly_plot.png",
-      "sha256": "ce2e2e1871368fbd1aad15e3d3437203a4be01833a722f152e43d2f762a880e8"
+      "sha256": "82f8d1f9079f1180ab7c2ac4a46e8bbb486fb1cb45ce5264fcd8a702846a2638"
     },
     {
       "alias": "lab01",
-      "run_id": "run_20261213T035501Z",
+      "run_id": "run_20261213T040958Z",
       "path": "outputs/published/lab01/plots/08_seasonality_heatmap.png",
-      "sha256": "0c915db16c22b6040cb1d6337e082633c7a397388e709e5fca38aa55b0a65ab6"
+      "sha256": "c3fcbde7a10e350809475ee5dbd2bbb191fc404c05f1ae1128bf2516d2a8c7d7"
     },
     {
       "alias": "lab01",
-      "run_id": "run_20261213T035501Z",
+      "run_id": "run_20261213T040958Z",
       "path": "outputs/published/lab01/metrics/summary.json",
-      "sha256": "c86fcbd2dd8f8b337576def7ff4410fe7cc27c47cea07e898fbe842347b025ed"
+      "sha256": "b35b386aa02490b0f76f13a84ee927aeab3538eadff28be90d1e67ae392b0789"
     }
   ]
 }

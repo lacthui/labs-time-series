@@ -25,15 +25,15 @@ from typing import Dict, List, Optional
 # ==============================================================================
 PROJECT_CONFIG = {
     "project_name": "lab01",
-    "title": "Bao Cao Nghiem Thu Ky Thuat - Lab 1 Time-Series EDA",
-    "subtitle": "ACF/PACF, White Noise, STL/Classical Decomposition, Data Quality & Visualization",
+    "title": "Báo Cáo Nghiệm Thu Kỹ Thuật - Lab 1: Phân Tích Chuỗi Thời Gian (EDA)",
+    "subtitle": "ACF/PACF, Kiểm tra White Noise, Phân rã STL/Classical, Chất lượng Dữ liệu & Trực quan hóa Mùa vụ",
     "author": "Author",
     "python_ver": "Python >=3.10",
     "framework_ver": "Clean Architecture L0-L4",
-    "dataset_info": "AirPassengers (144M) & White Noise (1000)",
-    "test_passed": "16/16 PyTest Passed",
-    "primary_metric": "ACF Lag1: 0.948 | WN Exceed: 2.5%",
-    "footer_org": "lab01 Technical Report - Time-Series Labs",
+    "dataset_info": "AirPassengers (144 tháng) & White Noise (1000 điểm)",
+    "test_passed": "16/16 PyTest Đạt Chuẩn",
+    "primary_metric": "ACF Lag 1: 0.948 | White Noise Vượt Ngưỡng: 2.5%",
+    "footer_org": "Lab 1 Technical Report - Time-Series Labs",
 }
 
 STEP_GRADIENTS = [
@@ -46,12 +46,12 @@ STEP_GRADIENTS = [
 ]
 
 PIPELINE_STEPS = [
-    {"num": "01", "title": "1. Tong Quan & ACF/PACF", "desc": "Tai AirPassengers (144) & ACF/PACF 40 lags", "anchor": "#section-eda"},
-    {"num": "02", "title": "2. Kiem Tra White Noise", "desc": "Sinh 1000 diem N(0,1) & nguong tin cay 95%", "anchor": "#section-whitenoise"},
-    {"num": "03", "title": "3. Phan Ra Chuoi", "desc": "STL & Classical Multiplicative (period=12)", "anchor": "#section-decomposition"},
-    {"num": "04", "title": "4. Chat Luong Du Lieu", "desc": "ffill / interpolate & Z-score / IQR outliers", "anchor": "#section-quality"},
-    {"num": "05", "title": "5. Truc Quan Hoa Mua Vu", "desc": "Rolling (w=12), Seasonal plot & Heatmap", "anchor": "#section-visualization"},
-    {"num": "06", "title": "6. Ket Luan & QA", "desc": "Danh gia kha nang du bao & 16/16 PyTest", "anchor": "#section-qa"},
+    {"num": "01", "title": "1. Tổng Quan & ACF/PACF", "desc": "Nạp AirPassengers (144) & ACF/PACF 40 lags", "anchor": "#section-eda"},
+    {"num": "02", "title": "2. Kiểm Tra White Noise", "desc": "Sinh 1000 điểm N(0,1) & ngưỡng tin cậy 95%", "anchor": "#section-whitenoise"},
+    {"num": "03", "title": "3. Phân Rã Chuỗi", "desc": "STL & Classical Multiplicative (period=12)", "anchor": "#section-decomposition"},
+    {"num": "04", "title": "4. Chất Lượng Dữ Liệu", "desc": "ffill / interpolate & Z-score / IQR outliers", "anchor": "#section-quality"},
+    {"num": "05", "title": "5. Trực Quan Hóa Mùa Vụ", "desc": "Rolling (w=12), Seasonal plot & Heatmap", "anchor": "#section-visualization"},
+    {"num": "06", "title": "6. Kết Luận & QA", "desc": "Đánh giá khả năng dự báo & 16/16 PyTest", "anchor": "#section-qa"},
 ]
 
 
@@ -91,7 +91,7 @@ def _render_single_image_card(
     <figure class="image-card">
         <div class="image-card-img-wrap" onclick="openModal(this)">
             <img src="{html.escape(img_path)}" alt="{safe_title}" loading="lazy">
-            <span class="zoom-hint">Phong to [Zoom] &nearr;</span>
+            <span class="zoom-hint">Phóng to [Zoom] &nearr;</span>
         </div>
         <figcaption class="image-card-caption">
             <div class="image-card-header">
@@ -207,17 +207,17 @@ def render_data_integrity_section(audit_rows: List[Dict], struct_rows: List[Dict
 
     return f"""
     <div class="subsection-title">
-        <span>Kiem Toan Tinh Toan Ven Du Lieu & Chong Ro Ri (Data Integrity Audit)</span>
+        <span>Kiểm Toán Tính Toàn Vẹn Dữ Liệu &amp; Chống Rò Rỉ (Data Integrity Audit)</span>
         <span class="badge badge-info">CORE EDA &bull; VERIFIED</span>
     </div>
     <div class="table-responsive">
         <table>
             <thead>
                 <tr>
-                    <th>Hang Muc Kiem Tra</th>
-                    <th>Ket Qua Mong Doi</th>
-                    <th>Thuc Te Do Dac</th>
-                    <th style="text-align: center;">Trang Thai</th>
+                    <th>Hạng Mục Kiểm Tra</th>
+                    <th>Kết Quả Mong Đợi</th>
+                    <th>Thực Tế Đo Đạc</th>
+                    <th style="text-align: center;">Trạng Thái</th>
                 </tr>
             </thead>
             <tbody>{audit_tbody}</tbody>
@@ -227,17 +227,17 @@ def render_data_integrity_section(audit_rows: List[Dict], struct_rows: List[Dict
         <table>
             <thead>
                 <tr>
-                    <th>Phan Vung Du Lieu</th>
-                    <th>So Luong Mau</th>
-                    <th>Kich Thuoc / Shape</th>
-                    <th>Kieu Du Lieu</th>
-                    <th>Ghi Chu</th>
+                    <th>Phân Vùng / Tập Dữ Liệu</th>
+                    <th>Số Lượng Mẫu</th>
+                    <th>Kích Thước / Shape</th>
+                    <th>Kiểu Dữ Liệu</th>
+                    <th>Ghi Chú</th>
                 </tr>
             </thead>
             <tbody>{struct_tbody}</tbody>
         </table>
     </div>
-    {render_code_drawer("Ma nguon kiem toan tinh toan ven & ranh gioi split", code_example)}
+    {render_code_drawer("Mã nguồn kiểm toán tính toàn vẹn &amp; cấu trúc chuỗi", code_example)}
     """
 
 
@@ -271,8 +271,8 @@ HTML_PAGE_TEMPLATE = """<!DOCTYPE html>
         }}
         * {{ box-sizing: border-box; margin: 0; padding: 0; }}
         html {{ scroll-behavior: smooth; }}
-        body {{ font-family: var(--font-sans); background-color: var(--primary-bg); color: var(--text-dark); line-height: 1.6; padding: 2.5rem 1rem; }}
-        .container {{ max-width: 1200px; margin: 0 auto; }}
+        body {{ font-family: var(--font-sans); background-color: var(--primary-bg); color: var(--text-dark); line-height: 1.6; padding: 1.5rem 2vw; }}
+        .container {{ width: 100%; max-width: 96vw; margin: 0 auto; }}
         header {{ background: linear-gradient(135deg, #1e3a8a 0%, #0369a1 100%); color: #ffffff; padding: 2.5rem 2.25rem; border-radius: 16px; margin-bottom: 2.25rem; box-shadow: var(--shadow-lg); border-bottom: 4px solid var(--accent); }}
         header h1 {{ font-size: 2rem; font-weight: 800; margin-bottom: 0.5rem; letter-spacing: -0.02em; }}
         header h2 {{ font-size: 1.15rem; font-weight: 400; opacity: 0.92; margin-bottom: 1.5rem; }}
@@ -293,7 +293,7 @@ HTML_PAGE_TEMPLATE = """<!DOCTYPE html>
         .subsection-title {{ font-size: 1.1rem; font-weight: 700; color: var(--primary); margin: 1.75rem 0 0.9rem; padding-bottom: 0.4rem; border-bottom: 1px dashed var(--border); display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }}
         .image-card {{ background: #ffffff; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin: 1.25rem 0 1.75rem; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }}
         .image-card-img-wrap {{ position: relative; background: #fbfcfe; border-bottom: 1px solid var(--border); cursor: zoom-in; text-align: center; padding: 1rem; }}
-        .image-card img {{ width: 100%; max-height: 460px; object-fit: contain; display: block; margin: 0 auto; }}
+        .image-card img {{ width: 100%; max-height: 620px; object-fit: contain; display: block; margin: 0 auto; }}
         .zoom-hint {{ position: absolute; bottom: 10px; right: 10px; background: rgba(15,23,42,0.75); color: #ffffff; font-size: 0.75rem; font-weight: 600; padding: 0.25rem 0.65rem; border-radius: 6px; opacity: 0; transition: opacity 0.2s ease; pointer-events: none; }}
         .image-card:hover .zoom-hint {{ opacity: 1; }}
         .image-card-caption {{ padding: 1.15rem 1.4rem; }}
@@ -301,9 +301,9 @@ HTML_PAGE_TEMPLATE = """<!DOCTYPE html>
         .image-card-title {{ font-size: 1.02rem; font-weight: 700; }}
         .image-card-takeaway {{ font-size: 0.88rem; color: var(--secondary); margin-bottom: 0.75rem; }}
         .image-card-footer {{ display: flex; flex-wrap: wrap; gap: 1rem; padding-top: 0.6rem; border-top: 1px solid #f1f5f9; font-size: 0.78rem; color: var(--text-muted); }}
-        .grid-2col {{ display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.25rem; }}
-        .grid-3col {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.15rem; }}
-        @media (max-width: 900px) {{ .grid-2col, .grid-3col {{ grid-template-columns: 1fr; }} }}
+        .grid-2col {{ display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; }}
+        .grid-3col {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }}
+        @media (max-width: 1100px) {{ .grid-2col, .grid-3col {{ grid-template-columns: 1fr; }} }}
         .table-responsive {{ overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); margin: 1.25rem 0; }}
         table {{ width: 100%; border-collapse: collapse; font-size: 0.88rem; text-align: left; font-variant-numeric: tabular-nums; }}
         th {{ background: #f8fafc; font-weight: 700; padding: 0.8rem 1rem; border-bottom: 2px solid var(--border); white-space: nowrap; }}
@@ -330,7 +330,7 @@ HTML_PAGE_TEMPLATE = """<!DOCTYPE html>
         <h1>{title}</h1>
         <h2>{subtitle}</h2>
         <div class="meta-badges">
-            <span class="badge">Tac gia: {author}</span>
+            <span class="badge">Tác giả: {author}</span>
             <span class="badge">{python_ver}</span>
             <span class="badge">{framework_ver}</span>
             <span class="badge">{dataset_info}</span>
@@ -341,7 +341,7 @@ HTML_PAGE_TEMPLATE = """<!DOCTYPE html>
 
     <div class="card" id="section-roadmap">
         <div class="card-header">
-            <h3 class="card-title">Lo Trinh Thuc Thi & So Do Tien Trinh</h3>
+            <h3 class="card-title">Lộ Trình Thực Thi &amp; Sơ Đồ Tiến Trình</h3>
             <span class="badge badge-success">Clean Architecture</span>
         </div>
         <div class="pipeline-grid">{stepper_html}</div>
@@ -351,7 +351,7 @@ HTML_PAGE_TEMPLATE = """<!DOCTYPE html>
 
     <footer>
         <p>{footer_org}</p>
-        <p style="margin-top: 0.3rem; font-size: 0.8rem;">Bao cao duoc sinh tu dong tu artifacts da kiem chung trong outputs/published/</p>
+        <p style="margin-top: 0.3rem; font-size: 0.8rem;">Báo cáo được sinh tự động từ artifacts đã kiểm chứng trong outputs/published/</p>
     </footer>
 </div>
 
@@ -440,37 +440,37 @@ def generate_lab01_report(lab_root: Path) -> Path:
     dq = summary["data_quality"]
 
     audit_rows = [
-        {"item": "So quan sat AirPassengers", "expected": "144 thang (1949-1960)", "actual": f"{ds['n_obs']} thang ({ds['start_date']} -> {ds['end_date']})", "status": "PASSED"},
-        {"item": "White Noise ACF vuot nguong 95%", "expected": "<= 5% (khoang 2/40 lags)", "actual": f"{wn['exceed_count']}/40 lags ({wn['exceed_ratio']*100:.1f}%)", "status": "PASSED"},
-        {"item": "Missing sau ffill & interpolate", "expected": "0 gia tri NaN", "actual": f"ffill: {dq['missing_after_ffill']} | interp: {dq['missing_after_interpolate']}", "status": "PASSED"},
-        {"item": "Phat hien Outlier gia lap", "expected": "3 diem ngoai lai", "actual": f"Z-score: {dq['zscore_detected_count']} | IQR: {dq['iqr_detected_count']}", "status": "PASSED"},
+        {"item": "Số quan sát AirPassengers", "expected": "144 tháng (1949-1960)", "actual": f"{ds['n_obs']} tháng ({ds['start_date']} -> {ds['end_date']})", "status": "ĐẠT"},
+        {"item": "White Noise ACF vượt ngưỡng 95%", "expected": "<= 5% (khoảng 2/40 lags)", "actual": f"{wn['exceed_count']}/40 lags ({wn['exceed_ratio']*100:.1f}%)", "status": "ĐẠT"},
+        {"item": "Giá trị thiếu (Missing) sau ffill & interpolate", "expected": "0 giá trị NaN", "actual": f"ffill: {dq['missing_after_ffill']} | nội suy: {dq['missing_after_interpolate']}", "status": "ĐẠT"},
+        {"item": "Phát hiện Outlier giả lập", "expected": "3 điểm ngoại lai", "actual": f"Z-score: {dq['zscore_detected_count']} | IQR: {dq['iqr_detected_count']}", "status": "ĐẠT"},
     ]
     struct_rows = [
-        {"pool": "AirPassengers", "count": str(ds["n_obs"]), "dim": "1D Monthly Series", "dtype": "float64", "notes": f"Min={ds['min']:.0f}, Max={ds['max']:.0f}, Mean={ds['mean']:.2f}"},
-        {"pool": "White Noise", "count": str(wn["n_obs"]), "dim": "1D N(0, 1)", "dtype": "float64", "notes": f"Mean={wn['mean']:.4f}, Std={wn['std']:.4f}"},
+        {"pool": "AirPassengers", "count": str(ds["n_obs"]), "dim": "Chuỗi 1D theo tháng", "dtype": "float64", "notes": f"Min={ds['min']:.0f}, Max={ds['max']:.0f}, Mean={ds['mean']:.2f}"},
+        {"pool": "White Noise", "count": str(wn["n_obs"]), "dim": "Chuỗi 1D N(0, 1)", "dtype": "float64", "notes": f"Mean={wn['mean']:.4f}, Std={wn['std']:.4f}"},
     ]
 
     sec1 = f"""
     <div class="card" id="section-eda">
         <div class="card-header">
-            <h3 class="card-title">Bai 1: Tong Quan Du Lieu & Phan Tich ACF / PACF (40 Lags)</h3>
+            <h3 class="card-title">Bài 1: Tổng Quan Dữ Liệu &amp; Phân Tích ACF / PACF (40 Lags)</h3>
             <span class="badge badge-info">RUN {html.escape(summary['run_id'])}</span>
         </div>
         {render_data_integrity_section(audit_rows, struct_rows, "air_acf = compute_acf_pacf(air_series, nlags=40, alpha=0.05)")}
         {render_duo_cards(
             {
                 "img_path": f"{plots_rel}/{figs['overview']}",
-                "title": "AirPassengers Monthly Series (1949 - 1960)",
-                "tag": "OVERVIEW",
-                "takeaway": f"Chuoi co xu huong tang ro ret tu {ds['min']:.0f} len {ds['max']:.0f} hanh khach kem bien do mua vu mo rong dan theo thoi gian.",
+                "title": "Chuỗi Thời Gian AirPassengers (1949 - 1960)",
+                "tag": "TỔNG QUAN",
+                "takeaway": f"Chuỗi có xu hướng tăng rõ rệt từ {ds['min']:.0f} lên {ds['max']:.0f} hành khách kèm biên độ mùa vụ mở rộng dần theo thời gian.",
                 "footer_items": [f"N={ds['n_obs']}", f"Mean={ds['mean']:.1f}", f"Std={ds['std']:.1f}"],
             },
             {
                 "img_path": f"{plots_rel}/{figs['acf_pacf']}",
-                "title": "ACF & PACF den 40 Lags",
-                "tag": "AUTOCORR",
-                "takeaway": f"40/40 lags ACF vuot nguong 95% (+/-{ac['confidence_bound_95']:.3f}). Lag 1 (ACF={ac['lag1_acf']:.3f}) va Lag 12 (ACF={ac['lag12_acf']:.3f}) noi bat nhat; PACF cat manh sau lag 1-2 va lag mua vu.",
-                "footer_items": [f"Strongest ACF: lag {ac['strongest_acf_lag']}", f"Strongest PACF: lag {ac['strongest_pacf_lag']}"],
+                "title": "Biểu Đồ ACF & PACF đến 40 Lags",
+                "tag": "TỰ TƯƠNG QUAN",
+                "takeaway": f"40/40 lags ACF vượt ngưỡng 95% (+/-{ac['confidence_bound_95']:.3f}). Lag 1 (ACF={ac['lag1_acf']:.3f}) và Lag 12 (ACF={ac['lag12_acf']:.3f}) nổi bật nhất; PACF cắt mạnh sau lag 1-2 và lag mùa vụ.",
+                "footer_items": [f"ACF mạnh nhất: lag {ac['strongest_acf_lag']}", f"PACF mạnh nhất: lag {ac['strongest_pacf_lag']}"],
             },
         )}
     </div>"""
@@ -478,15 +478,15 @@ def generate_lab01_report(lab_root: Path) -> Path:
     sec2 = f"""
     <div class="card" id="section-whitenoise">
         <div class="card-header">
-            <h3 class="card-title">Bai 2: Kiem Tra White Noise (1000 Diem) vs AirPassengers</h3>
-            <span class="badge badge-success">NON-WHITE-NOISE VERIFIED</span>
+            <h3 class="card-title">Bài 2: Kiểm Tra White Noise (1000 Điểm) vs AirPassengers</h3>
+            <span class="badge badge-success">ĐÃ XÁC MINH: KHÔNG PHẢI WHITE NOISE</span>
         </div>
         {render_hero_card(
             f"{plots_rel}/{figs['white_noise_cmp']}",
-            "So sanh ACF: White Noise (N=1000) vs AirPassengers (N=144)",
-            "WHITE NOISE TEST",
-            f"White Noise chi co {wn['exceed_count']}/40 lags ({wn['exceed_ratio']*100:.1f}%) vuot nguong 95% (+/-{wn['confidence_bound_95']:.3f}), chung to cac gia tri doc lap ngau nhien. Nguoc lai, AirPassengers co {ac['significant_acf_count']}/40 lags vuot nguong voi dinh chu ky 12, 24, 36 - khang dinh chuoi mang cau truc du bao duoc.",
-            [f"WN Exceed: {wn['exceed_count']}/40", f"Air Exceed: {ac['significant_acf_count']}/40"],
+            "So Sánh ACF: White Noise (N=1000) vs AirPassengers (N=144)",
+            "KIỂM ĐỊNH WHITE NOISE",
+            f"White Noise chỉ có {wn['exceed_count']}/40 lags ({wn['exceed_ratio']*100:.1f}%) vượt ngưỡng 95% (+/-{wn['confidence_bound_95']:.3f}), chứng tỏ các giá trị độc lập ngẫu nhiên. Ngược lại, AirPassengers có {ac['significant_acf_count']}/40 lags vượt ngưỡng với đỉnh chu kỳ 12, 24, 36 - khẳng định chuỗi mang cấu trúc dự báo được.",
+            [f"White Noise vượt ngưỡng: {wn['exceed_count']}/40", f"AirPassengers vượt ngưỡng: {ac['significant_acf_count']}/40"],
         )}
     </div>"""
 
@@ -495,22 +495,22 @@ def generate_lab01_report(lab_root: Path) -> Path:
     sec3 = f"""
     <div class="card" id="section-decomposition">
         <div class="card-header">
-            <h3 class="card-title">Bai 3: Phan Ra Chuoi Thoi Gian (STL & Classical Multiplicative)</h3>
-            <span class="badge badge-info">PERIOD = 12</span>
+            <h3 class="card-title">Bài 3: Phân Rã Chuỗi Thời Gian (STL &amp; Classical Multiplicative)</h3>
+            <span class="badge badge-info">CHU KỲ = 12 THÁNG</span>
         </div>
         {render_duo_cards(
             {
                 "img_path": f"{plots_rel}/{figs['decomp_stl']}",
-                "title": "STL Decomposition (Robust, period=12)",
+                "title": "Phân Rã STL (Robust, chu kỳ=12)",
                 "tag": "STL",
-                "takeaway": f"Trend tang lien tuc tu {stl['trend_start']:.1f} len {stl['trend_end']:.1f}. Bien do Seasonal dat {stl['seasonal_amplitude']:.1f}. Residual co mean={stl['residual_mean']:.2f}, std={stl['residual_std']:.2f}.",
-                "footer_items": [f"Resid Mean={stl['residual_mean']:.2f}", f"Resid ACF Exceed={stl['residual_acf_exceed_ratio']*100:.1f}%"],
+                "takeaway": f"Trend tăng liên tục từ {stl['trend_start']:.1f} lên {stl['trend_end']:.1f}. Biên độ Seasonal đạt {stl['seasonal_amplitude']:.1f}. Residual có mean={stl['residual_mean']:.2f}, std={stl['residual_std']:.2f}.",
+                "footer_items": [f"Resid Mean={stl['residual_mean']:.2f}", f"Resid ACF vượt ngưỡng={stl['residual_acf_exceed_ratio']*100:.1f}%"],
             },
             {
                 "img_path": f"{plots_rel}/{figs['decomp_classical']}",
-                "title": "Classical Multiplicative Decomposition",
+                "title": "Phân Rã Cổ Điển Dạng Nhân (Classical Multiplicative)",
                 "tag": "MULTIPLICATIVE",
-                "takeaway": f"Mo hinh nhan phu hop voi phuong sai mua vu tang theo trend. Residual dao dong quanh 1.00 (mean={cls['residual_mean']:.4f}, std={cls['residual_std']:.4f}).",
+                "takeaway": f"Mô hình nhân phù hợp với phương sai mùa vụ tăng theo trend. Residual dao động quanh 1.00 (mean={cls['residual_mean']:.4f}, std={cls['residual_std']:.4f}).",
                 "footer_items": [f"Resid Mean={cls['residual_mean']:.4f}", f"Resid Std={cls['residual_std']:.4f}"],
             },
         )}
@@ -519,65 +519,65 @@ def generate_lab01_report(lab_root: Path) -> Path:
     sec4 = f"""
     <div class="card" id="section-quality">
         <div class="card-header">
-            <h3 class="card-title">Bai 4: Kiem Tra & Xu Ly Chat Luong Du Lieu (Missing & Outliers)</h3>
-            <span class="badge badge-success">0 MISSING AFTER IMPUTE</span>
+            <h3 class="card-title">Bài 4: Kiểm Tra &amp; Xử Lý Chất Lượng Dữ Liệu (Missing &amp; Outliers)</h3>
+            <span class="badge badge-success">0 MISSING SAU XỬ LÝ</span>
         </div>
         {render_hero_card(
             f"{plots_rel}/{figs['data_quality']}",
-            "Truoc va Sau Xu Ly Missing (ffill vs interpolate) & Phat Hien Outliers",
-            "DATA QUALITY",
-            f"Sau khi chen {dq['injected_missing']} NaN va {dq['injected_outliers']} outliers gia lap, ca ffill va time interpolation deu dua missing ve 0. Ca Z-score (|z|>3) va IQR (1.5*IQR) deu bat chinh xac {dq['zscore_detected_count']}/{dq['injected_outliers']} outliers.",
-            [f"Missing Before={dq['injected_missing']}", "After ffill=0", "After interp=0", f"Outliers={dq['zscore_detected_count']}/3"],
+            "Trước và Sau Xử Lý Missing (ffill vs interpolate) &amp; Phát Hiện Outliers",
+            "CHẤT LƯỢNG DỮ LIỆU",
+            f"Sau khi chèn {dq['injected_missing']} NaN và {dq['injected_outliers']} outliers giả lập, cả Forward-Fill và Time Interpolation đều đưa missing về 0. Cả Z-score (|z|>3) và IQR (1.5*IQR) đều bắt chính xác {dq['zscore_detected_count']}/{dq['injected_outliers']} outliers.",
+            [f"Missing ban đầu={dq['injected_missing']}", "Sau ffill=0", "Sau nội suy=0", f"Outliers={dq['zscore_detected_count']}/3"],
         )}
     </div>"""
 
     sec5 = f"""
     <div class="card" id="section-visualization">
         <div class="card-header">
-            <h3 class="card-title">Bai 5: Truc Quan Hoa Xu Huong, Bien Dong & Mua Vu</h3>
-            <span class="badge badge-info">ROLLING & HEATMAP</span>
+            <h3 class="card-title">Bài 5: Trực Quan Hóa Xu Hướng, Biến Động &amp; Mùa Vụ</h3>
+            <span class="badge badge-info">ROLLING &amp; HEATMAP</span>
         </div>
-        {render_trio_cards(
-            {
-                "img_path": f"{plots_rel}/{figs['rolling_stats']}",
-                "title": "Rolling Mean & Rolling Std (window=12)",
-                "tag": "STATIONARITY",
-                "takeaway": "Ca Rolling Mean va Rolling Std deu tang theo thoi gian -> chuoi khong dung (non-stationary), can sai phan/log o Lab 2.",
-                "footer_items": ["Window=12 months"],
-            },
+        {render_hero_card(
+            f"{plots_rel}/{figs['rolling_stats']}",
+            "Trung Bình Trượt &amp; Độ Lệch Chuẩn Trượt (window=12 tháng)",
+            "TÍNH DỪNG (STATIONARITY)",
+            "Cả Rolling Mean và Rolling Std đều tăng đều theo thời gian -> khẳng định chuỗi không dừng (non-stationary) cả về kỳ vọng lẫn phương sai, cần biến đổi log/sai phân ở Lab 2.",
+            ["Cửa sổ trượt: 12 tháng"],
+        )}
+        {render_duo_cards(
             {
                 "img_path": f"{plots_rel}/{figs['seasonal_monthly']}",
-                "title": "Seasonal Plot Theo Thang",
-                "tag": "MONTHLY",
-                "takeaway": "Cac nam deu co cung hinh dang chu ky: dinh cao nhat roi vao thang 7 va thang 8, day vao thang 11.",
-                "footer_items": ["Peak: Jul - Aug"],
+                "title": "Biểu Đồ Mùa Vụ Theo Tháng (Seasonal Plot)",
+                "tag": "THEO THÁNG",
+                "takeaway": "Các năm đều có cùng hình dáng chu kỳ: đỉnh cao nhất rơi vào tháng 7 và tháng 8, đáy vào tháng 11.",
+                "footer_items": ["Đỉnh mùa vụ: Tháng 7 - 8"],
             },
             {
                 "img_path": f"{plots_rel}/{figs['heatmap']}",
-                "title": "Seasonality Heatmap (Month x Year)",
+                "title": "Heatmap Mùa Vụ (Tháng x Năm)",
                 "tag": "HEATMAP",
-                "takeaway": "Mau dam dan tu trai sang phai (trend tang qua 12 nam) va dam nhat tai hang thang 7-8 (mua du lich he).",
-                "footer_items": ["1949 -> 1960"],
+                "takeaway": "Màu đậm dần từ trái sang phải (trend tăng qua 12 năm) và đậm nhất tại hàng tháng 7-8 (mùa du lịch hè).",
+                "footer_items": ["Giai đoạn: 1949 -> 1960"],
             },
         )}
     </div>"""
 
     summary_rows = [
-        ["1. Mo ta dataset", f"AirPassengers: {ds['n_obs']} thang ({ds['start_date']} -> {ds['end_date']}), min={ds['min']:.0f}, max={ds['max']:.0f}, mean={ds['mean']:.2f}"],
-        ["2. Kiem tra ACF/PACF", f"40/40 lags ACF vuot nguong 95%; manh nhat tai lag 1 ({ac['lag1_acf']:.3f}) va lag mua vu 12 ({ac['lag12_acf']:.3f})"],
-        ["3. Kiem tra White Noise", f"White Noise N=1000 chi co {wn['exceed_count']}/40 ({wn['exceed_ratio']*100:.1f}%) lags vuot nguong 95%, khac biet hoan toan voi AirPassengers"],
-        ["4. Phan ra chuoi", f"STL cho thay Trend tang ({stl['trend_start']:.1f} -> {stl['trend_end']:.1f}) va mua vu manh (bien do {stl['seasonal_amplitude']:.1f})"],
-        ["5. Chat luong du lieu", f"Phat hien {dq['zscore_detected_count']}/3 outliers; ffill va interpolate xu ly sach {dq['injected_missing']} NaN ve 0"],
-        ["6. Y nghia truc quan hoa", "Rolling mean/std tang dan (chuoi khong dung); Seasonal plot & Heatmap xac nhan dinh thang 7-8"],
-        ["7. Ket luan du bao", "PHU HOP DE DU BAO: Chuoi co trend + seasonality ro ret, khong phai White Noise; khuyen nghi bien doi log/sai phan + SARIMA (Lab 2)"],
+        ["1. Mô tả dataset", f"AirPassengers: {ds['n_obs']} tháng ({ds['start_date']} -> {ds['end_date']}), min={ds['min']:.0f}, max={ds['max']:.0f}, mean={ds['mean']:.2f}"],
+        ["2. Kiểm tra ACF/PACF", f"40/40 lags ACF vượt ngưỡng 95%; mạnh nhất tại lag 1 ({ac['lag1_acf']:.3f}) và lag mùa vụ 12 ({ac['lag12_acf']:.3f})"],
+        ["3. Kiểm tra White Noise", f"White Noise N=1000 chỉ có {wn['exceed_count']}/40 ({wn['exceed_ratio']*100:.1f}%) lags vượt ngưỡng 95%, khác biệt hoàn toàn với AirPassengers"],
+        ["4. Phân rã chuỗi", f"STL cho thấy Trend tăng ({stl['trend_start']:.1f} -> {stl['trend_end']:.1f}) và mùa vụ mạnh (biên độ {stl['seasonal_amplitude']:.1f})"],
+        ["5. Chất lượng dữ liệu", f"Phát hiện {dq['zscore_detected_count']}/3 outliers; ffill và interpolate xử lý sạch {dq['injected_missing']} NaN về 0"],
+        ["6. Ý nghĩa trực quan hóa", "Rolling mean/std tăng dần (chuỗi không dừng); Seasonal plot & Heatmap xác nhận đỉnh tháng 7-8"],
+        ["7. Kết luận dự báo", "PHÙ HỢP ĐỂ DỰ BÁO: Chuỗi có trend + seasonality rõ rệt, không phải White Noise; khuyến nghị biến đổi log/sai phân + SARIMA (Lab 2)"],
     ]
     sec6 = f"""
     <div class="card" id="section-qa">
         <div class="card-header">
-            <h3 class="card-title">Bai 6: Tong Hop Bao Cao & Ket Luan Kha Nang Du Bao</h3>
-            <span class="badge badge-success">FORECAST SUITABLE: YES</span>
+            <h3 class="card-title">Bài 6: Tổng Hợp Báo Cáo &amp; Kết Luận Khả Năng Dự Báo</h3>
+            <span class="badge badge-success">PHÙ HỢP DỰ BÁO: CÓ</span>
         </div>
-        {render_metrics_table(["Hang Muc (Bai Tap 6)", "Ket Qua & Ket Luan Thuc Do"], summary_rows, table_id="lab01-report-table")}
+        {render_metrics_table(["Hạng Mục (Bài Tập 6)", "Kết Quả & Kết Luận Thực Đo"], summary_rows, table_id="lab01-report-table")}
     </div>"""
 
     return build_html_report(lab_root / "report" / "index.html", sec1 + sec2 + sec3 + sec4 + sec5 + sec6)

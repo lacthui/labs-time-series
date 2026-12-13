@@ -7,7 +7,8 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-import numpy as np
+from matplotlib.lines import Line2D
+from matplotlib.patches import Patch
 import pandas as pd
 import seaborn as sns
 from statsmodels.graphics.tsaplots import plot_acf, plot_pacf
@@ -18,13 +19,22 @@ from src.models.decomposition import DecomposeResult
 sns.set_theme(style="whitegrid")
 
 
+def _add_autocorr_legend(ax: plt.Axes, series_label: str) -> None:
+    """Attach explicit legend for statsmodels ACF/PACF plots."""
+    handles = [
+        Line2D([0], [0], color="#1f77b4", marker="o", linestyle="-", linewidth=1.6, label=series_label),
+        Patch(facecolor="#1f77b4", alpha=0.25, label="Dải tin cậy 95% (White Noise)"),
+    ]
+    ax.legend(handles=handles, loc="upper right", fontsize=9, frameon=True)
+
+
 def plot_series_overview(series: pd.Series, save_path: Path | None = None) -> plt.Figure:
-    fig, ax = plt.subplots(figsize=(10, 4))
-    ax.plot(series.index, series.values, color="#0284c7", linewidth=2.0, label="Passengers")
-    ax.set_title("AirPassengers Monthly Series (1949 - 1960)")
-    ax.set_xlabel("Date")
-    ax.set_ylabel("Passengers")
-    ax.legend(loc="upper left")
+    fig, ax = plt.subplots(figsize=(12, 4.8))
+    ax.plot(series.index, series.values, color="#0284c7", linewidth=2.2, label="Số hành khách theo tháng (AirPassengers)")
+    ax.set_title("Biểu đồ Chuỗi Thời Gian AirPassengers (1949 - 1960)", fontsize=13, fontweight="bold")
+    ax.set_xlabel("Thời gian (Tháng)")
+    ax.set_ylabel("Số hành khách")
+    ax.legend(loc="upper left", frameon=True)
     fig.tight_layout()
     if save_path is not None:
         fig.savefig(save_path, dpi=150)
@@ -33,9 +43,17 @@ def plot_series_overview(series: pd.Series, save_path: Path | None = None) -> pl
 
 
 def plot_acf_pacf_pair(series: pd.Series, nlags: int = 40, save_path: Path | None = None) -> plt.Figure:
-    fig, axes = plt.subplots(1, 2, figsize=(12, 4))
-    plot_acf(series.dropna(), lags=nlags, ax=axes[0], title=f"AirPassengers ACF (nlags={nlags})")
-    plot_pacf(series.dropna(), lags=nlags, ax=axes[1], method="ywm", title=f"AirPassengers PACF (nlags={nlags})")
+    fig, axes = plt.subplots(1, 2, figsize=(14, 5))
+    plot_acf(series.dropna(), lags=nlags, ax=axes[0], title=f"Hàm Tự Tương Quan ACF (nlags={nlags})")
+    axes[0].set_xlabel("Độ trễ (Lag)")
+    axes[0].set_ylabel("Hệ số ACF")
+    _add_autocorr_legend(axes[0], "Giá trị ACF")
+
+    plot_pacf(series.dropna(), lags=nlags, ax=axes[1], method="ywm", title=f"Hàm Tự Tương Quan Riêng Phần PACF (nlags={nlags})")
+    axes[1].set_xlabel("Độ trễ (Lag)")
+    axes[1].set_ylabel("Hệ số PACF")
+    _add_autocorr_legend(axes[1], "Giá trị PACF")
+
     fig.tight_layout()
     if save_path is not None:
         fig.savefig(save_path, dpi=150)
@@ -51,9 +69,27 @@ def plot_white_noise_comparison(
     nlags: int = 40,
     save_path: Path | None = None,
 ) -> plt.Figure:
-    fig, axes = plt.subplots(1, 2, figsize=(12, 4))
-    plot_acf(wn_series, lags=nlags, ax=axes[0], title=f"White Noise ACF (exceed={len(wn_res.significant_acf_lags)}/{nlags})")
-    plot_acf(air_series, lags=nlags, ax=axes[1], title=f"AirPassengers ACF (exceed={len(air_res.significant_acf_lags)}/{nlags})")
+    fig, axes = plt.subplots(1, 2, figsize=(14, 5))
+    plot_acf(
+        wn_series,
+        lags=nlags,
+        ax=axes[0],
+        title=f"White Noise N(0,1) ACF (vượt ngưỡng={len(wn_res.significant_acf_lags)}/{nlags})",
+    )
+    axes[0].set_xlabel("Độ trễ (Lag)")
+    axes[0].set_ylabel("Hệ số ACF")
+    _add_autocorr_legend(axes[0], "ACF White Noise")
+
+    plot_acf(
+        air_series,
+        lags=nlags,
+        ax=axes[1],
+        title=f"AirPassengers ACF (vượt ngưỡng={len(air_res.significant_acf_lags)}/{nlags})",
+    )
+    axes[1].set_xlabel("Độ trễ (Lag)")
+    axes[1].set_ylabel("Hệ số ACF")
+    _add_autocorr_legend(axes[1], "ACF AirPassengers")
+
     fig.tight_layout()
     if save_path is not None:
         fig.savefig(save_path, dpi=150)
@@ -62,18 +98,19 @@ def plot_white_noise_comparison(
 
 
 def plot_decomposition_result(res: DecomposeResult, save_path: Path | None = None) -> plt.Figure:
-    fig, axes = plt.subplots(4, 1, figsize=(10, 8), sharex=True)
+    fig, axes = plt.subplots(4, 1, figsize=(12, 9), sharex=True)
     components = [
-        ("Observed", res.observed, "#0f172a"),
-        ("Trend", res.trend, "#0284c7"),
-        ("Seasonal", res.seasonal, "#059669"),
-        ("Residual", res.residual, "#d97706"),
+        ("Observed (Chuỗi gốc)", res.observed, "#0f172a"),
+        ("Trend (Xu hướng)", res.trend, "#0284c7"),
+        ("Seasonal (Mùa vụ)", res.seasonal, "#059669"),
+        ("Residual (Phần dư)", res.residual, "#d97706"),
     ]
     for ax, (label, comp, color) in zip(axes, components):
-        ax.plot(comp.index, comp.values, color=color, linewidth=1.6)
-        ax.set_ylabel(label)
-    axes[0].set_title(f"{res.method.upper()} Decomposition ({res.model}, period={res.period})")
-    axes[-1].set_xlabel("Date")
+        ax.plot(comp.index, comp.values, color=color, linewidth=1.8, label=label)
+        ax.set_ylabel(label.split(" ")[0])
+        ax.legend(loc="upper left", fontsize=9, frameon=True)
+    axes[0].set_title(f"Phân rã {res.method.upper()} ({res.model}, chu kỳ={res.period} tháng)", fontsize=13, fontweight="bold")
+    axes[-1].set_xlabel("Thời gian")
     fig.tight_layout()
     if save_path is not None:
         fig.savefig(save_path, dpi=150)
@@ -88,21 +125,21 @@ def plot_data_quality_before_after(
     outlier_mask: pd.Series,
     save_path: Path | None = None,
 ) -> plt.Figure:
-    fig, axes = plt.subplots(2, 1, figsize=(11, 6.5), sharex=True)
+    fig, axes = plt.subplots(2, 1, figsize=(13, 7.5), sharex=True)
 
-    axes[0].plot(corrupted.index, corrupted.values, color="#64748b", linewidth=1.4, label="Corrupted (with NaNs)")
+    axes[0].plot(corrupted.index, corrupted.values, color="#64748b", linewidth=1.6, label="Chuỗi bị lỗi (có 8 NaN)")
     outliers = corrupted[outlier_mask]
-    axes[0].scatter(outliers.index, outliers.values, color="#dc2626", zorder=5, label=f"Detected Outliers ({len(outliers)})")
-    axes[0].set_title("Before Imputation: Corrupted Series & Detected Outliers")
-    axes[0].set_ylabel("Passengers")
-    axes[0].legend(loc="upper left")
+    axes[0].scatter(outliers.index, outliers.values, color="#dc2626", s=55, zorder=5, label=f"Outliers phát hiện ({len(outliers)} điểm)")
+    axes[0].set_title("Trước khi xử lý: Dữ liệu thiếu (NaN) và Điểm ngoại lai (Outliers)", fontsize=12, fontweight="bold")
+    axes[0].set_ylabel("Số hành khách")
+    axes[0].legend(loc="upper left", frameon=True)
 
-    axes[1].plot(ffill_series.index, ffill_series.values, color="#0284c7", linestyle="--", linewidth=1.5, label="Forward-Fill (ffill)")
-    axes[1].plot(interp_series.index, interp_series.values, color="#059669", linewidth=1.6, alpha=0.85, label="Time Interpolation")
-    axes[1].set_title("After Missing Imputation: Forward-Fill vs Interpolation")
-    axes[1].set_xlabel("Date")
-    axes[1].set_ylabel("Passengers")
-    axes[1].legend(loc="upper left")
+    axes[1].plot(ffill_series.index, ffill_series.values, color="#0284c7", linestyle="--", linewidth=1.8, label="Forward-Fill (ffill)")
+    axes[1].plot(interp_series.index, interp_series.values, color="#059669", linewidth=1.8, alpha=0.85, label="Nội suy thời gian (Time Interpolation)")
+    axes[1].set_title("Sau khi xử lý Missing: So sánh Forward-Fill và Interpolation", fontsize=12, fontweight="bold")
+    axes[1].set_xlabel("Thời gian")
+    axes[1].set_ylabel("Số hành khách")
+    axes[1].legend(loc="upper left", frameon=True)
 
     fig.tight_layout()
     if save_path is not None:
@@ -112,14 +149,14 @@ def plot_data_quality_before_after(
 
 
 def plot_rolling_statistics(rolling_df: pd.DataFrame, window: int = 12, save_path: Path | None = None) -> plt.Figure:
-    fig, ax = plt.subplots(figsize=(10, 4))
-    ax.plot(rolling_df.index, rolling_df["value"], color="#64748b", alpha=0.7, label="Observed")
-    ax.plot(rolling_df.index, rolling_df["rolling_mean"], color="#0284c7", linewidth=2.0, label=f"Rolling Mean (w={window})")
-    ax.plot(rolling_df.index, rolling_df["rolling_std"], color="#d97706", linewidth=1.8, label=f"Rolling Std (w={window})")
-    ax.set_title(f"Rolling Mean and Standard Deviation (window={window})")
-    ax.set_xlabel("Date")
-    ax.set_ylabel("Passengers")
-    ax.legend(loc="upper left")
+    fig, ax = plt.subplots(figsize=(13, 5))
+    ax.plot(rolling_df.index, rolling_df["value"], color="#64748b", alpha=0.75, linewidth=1.5, label="Chuỗi gốc (Observed)")
+    ax.plot(rolling_df.index, rolling_df["rolling_mean"], color="#0284c7", linewidth=2.2, label=f"Trung bình trượt (Rolling Mean, w={window})")
+    ax.plot(rolling_df.index, rolling_df["rolling_std"], color="#d97706", linewidth=2.0, label=f"Độ lệch chuẩn trượt (Rolling Std, w={window})")
+    ax.set_title(f"Thống kê trượt Rolling Mean & Rolling Std (cửa sổ={window} tháng)", fontsize=13, fontweight="bold")
+    ax.set_xlabel("Thời gian")
+    ax.set_ylabel("Số hành khách")
+    ax.legend(loc="upper left", frameon=True)
     fig.tight_layout()
     if save_path is not None:
         fig.savefig(save_path, dpi=150)
@@ -129,15 +166,15 @@ def plot_rolling_statistics(rolling_df: pd.DataFrame, window: int = 12, save_pat
 
 def plot_seasonal_monthly(series: pd.Series, save_path: Path | None = None) -> plt.Figure:
     df = pd.DataFrame({"value": series.values, "Year": series.index.year, "Month": series.index.month})
-    fig, ax = plt.subplots(figsize=(10, 4.5))
+    fig, ax = plt.subplots(figsize=(12, 5.2))
     palette = sns.color_palette("viridis", n_colors=df["Year"].nunique())
     for (year, grp), color in zip(df.groupby("Year"), palette):
-        ax.plot(grp["Month"], grp["value"], label=str(year), color=color, linewidth=1.5)
+        ax.plot(grp["Month"], grp["value"], marker="o", markersize=3.5, label=str(year), color=color, linewidth=1.7)
     ax.set_xticks(range(1, 13))
-    ax.set_title("Seasonal Plot by Month (1949 - 1960)")
-    ax.set_xlabel("Month")
-    ax.set_ylabel("Passengers")
-    ax.legend(title="Year", bbox_to_anchor=(1.02, 1), loc="upper left", fontsize=8)
+    ax.set_title("Biểu đồ Mùa Vụ Theo Tháng (Seasonal Plot 1949 - 1960)", fontsize=13, fontweight="bold")
+    ax.set_xlabel("Tháng trong năm")
+    ax.set_ylabel("Số hành khách")
+    ax.legend(title="Năm", bbox_to_anchor=(1.02, 1), loc="upper left", fontsize=9, frameon=True)
     fig.tight_layout()
     if save_path is not None:
         fig.savefig(save_path, dpi=150)
@@ -148,11 +185,20 @@ def plot_seasonal_monthly(series: pd.Series, save_path: Path | None = None) -> p
 def plot_seasonality_heatmap(series: pd.Series, save_path: Path | None = None) -> plt.Figure:
     df = pd.DataFrame({"value": series.values, "Year": series.index.year, "Month": series.index.month})
     pivot = df.pivot(index="Month", columns="Year", values="value")
-    fig, ax = plt.subplots(figsize=(10, 5))
-    sns.heatmap(pivot, cmap="YlGnBu", annot=False, linewidths=0.4, ax=ax)
-    ax.set_title("Seasonality Heatmap (Month x Year)")
-    ax.set_xlabel("Year")
-    ax.set_ylabel("Month")
+    fig, ax = plt.subplots(figsize=(12, 5.5))
+    sns.heatmap(
+        pivot,
+        cmap="YlGnBu",
+        annot=True,
+        fmt=".0f",
+        annot_kws={"size": 8},
+        linewidths=0.5,
+        cbar_kws={"label": "Số hành khách (Passengers)"},
+        ax=ax,
+    )
+    ax.set_title("Heatmap Mùa Vụ (Tháng x Năm)", fontsize=13, fontweight="bold")
+    ax.set_xlabel("Năm")
+    ax.set_ylabel("Tháng")
     fig.tight_layout()
     if save_path is not None:
         fig.savefig(save_path, dpi=150)
@@ -176,7 +222,7 @@ def generate_all_figures(
     nlags: int,
     rolling_window: int,
 ) -> Dict[str, str]:
-    """Generate and save all 8 Lab 1 figures into `figures_dir`."""
+    """Generate and save all 9 Lab 1 figures into `figures_dir`."""
     figures_dir.mkdir(parents=True, exist_ok=True)
     paths = {
         "overview": figures_dir / "01_airpassengers_overview.png",
