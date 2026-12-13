@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 260" width="1200" height="260" role="img" aria-label="Time-Series Labs Banner: From Statistical Analysis to Multivariate Deep Learning">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="55%" stop-color="#1E293B"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+    <linearGradient id="lineGrad1" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="50%" stop-color="#22D3EE"/>
+      <stop offset="100%" stop-color="#34D399"/>
+    </linearGradient>
+    <linearGradient id="lineGrad2" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#818CF8" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.75"/>
+    </linearGradient>
+    <linearGradient id="areaGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#22D3EE" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#22D3EE" stop-opacity="0.0"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="260" rx="14" fill="url(#bgGrad)"/>
+
+  <!-- Subtle grid lines -->
+  <g stroke="#334155" stroke-width="1" stroke-dasharray="4 6" opacity="0.45">
+    <line x1="60" y1="60" x2="1140" y2="60"/>
+    <line x1="60" y1="115" x2="1140" y2="115"/>
+    <line x1="60" y1="170" x2="1140" y2="170"/>
+    <line x1="60" y1="220" x2="1140" y2="220"/>
+    <line x1="780" y1="30" x2="780" y2="230"/>
+  </g>
+
+  <!-- Time-series area and curves on the right -->
+  <path d="M 620 220 L 660 185 L 705 198 L 750 155 L 795 168 L 840 120 L 885 135 L 930 90 L 975 108 L 1020 68 L 1065 82 L 1110 48 L 1140 58 L 1140 220 Z" fill="url(#areaGrad)"/>
+  <path d="M 620 198 Q 680 182 740 175 T 860 140 T 980 112 T 1140 76" fill="none" stroke="url(#lineGrad2)" stroke-width="2.5" stroke-dasharray="6 5"/>
+  <polyline points="620,200 660,185 705,198 750,155 795,168 840,120 885,135 930,90 975,108 1020,68 1065,82 1110,48 1140,58" fill="none" stroke="url(#lineGrad1)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Highlight forecast split marker -->
+  <line x1="930" y1="40" x2="930" y2="220" stroke="#F59E0B" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.85"/>
+  <rect x="938" y="42" width="108" height="22" rx="4" fill="#1E293B" stroke="#F59E0B" stroke-width="1"/>
+  <text x="992" y="57" text-anchor="middle" fill="#FBBF24" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600">WALK-FORWARD</text>
+
+  <!-- Data points -->
+  <g fill="#22D3EE" stroke="#0F172A" stroke-width="2">
+    <circle cx="750" cy="155" r="4.5"/>
+    <circle cx="840" cy="120" r="4.5"/>
+    <circle cx="930" cy="90" r="5" fill="#FBBF24"/>
+    <circle cx="1020" cy="68" r="4.5" fill="#34D399"/>
+    <circle cx="1110" cy="48" r="5" fill="#34D399"/>
+  </g>
+
+  <!-- Left Title & Subtitle -->
+  <text x="64" y="88" fill="#38BDF8" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="2">TIME-SERIES ANALYSIS &amp; FORECASTING</text>
+  <text x="64" y="136" fill="#F8FAFC" font-family="Segoe UI, Arial, sans-serif" font-size="38" font-weight="800">Time-Series Labs Monorepo</text>
+  <text x="64" y="174" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="16">Lab 1: EDA &amp; Decomposition  |  Lab 2: ADF &amp; ARIMA/SARIMA</text>
+  <text x="64" y="200" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="16">Lab 3: XGBoost &amp; TimeSeriesSplit  |  Lab 4: VAR, XGBoost &amp; LSTM</text>
+</svg>
