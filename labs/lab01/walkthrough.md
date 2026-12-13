@@ -50,3 +50,17 @@
 | 5. Chất lượng dữ liệu | Dữ liệu gốc sạch (`0` NaN). Khi giả lập `8` NaN và `3` outliers, `ffill`/`interpolate` khôi phục `0` NaN và Z-score/IQR bắt đủ `3/3` outliers. |
 | 6. Ý nghĩa trực quan hóa | Rolling stats chứng minh chuỗi không dừng; Heatmap & Seasonal plot xác định rõ đỉnh du lịch hè (tháng 7–8). |
 | 7. Kết luận dự báo | **RẤT PHÙ HỢP ĐỂ DỰ BÁO:** Chuỗi chứa tín hiệu Trend + Seasonality rõ ràng, không phải White Noise. Khi sang Lab 2, cần áp dụng log-transform/sai phân thường (`d=1`) + sai phân mùa vụ (`D=1, s=12`) và mô hình SARIMA. |
+
+### 3.2. Giải đáp 12 Câu hỏi Lý thuyết & Phân tích Lab 1
+1. **Tự tương quan (Autocorrelation):** Đo tương quan tuyến tính giữa $y_t$ và $y_{t-k}$, giúp nhận diện tính có nhớ, xu hướng và mùa vụ.
+2. **ACF vs PACF & Lag quan trọng:** ACF đo cả tương quan gián tiếp, PACF đo tương quan trực tiếp sau khi khử lag trung gian; lag quan trọng là lag vượt dải tin cậy 95% (lag 1 `0.948`, lag 12 `0.760`).
+3. **White Noise & Cách nhận biết:** Chuỗi ngẫu nhiên $\\mu=0$, $\\sigma^2$ hằng, độc lập; nhận biết khi $\\ge 95\\%$ lag ACF nằm trong dải tin cậy 95% (White Noise `N=1000` chỉ vượt `1/40 = 2.5%`).
+4. **White Noise có dự báo được không?** Không, vì quá khứ độc lập hoàn toàn với tương lai (`ACF ~ 0`).
+5. **Thành phần phân rã:** `Observed`, `Trend` (xu hướng dài hạn), `Seasonal` (chu kỳ lặp 12 tháng), `Residual` (nhiễu còn lại).
+6. **Cộng vs Nhân:** Cộng giả định biên độ mùa vụ không đổi; Nhân có biên độ mùa vụ tăng theo Trend (phù hợp với `AirPassengers`).
+7. **3 lỗi chất lượng phổ biến:** Missing values (`NaN`), Outliers (gai bất thường), và sai/thiếu/trùng mốc `DatetimeIndex`.
+8. **Xử lý Missing:** `ffill`, `bfill` (cục bộ đầu chuỗi) và `interpolate` (`time`/`linear`), tránh dùng mean toàn cục.
+9. **Rolling mean kiểm tra gì?** Kiểm tra sự trôi dạt kỳ vọng cục bộ để đánh giá tính dừng (stationarity).
+10. **ACF nhận biết mùa vụ thế nào?** Xuất hiện các đỉnh nhô cao lặp lại đều đặn tại các lag bội số chu kỳ $s$ (lag 12, 24, 36).
+11. **Residual giống White Noise nghĩa là gì?** Phép phân rã đã trích xuất sạch Trend và Seasonality, không bỏ sót quy luật ẩn.
+12. **Vai trò trực quan hóa:** Phát hiện nhanh xu hướng, mùa vụ, đổi phương sai, NaN và outlier trước khi chọn mô hình.

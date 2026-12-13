@@ -1,7 +1,7 @@
 {
   "selection_policy": "explicit_run_ids_only",
   "selected_runs": {
-    "lab01": "run_20261213T040958Z"
+    "lab01": "run_20261213T042144Z"
   },
   "published_subdir": "outputs/published",
   "sanitize_local_paths": true

@@ -28,6 +28,33 @@ def _add_autocorr_legend(ax: plt.Axes, series_label: str) -> None:
     ax.legend(handles=handles, loc="upper right", fontsize=9, frameon=True)
 
 
+def plot_dataset_distribution(series: pd.Series, save_path: Path | None = None) -> plt.Figure:
+    """Visualize distribution and descriptive summary (Histogram + KDE + Boxplot)."""
+    fig, axes = plt.subplots(1, 2, figsize=(13, 4.5))
+    mean_val = float(series.mean())
+    median_val = float(series.median())
+
+    sns.histplot(series.values, bins=15, kde=True, color="#0284c7", ax=axes[0], label="Tần suất & Đường mật độ KDE")
+    axes[0].axvline(mean_val, color="#dc2626", linestyle="--", linewidth=1.8, label=f"Mean = {mean_val:.1f}")
+    axes[0].axvline(median_val, color="#059669", linestyle="-.", linewidth=1.8, label=f"Median = {median_val:.1f}")
+    axes[0].set_title("Phân phối Giá trị AirPassengers (Histogram + KDE)", fontsize=12, fontweight="bold")
+    axes[0].set_xlabel("Số hành khách")
+    axes[0].set_ylabel("Số tháng (Tần suất)")
+    axes[0].legend(loc="upper right", frameon=True)
+
+    sns.boxplot(x=series.values, color="#38bdf8", ax=axes[1])
+    axes[1].scatter([mean_val], [0], color="#dc2626", zorder=5, s=60, label=f"Mean = {mean_val:.1f}")
+    axes[1].set_title("Biểu đồ Hộp (Boxplot: Min, Q1, Median, Q3, Max)", fontsize=12, fontweight="bold")
+    axes[1].set_xlabel("Số hành khách")
+    axes[1].legend(loc="upper right", frameon=True)
+
+    fig.tight_layout()
+    if save_path is not None:
+        fig.savefig(save_path, dpi=150)
+        plt.close(fig)
+    return fig
+
+
 def plot_series_overview(series: pd.Series, save_path: Path | None = None) -> plt.Figure:
     fig, ax = plt.subplots(figsize=(12, 4.8))
     ax.plot(series.index, series.values, color="#0284c7", linewidth=2.2, label="Số hành khách theo tháng (AirPassengers)")
@@ -225,6 +252,7 @@ def generate_all_figures(
     """Generate and save all 9 Lab 1 figures into `figures_dir`."""
     figures_dir.mkdir(parents=True, exist_ok=True)
     paths = {
+        "dist_summary": figures_dir / "00_dataset_distribution_summary.png",
         "overview": figures_dir / "01_airpassengers_overview.png",
         "acf_pacf": figures_dir / "02_acf_pacf_airpassengers.png",
         "white_noise_cmp": figures_dir / "03_white_noise_vs_airpassengers_acf.png",
@@ -236,6 +264,7 @@ def generate_all_figures(
         "heatmap": figures_dir / "08_seasonality_heatmap.png",
     }
 
+    plot_dataset_distribution(air_series, save_path=paths["dist_summary"])
     plot_series_overview(air_series, save_path=paths["overview"])
     plot_acf_pacf_pair(air_series, nlags=nlags, save_path=paths["acf_pacf"])
     plot_white_noise_comparison(wn_series, air_series, wn_acf, air_acf, nlags=nlags, save_path=paths["white_noise_cmp"])

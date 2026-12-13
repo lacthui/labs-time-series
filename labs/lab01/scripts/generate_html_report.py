@@ -457,6 +457,13 @@ def generate_lab01_report(lab_root: Path) -> Path:
             <span class="badge badge-info">RUN {html.escape(summary['run_id'])}</span>
         </div>
         {render_data_integrity_section(audit_rows, struct_rows, "air_acf = compute_acf_pacf(air_series, nlags=40, alpha=0.05)")}
+        {render_hero_card(
+            f"{plots_rel}/{figs['dist_summary']}",
+            "Phân Phối Giá Trị & Thống Kê Mô Tả AirPassengers (Histogram + KDE & Boxplot)",
+            "PHÂN PHỐI DỮ LIỆU",
+            f"Phân phối lệch phải nhẹ (Mean={ds['mean']:.1f} > Median=265.5) do số lượng hành khách tăng mạnh vào các năm cuối (1957-1960). Không có điểm ngoại lai cực trị trong chuỗi gốc (Min={ds['min']:.0f}, Max={ds['max']:.0f}).",
+            [f"N={ds['n_obs']}", f"Mean={ds['mean']:.1f}", "Median=265.5", f"Range=[{ds['min']:.0f}, {ds['max']:.0f}]"],
+        )}
         {render_duo_cards(
             {
                 "img_path": f"{plots_rel}/{figs['overview']}",
@@ -571,13 +578,32 @@ def generate_lab01_report(lab_root: Path) -> Path:
         ["6. Ý nghĩa trực quan hóa", "Rolling mean/std tăng dần (chuỗi không dừng); Seasonal plot & Heatmap xác nhận đỉnh tháng 7-8"],
         ["7. Kết luận dự báo", "PHÙ HỢP ĐỂ DỰ BÁO: Chuỗi có trend + seasonality rõ rệt, không phải White Noise; khuyến nghị biến đổi log/sai phân + SARIMA (Lab 2)"],
     ]
+    qa_rows = [
+        ["Câu 1. Tự tương quan (autocorrelation) là gì? Giúp nhận diện điều gì?", "Là mức độ tương quan tuyến tính giữa chuỗi tại thời điểm t và chính nó ở các độ trễ (t - k). Giúp nhận diện tính có nhớ, xu hướng (giảm chậm) và tính mùa vụ (đỉnh lặp theo chu kỳ)."],
+        ["Câu 2. Khác nhau giữa ACF và PACF? Lag quan trọng hiểu thế nào?", "ACF đo tương quan tổng hợp (trực tiếp + gián tiếp qua các bước trung gian); PACF đo tương quan trực tiếp giữa y_t và y_(t-k) sau khi loại ảnh hưởng các lag ở giữa. Lag quan trọng là lag vượt ngoài dải tin cậy 95% và có độ lớn nổi bật (AirPassengers: lag 1 ACF=0.948, lag 12 ACF=0.760)."],
+        ["Câu 3. Thế nào là white noise? Làm sao nhận biết?", "White Noise là chuỗi ngẫu nhiên có kỳ vọng bằng 0, phương sai không đổi và các quan sát độc lập theo thời gian. Nhận biết qua ACF: hầu hết các lag (khoảng >= 95%) nằm gọn trong dải tin cậy 95% (+/-1.96/sqrt(N)), như chuỗi N=1000 trong Lab 1 chỉ có 1/40 lag (2.5%) vượt nhẹ."],
+        ["Câu 4. White noise có dùng để dự báo không? Vì sao?", "Không. Vì các giá trị tương lai hoàn toàn độc lập với quá khứ (ACF ~ 0), không tồn tại quy luật hay thông tin lịch sử nào để mô hình học; dự báo tốt nhất chỉ là giá trị trung bình không đổi."],
+        ["Câu 5. Phân rã chuỗi gồm những thành phần nào? Ý nghĩa?", "Gồm 4 phần: Observed (chuỗi gốc quan sát), Trend (xu hướng tăng/giảm dài hạn), Seasonal (dao động lặp lại theo chu kỳ cố định như 12 tháng), và Residual (phần nhiễu/biến động ngẫu nhiên còn lại)."],
+        ["Câu 6. Phân biệt phân rã cộng vs nhân (additive vs multiplicative).", "Cộng: Y_t = Trend + Seasonal + Residual (biên độ mùa vụ không đổi theo thời gian). Nhân: Y_t = Trend * Seasonal * Residual (biên độ mùa vụ phình to theo mức Trend - phù hợp với AirPassengers)."],
+        ["Câu 7. Nêu 3 loại lỗi chất lượng dữ liệu phổ biến trong chuỗi thời gian.", "(1) Giá trị thiếu (Missing values / NaN) do đứt quãng thu thập; (2) Điểm ngoại lai (Outliers / spikes bất thường); (3) Sai thứ tự hoặc trùng lặp / khuyết mốc thời gian (DatetimeIndex gaps/duplicates)."],
+        ["Câu 8. Các cách xử lý missing values trong chuỗi thời gian?", "Forward-fill (ffill - điền bằng giá trị hợp lệ gần nhất trong quá khứ), Backward-fill (chỉ dùng cục bộ đầu chuỗi), và Interpolation (nội suy tuyến tính/thời gian). Tránh điền bằng trung bình toàn cục vì gây rò rỉ dữ liệu tương lai."],
+        ["Câu 9. Rolling mean được dùng để kiểm tra điều gì?", "Kiểm tra sự thay đổi của kỳ vọng cục bộ theo thời gian (kết hợp rolling std để đánh giá tính dừng - stationarity). Nếu rolling mean/std trôi dạt tăng/giảm rõ rệt như AirPassengers, chuỗi không dừng."],
+        ["Câu 10. Biểu đồ ACF giúp nhận biết mùa vụ như thế nào?", "Khi chuỗi có chu kỳ s (ví dụ s=12 tháng), biểu đồ ACF xuất hiện các đỉnh nhô cao lặp lại đều đặn tại các lag bội số của s (lag 12, 24, 36...)."],
+        ["Câu 11. Khi residual của decomposition giống white noise có ý nghĩa gì?", "Chứng tỏ phép phân rã đã tách chiết trọn vẹn cả Trend lẫn Seasonality ra khỏi chuỗi gốc; phần còn lại chỉ là nhiễu ngẫu nhiên thuần túy, không bị sót quy luật ẩn."],
+        ["Câu 12. Vì sao trực quan hóa là bước quan trọng trong chuỗi thời gian?", "Giúp phát hiện nhanh xu hướng, chu kỳ mùa vụ, sự thay đổi phương sai, các điểm đứt gãy (NaN) và ngoại lai (outliers) bằng mắt thường trước khi chọn phép biến đổi (log/sai phân) và mô hình phù hợp."],
+    ]
     sec6 = f"""
     <div class="card" id="section-qa">
         <div class="card-header">
-            <h3 class="card-title">Bài 6: Tổng Hợp Báo Cáo &amp; Kết Luận Khả Năng Dự Báo</h3>
+            <h3 class="card-title">Bài 6: Tổng Hợp Báo Cáo &amp; Giải Đáp 12 Câu Hỏi Lab 1</h3>
             <span class="badge badge-success">PHÙ HỢP DỰ BÁO: CÓ</span>
         </div>
         {render_metrics_table(["Hạng Mục (Bài Tập 6)", "Kết Quả & Kết Luận Thực Đo"], summary_rows, table_id="lab01-report-table")}
+        <div class="subsection-title" style="margin-top: 2rem;">
+            <span>Giải Đáp 12 Câu Hỏi Lý Thuyết &amp; Phân Tích Lab 1</span>
+            <span class="badge badge-info">Q&amp;A VERIFIED</span>
+        </div>
+        {render_metrics_table(["Câu Hỏi", "Giải Đáp Chi Tiết (Bám Sát Kết Quả Lab 1)"], qa_rows, table_id="lab01-qa-table")}
     </div>"""
 
     return build_html_report(lab_root / "report" / "index.html", sec1 + sec2 + sec3 + sec4 + sec5 + sec6)

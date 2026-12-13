@@ -76,6 +76,7 @@
     ]
   },
   "figures": {
+    "dist_summary": "00_dataset_distribution_summary.png",
     "overview": "01_airpassengers_overview.png",
     "acf_pacf": "02_acf_pacf_airpassengers.png",
     "white_noise_cmp": "03_white_noise_vs_airpassengers_acf.png",
@@ -86,5 +87,5 @@
     "seasonal_monthly": "07_seasonal_monthly_plot.png",
     "heatmap": "08_seasonality_heatmap.png"
   },
-  "run_id": "run_20261213T040958Z"
+  "run_id": "run_20261213T042144Z"
 }
