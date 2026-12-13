@@ -293,7 +293,7 @@ HTML_PAGE_TEMPLATE = """<!DOCTYPE html>
         .subsection-title {{ font-size: 1.1rem; font-weight: 700; color: var(--primary); margin: 1.75rem 0 0.9rem; padding-bottom: 0.4rem; border-bottom: 1px dashed var(--border); display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }}
         .image-card {{ background: #ffffff; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin: 1.25rem 0 1.75rem; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }}
         .image-card-img-wrap {{ position: relative; background: #fbfcfe; border-bottom: 1px solid var(--border); cursor: zoom-in; text-align: center; padding: 1rem; }}
-        .image-card img {{ width: 100%; max-height: 620px; object-fit: contain; display: block; margin: 0 auto; }}
+        .image-card img {{ width: 100%; max-height: 760px; object-fit: contain; display: block; margin: 0 auto; }}
         .zoom-hint {{ position: absolute; bottom: 10px; right: 10px; background: rgba(15,23,42,0.75); color: #ffffff; font-size: 0.75rem; font-weight: 600; padding: 0.25rem 0.65rem; border-radius: 6px; opacity: 0; transition: opacity 0.2s ease; pointer-events: none; }}
         .image-card:hover .zoom-hint {{ opacity: 1; }}
         .image-card-caption {{ padding: 1.15rem 1.4rem; }}
@@ -464,21 +464,19 @@ def generate_lab01_report(lab_root: Path) -> Path:
             f"Phân phối lệch phải nhẹ (Mean={ds['mean']:.1f} > Median=265.5) do số lượng hành khách tăng mạnh vào các năm cuối (1957-1960). Không có điểm ngoại lai cực trị trong chuỗi gốc (Min={ds['min']:.0f}, Max={ds['max']:.0f}).",
             [f"N={ds['n_obs']}", f"Mean={ds['mean']:.1f}", "Median=265.5", f"Range=[{ds['min']:.0f}, {ds['max']:.0f}]"],
         )}
-        {render_duo_cards(
-            {
-                "img_path": f"{plots_rel}/{figs['overview']}",
-                "title": "Chuỗi Thời Gian AirPassengers (1949 - 1960)",
-                "tag": "TỔNG QUAN",
-                "takeaway": f"Chuỗi có xu hướng tăng rõ rệt từ {ds['min']:.0f} lên {ds['max']:.0f} hành khách kèm biên độ mùa vụ mở rộng dần theo thời gian.",
-                "footer_items": [f"N={ds['n_obs']}", f"Mean={ds['mean']:.1f}", f"Std={ds['std']:.1f}"],
-            },
-            {
-                "img_path": f"{plots_rel}/{figs['acf_pacf']}",
-                "title": "Biểu Đồ ACF & PACF đến 40 Lags",
-                "tag": "TỰ TƯƠNG QUAN",
-                "takeaway": f"40/40 lags ACF vượt ngưỡng 95% (+/-{ac['confidence_bound_95']:.3f}). Lag 1 (ACF={ac['lag1_acf']:.3f}) và Lag 12 (ACF={ac['lag12_acf']:.3f}) nổi bật nhất; PACF cắt mạnh sau lag 1-2 và lag mùa vụ.",
-                "footer_items": [f"ACF mạnh nhất: lag {ac['strongest_acf_lag']}", f"PACF mạnh nhất: lag {ac['strongest_pacf_lag']}"],
-            },
+        {render_hero_card(
+            f"{plots_rel}/{figs['overview']}",
+            "Chuỗi Thời Gian AirPassengers (1949 - 1960)",
+            "TỔNG QUAN",
+            f"Chuỗi có xu hướng tăng rõ rệt từ {ds['min']:.0f} lên {ds['max']:.0f} hành khách kèm biên độ mùa vụ mở rộng dần theo thời gian.",
+            [f"N={ds['n_obs']}", f"Mean={ds['mean']:.1f}", f"Std={ds['std']:.1f}"],
+        )}
+        {render_hero_card(
+            f"{plots_rel}/{figs['acf_pacf']}",
+            "Biểu Đồ ACF & PACF đến 40 Lags",
+            "TỰ TƯƠNG QUAN",
+            f"40/40 lags ACF vượt ngưỡng 95% (+/-{ac['confidence_bound_95']:.3f}). Lag 1 (ACF={ac['lag1_acf']:.3f}) và Lag 12 (ACF={ac['lag12_acf']:.3f}) nổi bật nhất; PACF cắt mạnh sau lag 1-2 và lag mùa vụ.",
+            [f"ACF mạnh nhất: lag {ac['strongest_acf_lag']}", f"PACF mạnh nhất: lag {ac['strongest_pacf_lag']}"],
         )}
     </div>"""
 
@@ -505,21 +503,19 @@ def generate_lab01_report(lab_root: Path) -> Path:
             <h3 class="card-title">Bài 3: Phân Rã Chuỗi Thời Gian (STL &amp; Classical Multiplicative)</h3>
             <span class="badge badge-info">CHU KỲ = 12 THÁNG</span>
         </div>
-        {render_duo_cards(
-            {
-                "img_path": f"{plots_rel}/{figs['decomp_stl']}",
-                "title": "Phân Rã STL (Robust, chu kỳ=12)",
-                "tag": "STL",
-                "takeaway": f"Trend tăng liên tục từ {stl['trend_start']:.1f} lên {stl['trend_end']:.1f}. Biên độ Seasonal đạt {stl['seasonal_amplitude']:.1f}. Residual có mean={stl['residual_mean']:.2f}, std={stl['residual_std']:.2f}.",
-                "footer_items": [f"Resid Mean={stl['residual_mean']:.2f}", f"Resid ACF vượt ngưỡng={stl['residual_acf_exceed_ratio']*100:.1f}%"],
-            },
-            {
-                "img_path": f"{plots_rel}/{figs['decomp_classical']}",
-                "title": "Phân Rã Cổ Điển Dạng Nhân (Classical Multiplicative)",
-                "tag": "MULTIPLICATIVE",
-                "takeaway": f"Mô hình nhân phù hợp với phương sai mùa vụ tăng theo trend. Residual dao động quanh 1.00 (mean={cls['residual_mean']:.4f}, std={cls['residual_std']:.4f}).",
-                "footer_items": [f"Resid Mean={cls['residual_mean']:.4f}", f"Resid Std={cls['residual_std']:.4f}"],
-            },
+        {render_hero_card(
+            f"{plots_rel}/{figs['decomp_stl']}",
+            "Phân Rã STL (Robust, chu kỳ=12)",
+            "STL",
+            f"Trend tăng liên tục từ {stl['trend_start']:.1f} lên {stl['trend_end']:.1f}. Biên độ Seasonal đạt {stl['seasonal_amplitude']:.1f}. Residual có mean={stl['residual_mean']:.2f}, std={stl['residual_std']:.2f}.",
+            [f"Resid Mean={stl['residual_mean']:.2f}", f"Resid ACF vượt ngưỡng={stl['residual_acf_exceed_ratio']*100:.1f}%"],
+        )}
+        {render_hero_card(
+            f"{plots_rel}/{figs['decomp_classical']}",
+            "Phân Rã Cổ Điển Dạng Nhân (Classical Multiplicative)",
+            "MULTIPLICATIVE",
+            f"Mô hình nhân phù hợp với phương sai mùa vụ tăng theo trend. Residual dao động quanh 1.00 (mean={cls['residual_mean']:.4f}, std={cls['residual_std']:.4f}).",
+            [f"Resid Mean={cls['residual_mean']:.4f}", f"Resid Std={cls['residual_std']:.4f}"],
         )}
     </div>"""
 
@@ -551,21 +547,19 @@ def generate_lab01_report(lab_root: Path) -> Path:
             "Cả Rolling Mean và Rolling Std đều tăng đều theo thời gian -> khẳng định chuỗi không dừng (non-stationary) cả về kỳ vọng lẫn phương sai, cần biến đổi log/sai phân ở Lab 2.",
             ["Cửa sổ trượt: 12 tháng"],
         )}
-        {render_duo_cards(
-            {
-                "img_path": f"{plots_rel}/{figs['seasonal_monthly']}",
-                "title": "Biểu Đồ Mùa Vụ Theo Tháng (Seasonal Plot)",
-                "tag": "THEO THÁNG",
-                "takeaway": "Các năm đều có cùng hình dáng chu kỳ: đỉnh cao nhất rơi vào tháng 7 và tháng 8, đáy vào tháng 11.",
-                "footer_items": ["Đỉnh mùa vụ: Tháng 7 - 8"],
-            },
-            {
-                "img_path": f"{plots_rel}/{figs['heatmap']}",
-                "title": "Heatmap Mùa Vụ (Tháng x Năm)",
-                "tag": "HEATMAP",
-                "takeaway": "Màu đậm dần từ trái sang phải (trend tăng qua 12 năm) và đậm nhất tại hàng tháng 7-8 (mùa du lịch hè).",
-                "footer_items": ["Giai đoạn: 1949 -> 1960"],
-            },
+        {render_hero_card(
+            f"{plots_rel}/{figs['seasonal_monthly']}",
+            "Biểu Đồ Mùa Vụ Theo Tháng (Seasonal Plot)",
+            "THEO THÁNG",
+            "Các năm đều có cùng hình dáng chu kỳ: đỉnh cao nhất rơi vào tháng 7 và tháng 8, đáy vào tháng 11.",
+            ["Đỉnh mùa vụ: Tháng 7 - 8"],
+        )}
+        {render_hero_card(
+            f"{plots_rel}/{figs['heatmap']}",
+            "Heatmap Mùa Vụ (Tháng x Năm)",
+            "HEATMAP",
+            "Màu đậm dần từ trái sang phải (trend tăng qua 12 năm) và đậm nhất tại hàng tháng 7-8 (mùa du lịch hè).",
+            ["Giai đoạn: 1949 -> 1960"],
         )}
     </div>"""
 

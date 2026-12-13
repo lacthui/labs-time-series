@@ -47,7 +47,7 @@
         .subsection-title { font-size: 1.1rem; font-weight: 700; color: var(--primary); margin: 1.75rem 0 0.9rem; padding-bottom: 0.4rem; border-bottom: 1px dashed var(--border); display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
         .image-card { background: #ffffff; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin: 1.25rem 0 1.75rem; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
         .image-card-img-wrap { position: relative; background: #fbfcfe; border-bottom: 1px solid var(--border); cursor: zoom-in; text-align: center; padding: 1rem; }
-        .image-card img { width: 100%; max-height: 620px; object-fit: contain; display: block; margin: 0 auto; }
+        .image-card img { width: 100%; max-height: 760px; object-fit: contain; display: block; margin: 0 auto; }
         .zoom-hint { position: absolute; bottom: 10px; right: 10px; background: rgba(15,23,42,0.75); color: #ffffff; font-size: 0.75rem; font-weight: 600; padding: 0.25rem 0.65rem; border-radius: 6px; opacity: 0; transition: opacity 0.2s ease; pointer-events: none; }
         .image-card:hover .zoom-hint { opacity: 1; }
         .image-card-caption { padding: 1.15rem 1.4rem; }
@@ -220,7 +220,7 @@
 
     </figure>
     
-        <div class="grid-2col">
+        
     <figure class="image-card">
         <div class="image-card-img-wrap" onclick="openModal(this)">
             <img src="../outputs/published/lab01/plots/01_airpassengers_overview.png" alt="Chuỗi Thời Gian AirPassengers (1949 - 1960)" loading="lazy">
@@ -239,6 +239,7 @@
 
     </figure>
     
+        
     <figure class="image-card">
         <div class="image-card-img-wrap" onclick="openModal(this)">
             <img src="../outputs/published/lab01/plots/02_acf_pacf_airpassengers.png" alt="Biểu Đồ ACF &amp; PACF đến 40 Lags" loading="lazy">
@@ -256,7 +257,7 @@
         </figcaption>
 
     </figure>
-    </div>
+    
     </div>
     <div class="card" id="section-whitenoise">
         <div class="card-header">
@@ -288,7 +289,7 @@
             <h3 class="card-title">Bài 3: Phân Rã Chuỗi Thời Gian (STL &amp; Classical Multiplicative)</h3>
             <span class="badge badge-info">CHU KỲ = 12 THÁNG</span>
         </div>
-        <div class="grid-2col">
+        
     <figure class="image-card">
         <div class="image-card-img-wrap" onclick="openModal(this)">
             <img src="../outputs/published/lab01/plots/04_decomposition_stl.png" alt="Phân Rã STL (Robust, chu kỳ=12)" loading="lazy">
@@ -307,6 +308,7 @@
 
     </figure>
     
+        
     <figure class="image-card">
         <div class="image-card-img-wrap" onclick="openModal(this)">
             <img src="../outputs/published/lab01/plots/04b_decomposition_classical.png" alt="Phân Rã Cổ Điển Dạng Nhân (Classical Multiplicative)" loading="lazy">
@@ -324,7 +326,7 @@
         </figcaption>
 
     </figure>
-    </div>
+    
     </div>
     <div class="card" id="section-quality">
         <div class="card-header">
@@ -375,7 +377,7 @@
 
     </figure>
     
-        <div class="grid-2col">
+        
     <figure class="image-card">
         <div class="image-card-img-wrap" onclick="openModal(this)">
             <img src="../outputs/published/lab01/plots/07_seasonal_monthly_plot.png" alt="Biểu Đồ Mùa Vụ Theo Tháng (Seasonal Plot)" loading="lazy">
@@ -394,6 +396,7 @@
 
     </figure>
     
+        
     <figure class="image-card">
         <div class="image-card-img-wrap" onclick="openModal(this)">
             <img src="../outputs/published/lab01/plots/08_seasonality_heatmap.png" alt="Heatmap Mùa Vụ (Tháng x Năm)" loading="lazy">
@@ -411,7 +414,7 @@
         </figcaption>
 
     </figure>
-    </div>
+    
     </div>
     <div class="card" id="section-qa">
         <div class="card-header">
