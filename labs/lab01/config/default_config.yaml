@@ -6,6 +6,9 @@ data:
   raw_dir: data/raw
   processed_dir: data/processed
   target_col: Passengers
+  train_ratio: 0.70
+  val_ratio: 0.15
+  test_ratio: 0.15
   split_strategy: chronological
 training:
   seed: 42
@@ -20,4 +23,8 @@ domain_params:
   seasonal_period: 12
   white_noise_n: 1000
   confidence_alpha: 0.05
+  zscore_threshold: 3.0
+  iqr_multiplier: 1.5
+  missing_inject_count: 8
+  outlier_inject_count: 3
 models: {}
