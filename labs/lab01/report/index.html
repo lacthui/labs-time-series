@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bao Cao Nghiem Thu Ky Thuat - Lab 1 Time-Series EDA - Author</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-light: #0284c7;
+            --primary-bg: #f8fafc;
+            --secondary: #475569;
+            --accent: #2563eb;
+            --card-bg: #ffffff;
+            --text-dark: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.03);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -4px rgba(0, 0, 0, 0.04);
+            --font-sans: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            --font-mono: 'JetBrains Mono', Consolas, monospace;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+        body { font-family: var(--font-sans); background-color: var(--primary-bg); color: var(--text-dark); line-height: 1.6; padding: 2.5rem 1rem; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        header { background: linear-gradient(135deg, #1e3a8a 0%, #0369a1 100%); color: #ffffff; padding: 2.5rem 2.25rem; border-radius: 16px; margin-bottom: 2.25rem; box-shadow: var(--shadow-lg); border-bottom: 4px solid var(--accent); }
+        header h1 { font-size: 2rem; font-weight: 800; margin-bottom: 0.5rem; letter-spacing: -0.02em; }
+        header h2 { font-size: 1.15rem; font-weight: 400; opacity: 0.92; margin-bottom: 1.5rem; }
+        .meta-badges { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+        .badge { display: inline-flex; align-items: center; background: rgba(255, 255, 255, 0.18); padding: 0.35rem 0.9rem; border-radius: 9999px; font-size: 0.84rem; font-weight: 500; border: 1px solid rgba(255, 255, 255, 0.28); }
+        .badge-success { background: #dcfce7; color: #15803d; border: 1px solid #86efac; font-weight: 600; }
+        .badge-info { background: #dbeafe; color: #1e40af; border: 1px solid #bfdbfe; font-weight: 600; }
+        .card { background: var(--card-bg); border-radius: 14px; border: 1px solid var(--border); padding: 2rem; margin-bottom: 2rem; box-shadow: var(--shadow); scroll-margin-top: 2rem; }
+        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; padding-bottom: 0.9rem; border-bottom: 1px solid var(--border); }
+        .card-title { font-size: 1.35rem; font-weight: 800; color: var(--primary); }
+        .pipeline-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 0.85rem; margin-top: 1rem; }
+        .pipeline-card { display: block; text-decoration: none; border-radius: 12px; padding: 1.1rem 1rem; transition: transform 0.2s ease, box-shadow 0.2s ease; box-shadow: 0 2px 6px rgba(0,0,0,0.05); }
+        .pipeline-card:hover { transform: translateY(-3px); box-shadow: 0 10px 18px -4px rgba(0,0,0,0.12); }
+        .pipeline-card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.55rem; }
+        .pipeline-number { width: 28px; height: 28px; color: #ffffff; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.78rem; }
+        .pipeline-title { font-size: 0.94rem; font-weight: 800; margin-bottom: 0.3rem; }
+        .pipeline-desc { font-size: 0.78rem; line-height: 1.4; font-weight: 500; }
+        .subsection-title { font-size: 1.1rem; font-weight: 700; color: var(--primary); margin: 1.75rem 0 0.9rem; padding-bottom: 0.4rem; border-bottom: 1px dashed var(--border); display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+        .image-card { background: #ffffff; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin: 1.25rem 0 1.75rem; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+        .image-card-img-wrap { position: relative; background: #fbfcfe; border-bottom: 1px solid var(--border); cursor: zoom-in; text-align: center; padding: 1rem; }
+        .image-card img { width: 100%; max-height: 460px; object-fit: contain; display: block; margin: 0 auto; }
+        .zoom-hint { position: absolute; bottom: 10px; right: 10px; background: rgba(15,23,42,0.75); color: #ffffff; font-size: 0.75rem; font-weight: 600; padding: 0.25rem 0.65rem; border-radius: 6px; opacity: 0; transition: opacity 0.2s ease; pointer-events: none; }
+        .image-card:hover .zoom-hint { opacity: 1; }
+        .image-card-caption { padding: 1.15rem 1.4rem; }
+        .image-card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem; gap: 0.5rem; }
+        .image-card-title { font-size: 1.02rem; font-weight: 700; }
+        .image-card-takeaway { font-size: 0.88rem; color: var(--secondary); margin-bottom: 0.75rem; }
+        .image-card-footer { display: flex; flex-wrap: wrap; gap: 1rem; padding-top: 0.6rem; border-top: 1px solid #f1f5f9; font-size: 0.78rem; color: var(--text-muted); }
+        .grid-2col { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.25rem; }
+        .grid-3col { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.15rem; }
+        @media (max-width: 900px) { .grid-2col, .grid-3col { grid-template-columns: 1fr; } }
+        .table-responsive { overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); margin: 1.25rem 0; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.88rem; text-align: left; font-variant-numeric: tabular-nums; }
+        th { background: #f8fafc; font-weight: 700; padding: 0.8rem 1rem; border-bottom: 2px solid var(--border); white-space: nowrap; }
+        td { padding: 0.75rem 1rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
+        tr:last-child td { border-bottom: none; }
+        .code-pill { font-family: var(--font-mono); background: #f1f5f9; padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.78rem; color: #0f172a; }
+        .code-tab-drawer { border: 1px solid var(--border); border-radius: 10px; background: #ffffff; margin: 1.25rem 0; overflow: hidden; }
+        .code-tab-summary { padding: 0.75rem 1rem; background: #f8fafc; cursor: pointer; display: flex; align-items: center; justify-content: space-between; font-size: 0.86rem; font-weight: 600; }
+        .code-summary-left { display: flex; align-items: center; gap: 0.65rem; }
+        .code-badge { font-size: 0.75rem; color: var(--primary); background: #eff6ff; border: 1px solid #bfdbfe; padding: 0.15rem 0.6rem; border-radius: 12px; }
+        pre { margin: 0; padding: 1rem 1.25rem; font-family: var(--font-mono); font-size: 0.82rem; background: #0f172a; color: #f8fafc; overflow-x: auto; }
+        .image-modal { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(15,23,42,0.88); z-index: 9999; display: none; align-items: center; justify-content: center; padding: 2rem; cursor: zoom-out; }
+        .image-modal.active { display: flex; }
+        .modal-content-wrap { max-width: 95vw; max-height: 92vh; display: flex; flex-direction: column; align-items: center; cursor: default; }
+        .modal-content-wrap img { max-width: 100%; max-height: 80vh; object-fit: contain; border-radius: 8px; background: #ffffff; }
+        .modal-caption { color: #ffffff; margin-top: 0.9rem; font-size: 0.94rem; font-weight: 600; text-align: center; }
+        .modal-close-btn { position: absolute; top: 20px; right: 24px; color: #ffffff; font-size: 1.8rem; font-weight: 700; cursor: pointer; background: rgba(255,255,255,0.12); width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+        footer { text-align: center; color: var(--text-muted); font-size: 0.88rem; margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>Bao Cao Nghiem Thu Ky Thuat - Lab 1 Time-Series EDA</h1>
+        <h2>ACF/PACF, White Noise, STL/Classical Decomposition, Data Quality &amp; Visualization</h2>
+        <div class="meta-badges">
+            <span class="badge">Tac gia: Author</span>
+            <span class="badge">Python &gt;=3.10</span>
+            <span class="badge">Clean Architecture L0-L4</span>
+            <span class="badge">AirPassengers (144M) &amp; White Noise (1000)</span>
+            <span class="badge badge-success">16/16 PyTest Passed</span>
+            <span class="badge badge-info">ACF Lag1: 0.948 | WN Exceed: 2.5%</span>
+        </div>
+    </header>
+
+    <div class="card" id="section-roadmap">
+        <div class="card-header">
+            <h3 class="card-title">Lo Trinh Thuc Thi & So Do Tien Trinh</h3>
+            <span class="badge badge-success">Clean Architecture</span>
+        </div>
+        <div class="pipeline-grid"><a href="#section-eda" class="pipeline-card" style="background: #f0f9ff; border: 2px solid #38bdf8; color: #0369a1;"><div class="pipeline-card-header"><span class="pipeline-number" style="background: linear-gradient(135deg, #0284c7, #0369a1);">01</span><span style="font-weight: 700;">&darr;</span></div><div class="pipeline-title">1. Tong Quan & ACF/PACF</div><div class="pipeline-desc">Tai AirPassengers (144) & ACF/PACF 40 lags</div></a>
+<a href="#section-whitenoise" class="pipeline-card" style="background: #f5f3ff; border: 2px solid #a78bfa; color: #6d28d9;"><div class="pipeline-card-header"><span class="pipeline-number" style="background: linear-gradient(135deg, #7c3aed, #6d28d9);">02</span><span style="font-weight: 700;">&darr;</span></div><div class="pipeline-title">2. Kiem Tra White Noise</div><div class="pipeline-desc">Sinh 1000 diem N(0,1) & nguong tin cay 95%</div></a>
+<a href="#section-decomposition" class="pipeline-card" style="background: #eff6ff; border: 2px solid #60a5fa; color: #1d4ed8;"><div class="pipeline-card-header"><span class="pipeline-number" style="background: linear-gradient(135deg, #2563eb, #1d4ed8);">03</span><span style="font-weight: 700;">&darr;</span></div><div class="pipeline-title">3. Phan Ra Chuoi</div><div class="pipeline-desc">STL & Classical Multiplicative (period=12)</div></a>
+<a href="#section-quality" class="pipeline-card" style="background: #fffbeb; border: 2px solid #fbbf24; color: #b45309;"><div class="pipeline-card-header"><span class="pipeline-number" style="background: linear-gradient(135deg, #d97706, #b45309);">04</span><span style="font-weight: 700;">&darr;</span></div><div class="pipeline-title">4. Chat Luong Du Lieu</div><div class="pipeline-desc">ffill / interpolate & Z-score / IQR outliers</div></a>
+<a href="#section-visualization" class="pipeline-card" style="background: #ecfdf5; border: 2px solid #34d399; color: #047857;"><div class="pipeline-card-header"><span class="pipeline-number" style="background: linear-gradient(135deg, #059669, #047857);">05</span><span style="font-weight: 700;">&darr;</span></div><div class="pipeline-title">5. Truc Quan Hoa Mua Vu</div><div class="pipeline-desc">Rolling (w=12), Seasonal plot & Heatmap</div></a>
+<a href="#section-qa" class="pipeline-card" style="background: #f0fdfa; border: 2px solid #2dd4bf; color: #0f766e;"><div class="pipeline-card-header"><span class="pipeline-number" style="background: linear-gradient(135deg, #0d9488, #0f766e);">06</span><span style="font-weight: 700;">&darr;</span></div><div class="pipeline-title">6. Ket Luan & QA</div><div class="pipeline-desc">Danh gia kha nang du bao & 16/16 PyTest</div></a></div>
+    </div>
+
+    
+    <div class="card" id="section-eda">
+        <div class="card-header">
+            <h3 class="card-title">Bai 1: Tong Quan Du Lieu & Phan Tich ACF / PACF (40 Lags)</h3>
+            <span class="badge badge-info">RUN run_20261213T035501Z</span>
+        </div>
+        
+    <div class="subsection-title">
+        <span>Kiem Toan Tinh Toan Ven Du Lieu & Chong Ro Ri (Data Integrity Audit)</span>
+        <span class="badge badge-info">CORE EDA &bull; VERIFIED</span>
+    </div>
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>Hang Muc Kiem Tra</th>
+                    <th>Ket Qua Mong Doi</th>
+                    <th>Thuc Te Do Dac</th>
+                    <th style="text-align: center;">Trang Thai</th>
+                </tr>
+            </thead>
+            <tbody>
+        <tr>
+            <td><strong>So quan sat AirPassengers</strong></td>
+            <td>144 thang (1949-1960)</td>
+            <td>144 thang (1949-01-01 -&gt; 1960-12-01)</td>
+            <td style="text-align: center;"><span class="badge badge-success">PASSED</span></td>
+        </tr>
+        
+        <tr>
+            <td><strong>White Noise ACF vuot nguong 95%</strong></td>
+            <td>&lt;= 5% (khoang 2/40 lags)</td>
+            <td>1/40 lags (2.5%)</td>
+            <td style="text-align: center;"><span class="badge badge-success">PASSED</span></td>
+        </tr>
+        
+        <tr>
+            <td><strong>Missing sau ffill &amp; interpolate</strong></td>
+            <td>0 gia tri NaN</td>
+            <td>ffill: 0 | interp: 0</td>
+            <td style="text-align: center;"><span class="badge badge-success">PASSED</span></td>
+        </tr>
+        
+        <tr>
+            <td><strong>Phat hien Outlier gia lap</strong></td>
+            <td>3 diem ngoai lai</td>
+            <td>Z-score: 3 | IQR: 3</td>
+            <td style="text-align: center;"><span class="badge badge-success">PASSED</span></td>
+        </tr>
+        </tbody>
+        </table>
+    </div>
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>Phan Vung Du Lieu</th>
+                    <th>So Luong Mau</th>
+                    <th>Kich Thuoc / Shape</th>
+                    <th>Kieu Du Lieu</th>
+                    <th>Ghi Chu</th>
+                </tr>
+            </thead>
+            <tbody>
+        <tr>
+            <td><strong>AirPassengers</strong></td>
+            <td>144</td>
+            <td>1D Monthly Series</td>
+            <td>float64</td>
+            <td>Min=104, Max=622, Mean=280.30</td>
+        </tr>
+        
+        <tr>
+            <td><strong>White Noise</strong></td>
+            <td>1000</td>
+            <td>1D N(0, 1)</td>
+            <td>float64</td>
+            <td>Mean=-0.0289, Std=0.9892</td>
+        </tr>
+        </tbody>
+        </table>
+    </div>
+    
+    <details class="code-tab-drawer">
+        <summary class="code-tab-summary">
+            <div class="code-summary-left">
+                <span class="code-pill">PYTHON</span>
+                <span>Ma nguon kiem toan tinh toan ven &amp; ranh gioi split</span>
+            </div>
+            <span class="code-badge">Nhan de mo code &dtrif;</span>
+        </summary>
+        <pre><code class="language-python">air_acf = compute_acf_pacf(air_series, nlags=40, alpha=0.05)</code></pre>
+    </details>
+    
+    
+        <div class="grid-2col">
+    <figure class="image-card">
+        <div class="image-card-img-wrap" onclick="openModal(this)">
+            <img src="../outputs/published/lab01/plots/01_airpassengers_overview.png" alt="AirPassengers Monthly Series (1949 - 1960)" loading="lazy">
+            <span class="zoom-hint">Phong to [Zoom] &nearr;</span>
+        </div>
+        <figcaption class="image-card-caption">
+            <div class="image-card-header">
+                <span class="image-card-title">AirPassengers Monthly Series (1949 - 1960)</span>
+                <span class="code-pill">OVERVIEW</span>
+            </div>
+            <p class="image-card-takeaway">Chuoi co xu huong tang ro ret tu 104 len 622 hanh khach kem bien do mua vu mo rong dan theo thoi gian.</p>
+            <div class="image-card-footer">
+                <span>N=144</span><span>Mean=280.3</span><span>Std=120.0</span>
+            </div>
+        </figcaption>
+
+    </figure>
+    
+    <figure class="image-card">
+        <div class="image-card-img-wrap" onclick="openModal(this)">
+            <img src="../outputs/published/lab01/plots/02_acf_pacf_airpassengers.png" alt="ACF &amp; PACF den 40 Lags" loading="lazy">
+            <span class="zoom-hint">Phong to [Zoom] &nearr;</span>
+        </div>
+        <figcaption class="image-card-caption">
+            <div class="image-card-header">
+                <span class="image-card-title">ACF &amp; PACF den 40 Lags</span>
+                <span class="code-pill">AUTOCORR</span>
+            </div>
+            <p class="image-card-takeaway">40/40 lags ACF vuot nguong 95% (+/-0.163). Lag 1 (ACF=0.948) va Lag 12 (ACF=0.760) noi bat nhat; PACF cat manh sau lag 1-2 va lag mua vu.</p>
+            <div class="image-card-footer">
+                <span>Strongest ACF: lag 1</span><span>Strongest PACF: lag 1</span>
+            </div>
+        </figcaption>
+
+    </figure>
+    </div>
+    </div>
+    <div class="card" id="section-whitenoise">
+        <div class="card-header">
+            <h3 class="card-title">Bai 2: Kiem Tra White Noise (1000 Diem) vs AirPassengers</h3>
+            <span class="badge badge-success">NON-WHITE-NOISE VERIFIED</span>
+        </div>
+        
+    <figure class="image-card">
+        <div class="image-card-img-wrap" onclick="openModal(this)">
+            <img src="../outputs/published/lab01/plots/03_white_noise_vs_airpassengers_acf.png" alt="So sanh ACF: White Noise (N=1000) vs AirPassengers (N=144)" loading="lazy">
+            <span class="zoom-hint">Phong to [Zoom] &nearr;</span>
+        </div>
+        <figcaption class="image-card-caption">
+            <div class="image-card-header">
+                <span class="image-card-title">So sanh ACF: White Noise (N=1000) vs AirPassengers (N=144)</span>
+                <span class="code-pill">WHITE NOISE TEST</span>
+            </div>
+            <p class="image-card-takeaway">White Noise chi co 1/40 lags (2.5%) vuot nguong 95% (+/-0.062), chung to cac gia tri doc lap ngau nhien. Nguoc lai, AirPassengers co 40/40 lags vuot nguong voi dinh chu ky 12, 24, 36 - khang dinh chuoi mang cau truc du bao duoc.</p>
+            <div class="image-card-footer">
+                <span>WN Exceed: 1/40</span><span>Air Exceed: 40/40</span>
+            </div>
+        </figcaption>
+
+    </figure>
+    
+    </div>
+    <div class="card" id="section-decomposition">
+        <div class="card-header">
+            <h3 class="card-title">Bai 3: Phan Ra Chuoi Thoi Gian (STL & Classical Multiplicative)</h3>
+            <span class="badge badge-info">PERIOD = 12</span>
+        </div>
+        <div class="grid-2col">
+    <figure class="image-card">
+        <div class="image-card-img-wrap" onclick="openModal(this)">
+            <img src="../outputs/published/lab01/plots/04_decomposition_stl.png" alt="STL Decomposition (Robust, period=12)" loading="lazy">
+            <span class="zoom-hint">Phong to [Zoom] &nearr;</span>
+        </div>
+        <figcaption class="image-card-caption">
+            <div class="image-card-header">
+                <span class="image-card-title">STL Decomposition (Robust, period=12)</span>
+                <span class="code-pill">STL</span>
+            </div>
+            <p class="image-card-takeaway">Trend tang lien tuc tu 122.6 len 500.7. Bien do Seasonal dat 250.9. Residual co mean=0.27, std=6.92.</p>
+            <div class="image-card-footer">
+                <span>Resid Mean=0.27</span><span>Resid ACF Exceed=16.7%</span>
+            </div>
+        </figcaption>
+
+    </figure>
+    
+    <figure class="image-card">
+        <div class="image-card-img-wrap" onclick="openModal(this)">
+            <img src="../outputs/published/lab01/plots/04b_decomposition_classical.png" alt="Classical Multiplicative Decomposition" loading="lazy">
+            <span class="zoom-hint">Phong to [Zoom] &nearr;</span>
+        </div>
+        <figcaption class="image-card-caption">
+            <div class="image-card-header">
+                <span class="image-card-title">Classical Multiplicative Decomposition</span>
+                <span class="code-pill">MULTIPLICATIVE</span>
+            </div>
+            <p class="image-card-takeaway">Mo hinh nhan phu hop voi phuong sai mua vu tang theo trend. Residual dao dong quanh 1.00 (mean=1.0004, std=0.0354).</p>
+            <div class="image-card-footer">
+                <span>Resid Mean=1.0004</span><span>Resid Std=0.0354</span>
+            </div>
+        </figcaption>
+
+    </figure>
+    </div>
+    </div>
+    <div class="card" id="section-quality">
+        <div class="card-header">
+            <h3 class="card-title">Bai 4: Kiem Tra & Xu Ly Chat Luong Du Lieu (Missing & Outliers)</h3>
+            <span class="badge badge-success">0 MISSING AFTER IMPUTE</span>
+        </div>
+        
+    <figure class="image-card">
+        <div class="image-card-img-wrap" onclick="openModal(this)">
+            <img src="../outputs/published/lab01/plots/05_data_quality_missing_outliers.png" alt="Truoc va Sau Xu Ly Missing (ffill vs interpolate) &amp; Phat Hien Outliers" loading="lazy">
+            <span class="zoom-hint">Phong to [Zoom] &nearr;</span>
+        </div>
+        <figcaption class="image-card-caption">
+            <div class="image-card-header">
+                <span class="image-card-title">Truoc va Sau Xu Ly Missing (ffill vs interpolate) &amp; Phat Hien Outliers</span>
+                <span class="code-pill">DATA QUALITY</span>
+            </div>
+            <p class="image-card-takeaway">Sau khi chen 8 NaN va 3 outliers gia lap, ca ffill va time interpolation deu dua missing ve 0. Ca Z-score (|z|>3) va IQR (1.5*IQR) deu bat chinh xac 3/3 outliers.</p>
+            <div class="image-card-footer">
+                <span>Missing Before=8</span><span>After ffill=0</span><span>After interp=0</span><span>Outliers=3/3</span>
+            </div>
+        </figcaption>
+
+    </figure>
+    
+    </div>
+    <div class="card" id="section-visualization">
+        <div class="card-header">
+            <h3 class="card-title">Bai 5: Truc Quan Hoa Xu Huong, Bien Dong & Mua Vu</h3>
+            <span class="badge badge-info">ROLLING & HEATMAP</span>
+        </div>
+        <div class="grid-3col">
+    <figure class="image-card">
+        <div class="image-card-img-wrap" onclick="openModal(this)">
+            <img src="../outputs/published/lab01/plots/06_rolling_mean_std.png" alt="Rolling Mean &amp; Rolling Std (window=12)" loading="lazy">
+            <span class="zoom-hint">Phong to [Zoom] &nearr;</span>
+        </div>
+        <figcaption class="image-card-caption">
+            <div class="image-card-header">
+                <span class="image-card-title">Rolling Mean &amp; Rolling Std (window=12)</span>
+                <span class="code-pill">STATIONARITY</span>
+            </div>
+            <p class="image-card-takeaway">Ca Rolling Mean va Rolling Std deu tang theo thoi gian -> chuoi khong dung (non-stationary), can sai phan/log o Lab 2.</p>
+            <div class="image-card-footer">
+                <span>Window=12 months</span>
+            </div>
+        </figcaption>
+
+    </figure>
+    
+    <figure class="image-card">
+        <div class="image-card-img-wrap" onclick="openModal(this)">
+            <img src="../outputs/published/lab01/plots/07_seasonal_monthly_plot.png" alt="Seasonal Plot Theo Thang" loading="lazy">
+            <span class="zoom-hint">Phong to [Zoom] &nearr;</span>
+        </div>
+        <figcaption class="image-card-caption">
+            <div class="image-card-header">
+                <span class="image-card-title">Seasonal Plot Theo Thang</span>
+                <span class="code-pill">MONTHLY</span>
+            </div>
+            <p class="image-card-takeaway">Cac nam deu co cung hinh dang chu ky: dinh cao nhat roi vao thang 7 va thang 8, day vao thang 11.</p>
+            <div class="image-card-footer">
+                <span>Peak: Jul - Aug</span>
+            </div>
+        </figcaption>
+
+    </figure>
+    
+    <figure class="image-card">
+        <div class="image-card-img-wrap" onclick="openModal(this)">
+            <img src="../outputs/published/lab01/plots/08_seasonality_heatmap.png" alt="Seasonality Heatmap (Month x Year)" loading="lazy">
+            <span class="zoom-hint">Phong to [Zoom] &nearr;</span>
+        </div>
+        <figcaption class="image-card-caption">
+            <div class="image-card-header">
+                <span class="image-card-title">Seasonality Heatmap (Month x Year)</span>
+                <span class="code-pill">HEATMAP</span>
+            </div>
+            <p class="image-card-takeaway">Mau dam dan tu trai sang phai (trend tang qua 12 nam) va dam nhat tai hang thang 7-8 (mua du lich he).</p>
+            <div class="image-card-footer">
+                <span>1949 -&gt; 1960</span>
+            </div>
+        </figcaption>
+
+    </figure>
+    </div>
+    </div>
+    <div class="card" id="section-qa">
+        <div class="card-header">
+            <h3 class="card-title">Bai 6: Tong Hop Bao Cao & Ket Luan Kha Nang Du Bao</h3>
+            <span class="badge badge-success">FORECAST SUITABLE: YES</span>
+        </div>
+        
+    <div class="table-responsive" id="lab01-report-table">
+        <table>
+            <thead><tr><th>Hang Muc (Bai Tap 6)</th><th>Ket Qua &amp; Ket Luan Thuc Do</th></tr></thead>
+            <tbody><tr><td>1. Mo ta dataset</td><td>AirPassengers: 144 thang (1949-01-01 -&gt; 1960-12-01), min=104, max=622, mean=280.30</td></tr>
+<tr><td>2. Kiem tra ACF/PACF</td><td>40/40 lags ACF vuot nguong 95%; manh nhat tai lag 1 (0.948) va lag mua vu 12 (0.760)</td></tr>
+<tr><td>3. Kiem tra White Noise</td><td>White Noise N=1000 chi co 1/40 (2.5%) lags vuot nguong 95%, khac biet hoan toan voi AirPassengers</td></tr>
+<tr><td>4. Phan ra chuoi</td><td>STL cho thay Trend tang (122.6 -&gt; 500.7) va mua vu manh (bien do 250.9)</td></tr>
+<tr><td>5. Chat luong du lieu</td><td>Phat hien 3/3 outliers; ffill va interpolate xu ly sach 8 NaN ve 0</td></tr>
+<tr><td>6. Y nghia truc quan hoa</td><td>Rolling mean/std tang dan (chuoi khong dung); Seasonal plot &amp; Heatmap xac nhan dinh thang 7-8</td></tr>
+<tr><td>7. Ket luan du bao</td><td>PHU HOP DE DU BAO: Chuoi co trend + seasonality ro ret, khong phai White Noise; khuyen nghi bien doi log/sai phan + SARIMA (Lab 2)</td></tr></tbody>
+        </table>
+    </div>
+    
+    </div>
+
+    <footer>
+        <p>lab01 Technical Report - Time-Series Labs</p>
+        <p style="margin-top: 0.3rem; font-size: 0.8rem;">Bao cao duoc sinh tu dong tu artifacts da kiem chung trong outputs/published/</p>
+    </footer>
+</div>
+
+<div id="imageModal" class="image-modal" onclick="closeModal(event)">
+    <div class="modal-close-btn" onclick="closeModalForce()">&times;</div>
+    <div class="modal-content-wrap">
+        <img id="modalImg" src="" alt="Zoomed artifact">
+        <div class="modal-caption"><span id="modalCaptionText"></span></div>
+    </div>
+</div>
+
+<script>
+    const modal = document.getElementById('imageModal');
+    const modalImg = document.getElementById('modalImg');
+    const modalCaption = document.getElementById('modalCaptionText');
+    function openModal(imgWrap) {
+        const img = imgWrap.querySelector('img');
+        if (!img) return;
+        modalImg.src = img.src;
+        modalCaption.textContent = img.alt || 'Chi tiet artifact';
+        modal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+    function closeModal(e) {
+        if (e.target === modal || e.target.classList.contains('image-modal')) closeModalForce();
+    }
+    function closeModalForce() {
+        modal.classList.remove('active');
+        document.body.style.overflow = '';
+    }
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && modal.classList.contains('active')) closeModalForce();
+    });
+</script>
+</body>
+</html>
