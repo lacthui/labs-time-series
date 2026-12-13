@@ -110,7 +110,7 @@
     <div class="card" id="section-eda">
         <div class="card-header">
             <h3 class="card-title">Bài 1: Tổng Quan Dữ Liệu &amp; Phân Tích ACF / PACF (40 Lags)</h3>
-            <span class="badge badge-info">RUN run_20261213T042144Z</span>
+            <span class="badge badge-info">RUN run_20261213T065158Z</span>
         </div>
         
     <div class="subsection-title">
@@ -258,6 +258,25 @@
 
     </figure>
     
+        
+    <figure class="image-card">
+        <div class="image-card-img-wrap" onclick="openModal(this)">
+            <img src="../outputs/published/lab01/plots/02b_lag_scatter_plot.png" alt="Lag Plot: Tương Quan Tuyến Tính y(t) vs y(t-1) và y(t-12)" loading="lazy">
+            <span class="zoom-hint">Phóng to [Zoom] &nearr;</span>
+        </div>
+        <figcaption class="image-card-caption">
+            <div class="image-card-header">
+                <span class="image-card-title">Lag Plot: Tương Quan Tuyến Tính y(t) vs y(t-1) và y(t-12)</span>
+                <span class="code-pill">LAG PLOT</span>
+            </div>
+            <p class="image-card-takeaway">Điểm dữ liệu bám rất sát đường hồi quy tuyến tính tại lag 1 (r = 0.960) và đặc biệt chặt chẽ tại lag 12 cùng kỳ năm trước (r = 0.991).</p>
+            <div class="image-card-footer">
+                <span>Pearson r (lag 1) = 0.960</span><span>Pearson r (lag 12) = 0.991</span>
+            </div>
+        </figcaption>
+
+    </figure>
+    
     </div>
     <div class="card" id="section-whitenoise">
         <div class="card-header">
@@ -322,6 +341,25 @@
             <p class="image-card-takeaway">Mô hình nhân phù hợp với phương sai mùa vụ tăng theo trend. Residual dao động quanh 1.00 (mean=1.0004, std=0.0354).</p>
             <div class="image-card-footer">
                 <span>Resid Mean=1.0004</span><span>Resid Std=0.0354</span>
+            </div>
+        </figcaption>
+
+    </figure>
+    
+        
+    <figure class="image-card">
+        <div class="image-card-img-wrap" onclick="openModal(this)">
+            <img src="../outputs/published/lab01/plots/04c_residual_acf_comparison.png" alt="So Sánh ACF Phần Dư: STL vs Classical Multiplicative" loading="lazy">
+            <span class="zoom-hint">Phóng to [Zoom] &nearr;</span>
+        </div>
+        <figcaption class="image-card-caption">
+            <div class="image-card-header">
+                <span class="image-card-title">So Sánh ACF Phần Dư: STL vs Classical Multiplicative</span>
+                <span class="code-pill">KIỂM TRA PHẦN DƯ</span>
+            </div>
+            <p class="image-card-takeaway">Phần dư của STL sạch hơn rõ rệt (chỉ 16.7% lags vượt dải 95%) so với Classical Multiplicative (62.5% lags vẫn còn sót sóng tự tương quan).</p>
+            <div class="image-card-footer">
+                <span>STL vượt ngưỡng=16.7%</span><span>Classical vượt ngưỡng=62.5%</span>
             </div>
         </figcaption>
 

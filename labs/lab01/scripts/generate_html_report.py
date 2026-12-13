@@ -478,6 +478,13 @@ def generate_lab01_report(lab_root: Path) -> Path:
             f"40/40 lags ACF vượt ngưỡng 95% (+/-{ac['confidence_bound_95']:.3f}). Lag 1 (ACF={ac['lag1_acf']:.3f}) và Lag 12 (ACF={ac['lag12_acf']:.3f}) nổi bật nhất; PACF cắt mạnh sau lag 1-2 và lag mùa vụ.",
             [f"ACF mạnh nhất: lag {ac['strongest_acf_lag']}", f"PACF mạnh nhất: lag {ac['strongest_pacf_lag']}"],
         )}
+        {render_hero_card(
+            f"{plots_rel}/{figs['lag_scatter']}",
+            "Lag Plot: Tương Quan Tuyến Tính y(t) vs y(t-1) và y(t-12)",
+            "LAG PLOT",
+            "Điểm dữ liệu bám rất sát đường hồi quy tuyến tính tại lag 1 (r = 0.960) và đặc biệt chặt chẽ tại lag 12 cùng kỳ năm trước (r = 0.991).",
+            ["Pearson r (lag 1) = 0.960", "Pearson r (lag 12) = 0.991"],
+        )}
     </div>"""
 
     sec2 = f"""
@@ -516,6 +523,13 @@ def generate_lab01_report(lab_root: Path) -> Path:
             "MULTIPLICATIVE",
             f"Mô hình nhân phù hợp với phương sai mùa vụ tăng theo trend. Residual dao động quanh 1.00 (mean={cls['residual_mean']:.4f}, std={cls['residual_std']:.4f}).",
             [f"Resid Mean={cls['residual_mean']:.4f}", f"Resid Std={cls['residual_std']:.4f}"],
+        )}
+        {render_hero_card(
+            f"{plots_rel}/{figs['residual_acf_cmp']}",
+            "So Sánh ACF Phần Dư: STL vs Classical Multiplicative",
+            "KIỂM TRA PHẦN DƯ",
+            f"Phần dư của STL sạch hơn rõ rệt (chỉ {stl['residual_acf_exceed_ratio']*100:.1f}% lags vượt dải 95%) so với Classical Multiplicative ({cls['residual_acf_exceed_ratio']*100:.1f}% lags vẫn còn sót sóng tự tương quan).",
+            [f"STL vượt ngưỡng={stl['residual_acf_exceed_ratio']*100:.1f}%", f"Classical vượt ngưỡng={cls['residual_acf_exceed_ratio']*100:.1f}%"],
         )}
     </div>"""
 

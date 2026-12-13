@@ -18,11 +18,14 @@
 
 ## Section 2 — Methods & Experiment Changelog
 
-### 2.1. Run Thực nghiệm Chuẩn (`run_20261213T035501Z`)
+### 2.1. Run Thực nghiệm Chuẩn (`run_20261213T065158Z`)
 - **Command:** `python -m src.evaluation.pipeline` (trong `labs/lab01/`)
-- **Artifacts xuất bản:** `outputs/published/lab01/metrics/summary.json`, `outputs/published/lab01/plots/*.png`, Notebook `notebooks/lab01_eda.ipynb` (Dual-Mode, đã execute đầy đủ output) và báo cáo trực quan `report/index.html`.
+- **Artifacts xuất bản:** `outputs/published/lab01/metrics/summary.json`, `outputs/published/lab01/plots/*.png` (11 biểu đồ), Notebook `notebooks/lab01_eda.ipynb` (Dual-Mode, đã execute đầy đủ output) và báo cáo trực quan `report/index.html`.
 
 ### 2.2. Diễn giải Hình ảnh & Số liệu Thực đo
+- **Phân phối & Lag Plot (`00_dataset_distribution_summary.png`, `02b_lag_scatter_plot.png`):**
+  - Phân phối `AirPassengers` lệch phải nhẹ (`Mean = 280.3 > Median = 265.5`), chuỗi gốc sạch không có outlier (`Min = 104`, `Max = 622`).
+  - Lag Plot cho thấy tương quan tuyến tính rất mạnh tại lag 1 (`r = 0.960`) và đặc biệt chặt tại lag 12 (`r = 0.991`).
 - **ACF/PACF & White Noise (`03_white_noise_vs_airpassengers_acf.png`):**
   - `White Noise (N=1000)`: `mean = -0.0289`, `std = 0.9892`, ngưỡng tin cậy 95% là `+/-0.0620`. Chỉ có **1/40 lag (`2.5%`, tại lag 1)** vượt nhẹ ngưỡng; 39 lag còn lại nằm gọn trong dải 95%.
   - `AirPassengers (N=144)`: Ngưỡng 95% là `+/-0.1633`. **40/40 lags ACF** đều vượt ngưỡng 95%, giảm chậm theo xu hướng và nổi bật ở **lag 1 (`ACF = 0.9480`)** cùng đỉnh tuần hoàn **lag 12 (`ACF = 0.7604`)**, lag 24, lag 36. PACF cắt mạnh sau lag 1–2 và các lag quanh chu kỳ 12 (`9, 10, 11, 13`).

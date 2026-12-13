@@ -88,6 +88,72 @@ def plot_acf_pacf_pair(series: pd.Series, nlags: int = 40, save_path: Path | Non
     return fig
 
 
+def plot_lag_scatter(series: pd.Series, lags: tuple = (1, 12), save_path: Path | None = None) -> plt.Figure:
+    """Plot y_t vs y_{t-k} scatter plots with linear fit and Pearson correlation."""
+    fig, axes = plt.subplots(1, len(lags), figsize=(13, 5))
+    if len(lags) == 1:
+        axes = [axes]
+    clean = series.dropna().astype(float)
+    for ax, lag in zip(axes, lags):
+        x = clean.shift(lag).dropna()
+        y = clean.loc[x.index]
+        corr = float(x.corr(y))
+        sns.regplot(
+            x=x.values,
+            y=y.values,
+            ax=ax,
+            scatter_kws={"alpha": 0.65, "color": "#0284c7", "s": 35, "label": f"Quan sát (y_t, y_t-{lag})"},
+            line_kws={"color": "#dc2626", "linewidth": 2.0, "label": f"Đường xu hướng tuyến tính (r = {corr:.3f})"},
+        )
+        ax.set_title(f"Lag Plot: y(t) vs y(t - {lag}) | r = {corr:.3f}", fontsize=12, fontweight="bold")
+        ax.set_xlabel(f"Số hành khách tại t - {lag}")
+        ax.set_ylabel("Số hành khách tại t")
+        ax.legend(loc="upper left", frameon=True)
+    fig.tight_layout()
+    if save_path is not None:
+        fig.savefig(save_path, dpi=150)
+        plt.close(fig)
+    return fig
+
+
+def plot_residual_acf_comparison(
+    stl_res: DecomposeResult,
+    cls_res: DecomposeResult,
+    nlags: int = 24,
+    save_path: Path | None = None,
+) -> plt.Figure:
+    """Compare residual ACF between STL and Classical Multiplicative decomposition."""
+    fig, axes = plt.subplots(1, 2, figsize=(14, 5))
+    stl_resid = stl_res.residual.dropna()
+    cls_resid = cls_res.residual.dropna()
+
+    plot_acf(
+        stl_resid,
+        lags=nlags,
+        ax=axes[0],
+        title=f"ACF Phần Dư STL (vượt ngưỡng={stl_res.residual_acf_exceed_ratio * 100:.1f}%)",
+    )
+    axes[0].set_xlabel("Độ trễ (Lag)")
+    axes[0].set_ylabel("Hệ số ACF")
+    _add_autocorr_legend(axes[0], "ACF Residual STL")
+
+    plot_acf(
+        cls_resid,
+        lags=nlags,
+        ax=axes[1],
+        title=f"ACF Phần Dư Classical Multiplicative (vượt ngưỡng={cls_res.residual_acf_exceed_ratio * 100:.1f}%)",
+    )
+    axes[1].set_xlabel("Độ trễ (Lag)")
+    axes[1].set_ylabel("Hệ số ACF")
+    _add_autocorr_legend(axes[1], "ACF Residual Classical")
+
+    fig.tight_layout()
+    if save_path is not None:
+        fig.savefig(save_path, dpi=150)
+        plt.close(fig)
+    return fig
+
+
 def plot_white_noise_comparison(
     wn_series: pd.Series,
     air_series: pd.Series,
@@ -255,9 +321,11 @@ def generate_all_figures(
         "dist_summary": figures_dir / "00_dataset_distribution_summary.png",
         "overview": figures_dir / "01_airpassengers_overview.png",
         "acf_pacf": figures_dir / "02_acf_pacf_airpassengers.png",
+        "lag_scatter": figures_dir / "02b_lag_scatter_plot.png",
         "white_noise_cmp": figures_dir / "03_white_noise_vs_airpassengers_acf.png",
         "decomp_stl": figures_dir / "04_decomposition_stl.png",
         "decomp_classical": figures_dir / "04b_decomposition_classical.png",
+        "residual_acf_cmp": figures_dir / "04c_residual_acf_comparison.png",
         "data_quality": figures_dir / "05_data_quality_missing_outliers.png",
         "rolling_stats": figures_dir / "06_rolling_mean_std.png",
         "seasonal_monthly": figures_dir / "07_seasonal_monthly_plot.png",
@@ -267,9 +335,11 @@ def generate_all_figures(
     plot_dataset_distribution(air_series, save_path=paths["dist_summary"])
     plot_series_overview(air_series, save_path=paths["overview"])
     plot_acf_pacf_pair(air_series, nlags=nlags, save_path=paths["acf_pacf"])
+    plot_lag_scatter(air_series, lags=(1, 12), save_path=paths["lag_scatter"])
     plot_white_noise_comparison(wn_series, air_series, wn_acf, air_acf, nlags=nlags, save_path=paths["white_noise_cmp"])
     plot_decomposition_result(stl_res, save_path=paths["decomp_stl"])
     plot_decomposition_result(cls_res, save_path=paths["decomp_classical"])
+    plot_residual_acf_comparison(stl_res, cls_res, nlags=min(24, nlags), save_path=paths["residual_acf_cmp"])
     plot_data_quality_before_after(corrupted, ffill_series, interp_series, outlier_mask, save_path=paths["data_quality"])
     plot_rolling_statistics(rolling_df, window=rolling_window, save_path=paths["rolling_stats"])
     plot_seasonal_monthly(air_series, save_path=paths["seasonal_monthly"])

@@ -79,13 +79,15 @@
     "dist_summary": "00_dataset_distribution_summary.png",
     "overview": "01_airpassengers_overview.png",
     "acf_pacf": "02_acf_pacf_airpassengers.png",
+    "lag_scatter": "02b_lag_scatter_plot.png",
     "white_noise_cmp": "03_white_noise_vs_airpassengers_acf.png",
     "decomp_stl": "04_decomposition_stl.png",
     "decomp_classical": "04b_decomposition_classical.png",
+    "residual_acf_cmp": "04c_residual_acf_comparison.png",
     "data_quality": "05_data_quality_missing_outliers.png",
     "rolling_stats": "06_rolling_mean_std.png",
     "seasonal_monthly": "07_seasonal_monthly_plot.png",
     "heatmap": "08_seasonality_heatmap.png"
   },
-  "run_id": "run_20261213T042144Z"
+  "run_id": "run_20261213T065158Z"
 }
