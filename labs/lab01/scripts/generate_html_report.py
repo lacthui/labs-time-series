@@ -446,17 +446,28 @@ def generate_lab01_report(lab_root: Path) -> Path:
         {"item": "Phát hiện Outlier giả lập", "expected": "3 điểm ngoại lai", "actual": f"Z-score: {dq['zscore_detected_count']} | IQR: {dq['iqr_detected_count']}", "status": "ĐẠT"},
     ]
     struct_rows = [
-        {"pool": "AirPassengers", "count": str(ds["n_obs"]), "dim": "Chuỗi 1D theo tháng", "dtype": "float64", "notes": f"Min={ds['min']:.0f}, Max={ds['max']:.0f}, Mean={ds['mean']:.2f}"},
+        {"pool": "AirPassengers", "count": str(ds["n_obs"]), "dim": "Chuỗi 1D theo tháng", "dtype": ds.get("dtype", "float64"), "notes": f"Index: {ds.get('index_type', 'DatetimeIndex')}, Non-null: {ds.get('non_null_count', ds['n_obs'])}/{ds['n_obs']}, Min={ds['min']:.0f}, Max={ds['max']:.0f}, Mean={ds['mean']:.2f}"},
         {"pool": "White Noise", "count": str(wn["n_obs"]), "dim": "Chuỗi 1D N(0, 1)", "dtype": "float64", "notes": f"Mean={wn['mean']:.4f}, Std={wn['std']:.4f}"},
+    ]
+    head_table_rows = [[r["Month"], f"{r['Passengers']:.0f}"] for r in ds.get("head", [])]
+    ex1_conclusions = [
+        ["1. Chuỗi có tự tương quan mạnh không?", f"CÓ, RẤT MẠNH. Toàn bộ 40/40 lags ACF đều vượt ngoài dải tin cậy 95% (+/-{ac['confidence_bound_95']:.3f}), riêng lag 1 đạt ACF = {ac['lag1_acf']:.3f}."],
+        ["2. Có xu hướng / mùa vụ thể hiện qua ACF/PACF không?", "CÓ CẢ HAI. ACF giảm rất chậm qua nhiều độ trễ -> dấu hiệu rõ của Xu hướng (Trend); đồng thời ACF nhô đỉnh tuần hoàn tại các lag 12, 24, 36 và PACF có gai mạnh tại lag 12-13 -> dấu hiệu Mùa vụ chu kỳ 12 tháng."],
+        ["3. Lag nào quan trọng nhất?", f"Lag 1 (ACF = {ac['lag1_acf']:.3f}, PACF cao nhất) phản ánh quán tính ngắn hạn tháng trước; và Lag 12 (ACF = {ac['lag12_acf']:.3f}) phản ánh tính chu kỳ cùng kỳ năm trước."],
     ]
 
     sec1 = f"""
     <div class="card" id="section-eda">
         <div class="card-header">
-            <h3 class="card-title">Bài 1: Tổng Quan Dữ Liệu &amp; Phân Tích ACF / PACF (40 Lags)</h3>
+            <h3 class="card-title">Bài 1: Tải Dữ Liệu (head, info, plot) &amp; Phân Tích ACF / PACF (40 Lags)</h3>
             <span class="badge badge-info">RUN {html.escape(summary['run_id'])}</span>
         </div>
-        {render_data_integrity_section(audit_rows, struct_rows, "air_acf = compute_acf_pacf(air_series, nlags=40, alpha=0.05)")}
+        {render_data_integrity_section(audit_rows, struct_rows, "air_df = load_airpassengers('data/raw/airpassengers.csv').to_frame()\nprint(air_df.head(6))\nair_df.info()")}
+        <div class="subsection-title">
+            <span>Xem Trước Dữ Liệu (df.head(6) &amp; df.info())</span>
+            <span class="badge badge-info">144 NON-NULL &bull; DATETIMEINDEX</span>
+        </div>
+        {render_metrics_table(["Tháng (Month - DatetimeIndex)", "Số Hành Khách (Passengers - float64)"], head_table_rows, table_id="lab01-head-table")}
         {render_hero_card(
             f"{plots_rel}/{figs['dist_summary']}",
             "Phân Phối Giá Trị & Thống Kê Mô Tả AirPassengers (Histogram + KDE & Boxplot)",
@@ -485,6 +496,11 @@ def generate_lab01_report(lab_root: Path) -> Path:
             "Điểm dữ liệu bám rất sát đường hồi quy tuyến tính tại lag 1 (r = 0.960) và đặc biệt chặt chẽ tại lag 12 cùng kỳ năm trước (r = 0.991).",
             ["Pearson r (lag 1) = 0.960", "Pearson r (lag 12) = 0.991"],
         )}
+        <div class="subsection-title">
+            <span>Kết Luận Bài Tập 1 (Trả Lời Trực Tiếp 3 Câu Hỏi)</span>
+            <span class="badge badge-success">KẾT LUẬN BÀI 1</span>
+        </div>
+        {render_metrics_table(["Câu Hỏi Kết Luận (Bài 1)", "Trả Lời Ngắn Gọn &amp; Dẫn Chứng"], ex1_conclusions, table_id="lab01-ex1-conclusion")}
     </div>"""
 
     sec2 = f"""

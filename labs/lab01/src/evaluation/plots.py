@@ -9,6 +9,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
+from matplotlib.ticker import MaxNLocator
 import pandas as pd
 import seaborn as sns
 from statsmodels.graphics.tsaplots import plot_acf, plot_pacf
@@ -39,7 +40,8 @@ def plot_dataset_distribution(series: pd.Series, save_path: Path | None = None) 
     axes[0].axvline(median_val, color="#059669", linestyle="-.", linewidth=1.8, label=f"Median = {median_val:.1f}")
     axes[0].set_title("Phân phối Giá trị AirPassengers (Histogram + KDE)", fontsize=12, fontweight="bold")
     axes[0].set_xlabel("Số hành khách")
-    axes[0].set_ylabel("Số tháng (Tần suất)")
+    axes[0].set_ylabel("Số lượng tháng (trong tổng 144 tháng)")
+    axes[0].yaxis.set_major_locator(MaxNLocator(integer=True))
     axes[0].legend(loc="upper right", frameon=True)
 
     sns.boxplot(x=series.values, color="#38bdf8", ax=axes[1])

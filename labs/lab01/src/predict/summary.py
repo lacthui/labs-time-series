@@ -18,16 +18,24 @@ def build_lab01_summary(
     quality_stats: Dict[str, Any],
 ) -> Dict[str, Any]:
     """Build structured JSON-serializable summary for Lab 1."""
+    head_rows = [
+        {"Month": str(idx.date()), "Passengers": float(val)}
+        for idx, val in air_series.head(6).items()
+    ]
     return {
         "dataset": {
             "name": "AirPassengers",
             "n_obs": int(len(air_series)),
             "start_date": str(air_series.index.min().date()),
             "end_date": str(air_series.index.max().date()),
+            "index_type": type(air_series.index).__name__,
+            "dtype": str(air_series.dtype),
+            "non_null_count": int(air_series.notna().sum()),
             "min": float(air_series.min()),
             "max": float(air_series.max()),
             "mean": float(air_series.mean()),
             "std": float(air_series.std(ddof=1)),
+            "head": head_rows,
         },
         "autocorrelation": {
             "nlags": int(len(air_acf.lags) - 1),

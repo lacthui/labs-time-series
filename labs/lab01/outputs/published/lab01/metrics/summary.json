@@ -4,10 +4,39 @@
     "n_obs": 144,
     "start_date": "1949-01-01",
     "end_date": "1960-12-01",
+    "index_type": "DatetimeIndex",
+    "dtype": "float64",
+    "non_null_count": 144,
     "min": 104.0,
     "max": 622.0,
     "mean": 280.2986111111111,
-    "std": 119.9663169429432
+    "std": 119.9663169429432,
+    "head": [
+      {
+        "Month": "1949-01-01",
+        "Passengers": 112.0
+      },
+      {
+        "Month": "1949-02-01",
+        "Passengers": 118.0
+      },
+      {
+        "Month": "1949-03-01",
+        "Passengers": 132.0
+      },
+      {
+        "Month": "1949-04-01",
+        "Passengers": 129.0
+      },
+      {
+        "Month": "1949-05-01",
+        "Passengers": 121.0
+      },
+      {
+        "Month": "1949-06-01",
+        "Passengers": 135.0
+      }
+    ]
   },
   "autocorrelation": {
     "nlags": 40,
@@ -89,5 +118,5 @@
     "seasonal_monthly": "07_seasonal_monthly_plot.png",
     "heatmap": "08_seasonality_heatmap.png"
   },
-  "run_id": "run_20261213T065158Z"
+  "run_id": "run_20261215T101036Z"
 }

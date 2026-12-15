@@ -109,8 +109,8 @@
     
     <div class="card" id="section-eda">
         <div class="card-header">
-            <h3 class="card-title">Bài 1: Tổng Quan Dữ Liệu &amp; Phân Tích ACF / PACF (40 Lags)</h3>
-            <span class="badge badge-info">RUN run_20261213T065158Z</span>
+            <h3 class="card-title">Bài 1: Tải Dữ Liệu (head, info, plot) &amp; Phân Tích ACF / PACF (40 Lags)</h3>
+            <span class="badge badge-info">RUN run_20261215T101036Z</span>
         </div>
         
     <div class="subsection-title">
@@ -175,7 +175,7 @@
             <td>144</td>
             <td>Chuỗi 1D theo tháng</td>
             <td>float64</td>
-            <td>Min=104, Max=622, Mean=280.30</td>
+            <td>Index: DatetimeIndex, Non-null: 144/144, Min=104, Max=622, Mean=280.30</td>
         </tr>
         
         <tr>
@@ -197,9 +197,28 @@
             </div>
             <span class="code-badge">Nhan de mo code &dtrif;</span>
         </summary>
-        <pre><code class="language-python">air_acf = compute_acf_pacf(air_series, nlags=40, alpha=0.05)</code></pre>
+        <pre><code class="language-python">air_df = load_airpassengers(&#x27;data/raw/airpassengers.csv&#x27;).to_frame()
+print(air_df.head(6))
+air_df.info()</code></pre>
     </details>
     
+    
+        <div class="subsection-title">
+            <span>Xem Trước Dữ Liệu (df.head(6) &amp; df.info())</span>
+            <span class="badge badge-info">144 NON-NULL &bull; DATETIMEINDEX</span>
+        </div>
+        
+    <div class="table-responsive" id="lab01-head-table">
+        <table>
+            <thead><tr><th>Tháng (Month - DatetimeIndex)</th><th>Số Hành Khách (Passengers - float64)</th></tr></thead>
+            <tbody><tr><td>1949-01-01</td><td>112</td></tr>
+<tr><td>1949-02-01</td><td>118</td></tr>
+<tr><td>1949-03-01</td><td>132</td></tr>
+<tr><td>1949-04-01</td><td>129</td></tr>
+<tr><td>1949-05-01</td><td>121</td></tr>
+<tr><td>1949-06-01</td><td>135</td></tr></tbody>
+        </table>
+    </div>
     
         
     <figure class="image-card">
@@ -276,6 +295,20 @@
         </figcaption>
 
     </figure>
+    
+        <div class="subsection-title">
+            <span>Kết Luận Bài Tập 1 (Trả Lời Trực Tiếp 3 Câu Hỏi)</span>
+            <span class="badge badge-success">KẾT LUẬN BÀI 1</span>
+        </div>
+        
+    <div class="table-responsive" id="lab01-ex1-conclusion">
+        <table>
+            <thead><tr><th>Câu Hỏi Kết Luận (Bài 1)</th><th>Trả Lời Ngắn Gọn &amp;amp; Dẫn Chứng</th></tr></thead>
+            <tbody><tr><td>1. Chuỗi có tự tương quan mạnh không?</td><td>CÓ, RẤT MẠNH. Toàn bộ 40/40 lags ACF đều vượt ngoài dải tin cậy 95% (+/-0.163), riêng lag 1 đạt ACF = 0.948.</td></tr>
+<tr><td>2. Có xu hướng / mùa vụ thể hiện qua ACF/PACF không?</td><td>CÓ CẢ HAI. ACF giảm rất chậm qua nhiều độ trễ -&gt; dấu hiệu rõ của Xu hướng (Trend); đồng thời ACF nhô đỉnh tuần hoàn tại các lag 12, 24, 36 và PACF có gai mạnh tại lag 12-13 -&gt; dấu hiệu Mùa vụ chu kỳ 12 tháng.</td></tr>
+<tr><td>3. Lag nào quan trọng nhất?</td><td>Lag 1 (ACF = 0.948, PACF cao nhất) phản ánh quán tính ngắn hạn tháng trước; và Lag 12 (ACF = 0.760) phản ánh tính chu kỳ cùng kỳ năm trước.</td></tr></tbody>
+        </table>
+    </div>
     
     </div>
     <div class="card" id="section-whitenoise">
