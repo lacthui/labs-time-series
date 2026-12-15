@@ -4,15 +4,16 @@ from pathlib import Path
 from typing import Any, Dict, Tuple, Union
 
 from src.datasets.loader import generate_white_noise, load_airpassengers
-from src.datasets.quality import count_missing, impute_missing, inject_missing_and_outliers
+from src.datasets.quality import (
+    count_missing,
+    impute_missing,
+    inject_missing_and_outliers,
+    replace_outliers_with_nan,
+)
 from src.evaluation.plots import generate_all_figures
 from src.models.autocorr import compute_acf_pacf
 from src.models.decomposition import decompose_series
-from src.models.outliers import (
-    compute_rolling_stats,
-    detect_outliers_iqr,
-    detect_outliers_zscore,
-)
+from src.models.outliers import compute_rolling_stats, detect_outliers_iqr
 from src.predict.summary import build_lab01_summary
 from src.utils.config import load_config
 from src.utils.io import write_json
@@ -56,12 +57,13 @@ def run_lab01_pipeline(
         air_series, missing_count=missing_n, outlier_count=outlier_n, seed=cfg.training.seed
     )
     missing_before = count_missing(corrupted)
-    ffill_series = impute_missing(corrupted, method="ffill")
-    interp_series = impute_missing(corrupted, method="interpolate")
-
-    z_mask = detect_outliers_zscore(corrupted, threshold=z_thresh)
+    # Phat hien outlier bang IQR TRƯỚC khi xu ly missing
     iqr_mask = detect_outliers_iqr(corrupted, multiplier=iqr_mult)
-    combined_mask = z_mask | iqr_mask
+
+    # Loai bo outlier (dua ve NaN) roi moi xu ly missing bang ffill & interpolate
+    no_outlier_series = replace_outliers_with_nan(corrupted, iqr_mask)
+    ffill_series = impute_missing(no_outlier_series, method="ffill")
+    interp_series = impute_missing(no_outlier_series, method="interpolate")
 
     rolling_df = compute_rolling_stats(air_series, window=rolling_window)
 
@@ -70,8 +72,8 @@ def run_lab01_pipeline(
         "missing_after_ffill": count_missing(ffill_series),
         "missing_after_interpolate": count_missing(interp_series),
         "injected_outliers": outlier_n,
-        "zscore_detected_count": int(z_mask.sum()),
         "iqr_detected_count": int(iqr_mask.sum()),
+        "injected_missing_timestamps": inject_meta["missing_timestamps"],
         "injected_outlier_timestamps": inject_meta["outlier_timestamps"],
     }
 
@@ -97,10 +99,11 @@ def run_lab01_pipeline(
         corrupted=corrupted,
         ffill_series=ffill_series,
         interp_series=interp_series,
-        outlier_mask=combined_mask,
+        outlier_mask=iqr_mask,
         rolling_df=rolling_df,
         nlags=nlags,
         rolling_window=rolling_window,
+        iqr_multiplier=iqr_mult,
     )
     summary["figures"] = figures_map
     summary["run_id"] = ctx.run_id

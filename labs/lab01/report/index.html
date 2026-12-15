@@ -47,7 +47,7 @@
         .subsection-title { font-size: 1.1rem; font-weight: 700; color: var(--primary); margin: 1.75rem 0 0.9rem; padding-bottom: 0.4rem; border-bottom: 1px dashed var(--border); display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
         .image-card { background: #ffffff; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin: 1.25rem 0 1.75rem; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
         .image-card-img-wrap { position: relative; background: #fbfcfe; border-bottom: 1px solid var(--border); cursor: zoom-in; text-align: center; padding: 1rem; }
-        .image-card img { width: 100%; max-height: 760px; object-fit: contain; display: block; margin: 0 auto; }
+        .image-card img { width: 100%; max-height: 1150px; object-fit: contain; display: block; margin: 0 auto; }
         .zoom-hint { position: absolute; bottom: 10px; right: 10px; background: rgba(15,23,42,0.75); color: #ffffff; font-size: 0.75rem; font-weight: 600; padding: 0.25rem 0.65rem; border-radius: 6px; opacity: 0; transition: opacity 0.2s ease; pointer-events: none; }
         .image-card:hover .zoom-hint { opacity: 1; }
         .image-card-caption { padding: 1.15rem 1.4rem; }
@@ -58,11 +58,15 @@
         .grid-2col { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; }
         .grid-3col { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }
         @media (max-width: 1100px) { .grid-2col, .grid-3col { grid-template-columns: 1fr; } }
-        .table-responsive { overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); margin: 1.25rem 0; }
+        .table-responsive { overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); margin: 1.25rem 0; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03); }
         table { width: 100%; border-collapse: collapse; font-size: 0.88rem; text-align: left; font-variant-numeric: tabular-nums; }
-        th { background: #f8fafc; font-weight: 700; padding: 0.8rem 1rem; border-bottom: 2px solid var(--border); white-space: nowrap; }
+        th { background: linear-gradient(180deg, #eff6ff 0%, #e0f2fe 100%); color: #1e3a8a; font-weight: 700; padding: 0.85rem 1rem; border-bottom: 2px solid #bae6fd; white-space: nowrap; }
         td { padding: 0.75rem 1rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
+        tbody tr:nth-child(even) { background-color: #f8fafc; }
+        tbody tr:hover { background-color: #f0f9ff; transition: background-color 0.15s ease; }
         tr:last-child td { border-bottom: none; }
+        #lab01-head-table td:first-child { font-family: var(--font-mono); color: #0369a1; font-weight: 600; }
+        #lab01-head-table td:last-child { font-weight: 700; color: #0f172a; }
         .code-pill { font-family: var(--font-mono); background: #f1f5f9; padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.78rem; color: #0f172a; }
         .code-tab-drawer { border: 1px solid var(--border); border-radius: 10px; background: #ffffff; margin: 1.25rem 0; overflow: hidden; }
         .code-tab-summary { padding: 0.75rem 1rem; background: #f8fafc; cursor: pointer; display: flex; align-items: center; justify-content: space-between; font-size: 0.86rem; font-weight: 600; }
@@ -110,7 +114,7 @@
     <div class="card" id="section-eda">
         <div class="card-header">
             <h3 class="card-title">Bài 1: Tải Dữ Liệu (head, info, plot) &amp; Phân Tích ACF / PACF (40 Lags)</h3>
-            <span class="badge badge-info">RUN run_20261215T101036Z</span>
+            <span class="badge badge-info">RUN run_20261215T132728Z</span>
         </div>
         
     <div class="subsection-title">
@@ -150,9 +154,9 @@
         </tr>
         
         <tr>
-            <td><strong>Phát hiện Outlier giả lập</strong></td>
+            <td><strong>Phát hiện Outlier giả lập (IQR)</strong></td>
             <td>3 điểm ngoại lai</td>
-            <td>Z-score: 3 | IQR: 3</td>
+            <td>IQR (1.5x): 3/3</td>
             <td style="text-align: center;"><span class="badge badge-success">ĐẠT</span></td>
         </tr>
         </tbody>
@@ -223,15 +227,15 @@ air_df.info()</code></pre>
         
     <figure class="image-card">
         <div class="image-card-img-wrap" onclick="openModal(this)">
-            <img src="../outputs/published/lab01/plots/00_dataset_distribution_summary.png" alt="Phân Phối Giá Trị &amp; Thống Kê Mô Tả AirPassengers (Histogram + KDE &amp; Boxplot)" loading="lazy">
+            <img src="../outputs/published/lab01/plots/00_dataset_distribution_summary.png" alt="Phân Phối Giá Trị &amp;amp; Thống Kê Mô Tả AirPassengers (Histogram + KDE &amp;amp; Boxplot)" loading="lazy">
             <span class="zoom-hint">Phóng to [Zoom] &nearr;</span>
         </div>
         <figcaption class="image-card-caption">
             <div class="image-card-header">
-                <span class="image-card-title">Phân Phối Giá Trị &amp; Thống Kê Mô Tả AirPassengers (Histogram + KDE &amp; Boxplot)</span>
-                <span class="code-pill">PHÂN PHỐI DỮ LIỆU</span>
+                <span class="image-card-title">Phân Phối Giá Trị &amp;amp; Thống Kê Mô Tả AirPassengers (Histogram + KDE &amp;amp; Boxplot)</span>
+                <span class="code-pill">PHÂN PHỐI DỮ LIỆU (BÀI 1)</span>
             </div>
-            <p class="image-card-takeaway">Phân phối lệch phải nhẹ (Mean=280.3 > Median=265.5) do số lượng hành khách tăng mạnh vào các năm cuối (1957-1960). Không có điểm ngoại lai cực trị trong chuỗi gốc (Min=104, Max=622).</p>
+            <p class="image-card-takeaway">144 tháng được chia vào 15 cột mức hành khách (tổng 15 cột = 144 tháng). Phân phối lệch phải (Mean=280.3 > Median=265.5) và chuỗi gốc sạch không có outlier.</p>
             <div class="image-card-footer">
                 <span>N=144</span><span>Mean=280.3</span><span>Median=265.5</span><span>Range=[104, 622]</span>
             </div>
@@ -248,7 +252,7 @@ air_df.info()</code></pre>
         <figcaption class="image-card-caption">
             <div class="image-card-header">
                 <span class="image-card-title">Chuỗi Thời Gian AirPassengers (1949 - 1960)</span>
-                <span class="code-pill">TỔNG QUAN</span>
+                <span class="code-pill">TỔNG QUAN (PLOT)</span>
             </div>
             <p class="image-card-takeaway">Chuỗi có xu hướng tăng rõ rệt từ 104 lên 622 hành khách kèm biên độ mùa vụ mở rộng dần theo thời gian.</p>
             <div class="image-card-footer">
@@ -286,7 +290,7 @@ air_df.info()</code></pre>
         <figcaption class="image-card-caption">
             <div class="image-card-header">
                 <span class="image-card-title">Lag Plot: Tương Quan Tuyến Tính y(t) vs y(t-1) và y(t-12)</span>
-                <span class="code-pill">LAG PLOT</span>
+                <span class="code-pill">LAG PLOT (BÀI 1)</span>
             </div>
             <p class="image-card-takeaway">Điểm dữ liệu bám rất sát đường hồi quy tuyến tính tại lag 1 (r = 0.960) và đặc biệt chặt chẽ tại lag 12 cùng kỳ năm trước (r = 0.991).</p>
             <div class="image-card-footer">
@@ -319,6 +323,25 @@ air_df.info()</code></pre>
         
     <figure class="image-card">
         <div class="image-card-img-wrap" onclick="openModal(this)">
+            <img src="../outputs/published/lab01/plots/03a_white_noise_series.png" alt="Chuỗi White Noise Tổng Hợp bằng NumPy (N = 1000 điểm, seed = 42)" loading="lazy">
+            <span class="zoom-hint">Phóng to [Zoom] &nearr;</span>
+        </div>
+        <figcaption class="image-card-caption">
+            <div class="image-card-header">
+                <span class="image-card-title">Chuỗi White Noise Tổng Hợp bằng NumPy (N = 1000 điểm, seed = 42)</span>
+                <span class="code-pill">DỮ LIỆU WHITE NOISE</span>
+            </div>
+            <p class="image-card-takeaway">Chuỗi dao động ngẫu nhiên đều quanh trung bình mẫu (-0.0289 ~ 0) với độ lệch chuẩn 0.9892 (~1), không có xu hướng (trend) và không có tính mùa vụ.</p>
+            <div class="image-card-footer">
+                <span>N=1000</span><span>Mean=-0.0289</span><span>Std=0.9892</span>
+            </div>
+        </figcaption>
+
+    </figure>
+    
+        
+    <figure class="image-card">
+        <div class="image-card-img-wrap" onclick="openModal(this)">
             <img src="../outputs/published/lab01/plots/03_white_noise_vs_airpassengers_acf.png" alt="So Sánh ACF: White Noise (N=1000) vs AirPassengers (N=144)" loading="lazy">
             <span class="zoom-hint">Phóng to [Zoom] &nearr;</span>
         </div>
@@ -335,11 +358,27 @@ air_df.info()</code></pre>
 
     </figure>
     
+        <div class="subsection-title">
+            <span>5 Dòng Mô Tả Sự Khác Nhau (White Noise vs AirPassengers)</span>
+            <span class="badge badge-info">BÀI TẬP 2.4</span>
+        </div>
+        
+    <div class="table-responsive" id="lab01-wn-diff-table">
+        <table>
+            <thead><tr><th>Nội Dung So Sánh (5 Dòng)</th><th>Mô Tả Chi Tiết</th></tr></thead>
+            <tbody><tr><td>Dòng 1 (Độ lớn ACF)</td><td>White Noise (N=1000) có các giá trị độc lập nên ACF dao động rất nhỏ gần 0 ở mọi độ trễ.</td></tr>
+<tr><td>Dòng 2 (Tỷ lệ vượt ngưỡng 95%)</td><td>White Noise chỉ có 1/40 lag (2.5%) vượt nhẹ ngưỡng 95% (+/-0.062), đúng kỳ vọng ngẫu nhiên &lt;= 5%.</td></tr>
+<tr><td>Dòng 3 (Suy giảm &amp; Nhớ dài)</td><td>Ngược lại, AirPassengers có 40/40 lags vượt ngưỡng 95% (+/-0.163) và suy giảm rất chậm (lag 1 = 0.948).</td></tr>
+<tr><td>Dòng 4 (Tính chu kỳ / Mùa vụ)</td><td>White Noise không có đỉnh lặp lại nào, trong khi AirPassengers nhô đỉnh tuần hoàn rõ tại các lag bội số 12 (12, 24, 36).</td></tr>
+<tr><td>Dòng 5 (Khả năng dự báo)</td><td>White Noise hoàn toàn ngẫu nhiên nên không dự báo được từ quá khứ; còn AirPassengers giàu quy luật Trend + Seasonality để mô hình hóa.</td></tr></tbody>
+        </table>
+    </div>
+    
     </div>
     <div class="card" id="section-decomposition">
         <div class="card-header">
-            <h3 class="card-title">Bài 3: Phân Rã Chuỗi Thời Gian (STL &amp; Classical Multiplicative)</h3>
-            <span class="badge badge-info">CHU KỲ = 12 THÁNG</span>
+            <h3 class="card-title">Bài 3: Phân Rã Chuỗi Theo Tháng (STL &amp; Classical Multiplicative)</h3>
+            <span class="badge badge-info">CHUỖI THEO THÁNG &bull; PERIOD = 12</span>
         </div>
         
     <figure class="image-card">
@@ -382,15 +421,15 @@ air_df.info()</code></pre>
         
     <figure class="image-card">
         <div class="image-card-img-wrap" onclick="openModal(this)">
-            <img src="../outputs/published/lab01/plots/04c_residual_acf_comparison.png" alt="So Sánh ACF Phần Dư: STL vs Classical Multiplicative" loading="lazy">
+            <img src="../outputs/published/lab01/plots/04c_residual_acf_comparison.png" alt="Kiểm Tra Residual Có Giống White Noise Không (ACF Phần Dư STL vs Classical)" loading="lazy">
             <span class="zoom-hint">Phóng to [Zoom] &nearr;</span>
         </div>
         <figcaption class="image-card-caption">
             <div class="image-card-header">
-                <span class="image-card-title">So Sánh ACF Phần Dư: STL vs Classical Multiplicative</span>
-                <span class="code-pill">KIỂM TRA PHẦN DƯ</span>
+                <span class="image-card-title">Kiểm Tra Residual Có Giống White Noise Không (ACF Phần Dư STL vs Classical)</span>
+                <span class="code-pill">ACF RESIDUAL</span>
             </div>
-            <p class="image-card-takeaway">Phần dư của STL sạch hơn rõ rệt (chỉ 16.7% lags vượt dải 95%) so với Classical Multiplicative (62.5% lags vẫn còn sót sóng tự tương quan).</p>
+            <p class="image-card-takeaway">Phần dư của STL sạch hơn rõ rệt (chỉ 16.7% lags vượt dải tin cậy 95%) so với Classical Multiplicative (62.5% lags vẫn còn sót sóng tự tương quan).</p>
             <div class="image-card-footer">
                 <span>STL vượt ngưỡng=16.7%</span><span>Classical vượt ngưỡng=62.5%</span>
             </div>
@@ -398,26 +437,91 @@ air_df.info()</code></pre>
 
     </figure>
     
+        <div class="subsection-title">
+            <span>Kết Luận Bài Tập 3 (Chuỗi Theo Tháng, Xu Hướng, Mùa Vụ &amp; Residual)</span>
+            <span class="badge badge-success">KẾT LUẬN BÀI 3</span>
+        </div>
+        
+    <div class="table-responsive" id="lab01-ex3-conclusion">
+        <table>
+            <thead><tr><th>Câu Hỏi (Bài Tập 3)</th><th>Trả Lời &amp;amp; Dẫn Chứng Thực Đo</th></tr></thead>
+            <tbody><tr><td>Chuỗi dữ liệu đã chọn</td><td>Chuỗi theo tháng: AirPassengers (144 quan sát từ 01/1949 đến 12/1960, chu kỳ mùa vụ period = 12).</td></tr>
+<tr><td>1. Xu hướng (Trend) tăng hay giảm?</td><td>TĂNG MẠNH VÀ LIÊN TỤC. Thành phần Trend từ 122.6 (1949) tăng đều lên 500.7 (1960).</td></tr>
+<tr><td>2. Mùa vụ (Seasonal) mạnh hay yếu?</td><td>RẤT MẠNH. Chu kỳ 12 tháng lặp lại cực kỳ ổn định qua mọi năm với biên độ 250.9 (STL) và biên độ phình to theo mức Trend.</td></tr>
+<tr><td>3. Residual có giống White Noise không?</td><td>GẦN WHITE NOISE VỚI STL: Phần dư STL dao động quanh 0 (mean=0.27, std=6.92), chỉ 16.7% lags ACF vượt ngưỡng 95% (tách sạch hơn hẳn Classical Multiplicative với 62.5% lags còn sót tự tương quan).</td></tr></tbody>
+        </table>
+    </div>
+    
     </div>
     <div class="card" id="section-quality">
         <div class="card-header">
-            <h3 class="card-title">Bài 4: Kiểm Tra &amp; Xử Lý Chất Lượng Dữ Liệu (Missing &amp; Outliers)</h3>
-            <span class="badge badge-success">0 MISSING SAU XỬ LÝ</span>
+            <h3 class="card-title">Bài 4: Kiểm Tra &amp; Xử Lý Chất Lượng Dữ Liệu (IQR Trước &rarr; Xử Lý Sạch Sau)</h3>
+            <span class="badge badge-success">0 MISSING &amp; 0 OUTLIER SAU XỬ LÝ</span>
         </div>
+        
+    <div class="table-responsive" id="lab01-dq-steps-table">
+        <table>
+            <thead><tr><th>Bước Thực Hành (Bài 4)</th><th>Kết Quả Kiểm Tra &amp;amp; Xử Lý Thực Đo</th></tr></thead>
+            <tbody><tr><td>4.1. Tạo dữ liệu thiếu (NaN) giả lập</td><td>Chèn có kiểm soát 8 điểm NaN (tránh index 0) và 3 điểm ngoại lai giả lập (&gt; 850).</td></tr>
+<tr><td>4.2. Kiểm tra missing: isna().sum()</td><td>Trước xử lý: isna().sum() = 8 | Sau xử lý: ffill = 0 | interpolate = 0.</td></tr>
+<tr><td>4.3. Phát hiện Outliers bằng IQR trước</td><td>Dùng IQR (1.5x) trực tiếp trên chuỗi có NaN -&gt; bắt chính xác 3/3 điểm ngoại lai.</td></tr>
+<tr><td>4.4. Xử lý Outliers &amp; Missing (ffill, interpolate)</td><td>Đưa 3 điểm outlier đã phát hiện về NaN, sau đó xử lý toàn bộ bằng Forward-Fill và Time Interpolation -&gt; sạch cả NaN lẫn gai outlier.</td></tr>
+<tr><td>4.5. Trực quan hóa Trước và Sau khi xử lý</td><td>Panel trên còn 8 NaN &amp; 3 gai đỏ (&gt; 850); Panel dưới đã loại bỏ sạch cả 3 outlier và điền kín NaN.</td></tr></tbody>
+        </table>
+    </div>
+    
         
     <figure class="image-card">
         <div class="image-card-img-wrap" onclick="openModal(this)">
-            <img src="../outputs/published/lab01/plots/05_data_quality_missing_outliers.png" alt="Trước và Sau Xử Lý Missing (ffill vs interpolate) &amp;amp; Phát Hiện Outliers" loading="lazy">
+            <img src="../outputs/published/lab01/plots/05a_missing_injected_check.png" alt="Bài 4.1 &amp;amp; 4.2: Tạo Dữ Liệu Thiếu (NaN) Giả Lập &amp;amp; Kiểm Tra isna().sum()" loading="lazy">
             <span class="zoom-hint">Phóng to [Zoom] &nearr;</span>
         </div>
         <figcaption class="image-card-caption">
             <div class="image-card-header">
-                <span class="image-card-title">Trước và Sau Xử Lý Missing (ffill vs interpolate) &amp;amp; Phát Hiện Outliers</span>
-                <span class="code-pill">CHẤT LƯỢNG DỮ LIỆU</span>
+                <span class="image-card-title">Bài 4.1 &amp;amp; 4.2: Tạo Dữ Liệu Thiếu (NaN) Giả Lập &amp;amp; Kiểm Tra isna().sum()</span>
+                <span class="code-pill">4.1 &amp;amp; 4.2 MISSING CHECK</span>
             </div>
-            <p class="image-card-takeaway">Sau khi chèn 8 NaN và 3 outliers giả lập, cả Forward-Fill và Time Interpolation đều đưa missing về 0. Cả Z-score (|z|>3) và IQR (1.5*IQR) đều bắt chính xác 3/3 outliers.</p>
+            <p class="image-card-takeaway">Chuỗi bị chèn 8 điểm NaN (đánh dấu bằng các vạch đứng đỏ). Kết quả kiểm tra: isna().sum() = 8.</p>
             <div class="image-card-footer">
-                <span>Missing ban đầu=8</span><span>Sau ffill=0</span><span>Sau nội suy=0</span><span>Outliers=3/3</span>
+                <span>isna().sum() = 8</span>
+            </div>
+        </figcaption>
+
+    </figure>
+    
+        
+    <figure class="image-card">
+        <div class="image-card-img-wrap" onclick="openModal(this)">
+            <img src="../outputs/published/lab01/plots/05c_outlier_detection_methods.png" alt="Bài 4.3: Phát Hiện Outliers Bằng IQR (1.5x) Trước Khi Xử Lý Missing" loading="lazy">
+            <span class="zoom-hint">Phóng to [Zoom] &nearr;</span>
+        </div>
+        <figcaption class="image-card-caption">
+            <div class="image-card-header">
+                <span class="image-card-title">Bài 4.3: Phát Hiện Outliers Bằng IQR (1.5x) Trước Khi Xử Lý Missing</span>
+                <span class="code-pill">4.3 IQR OUTLIER DETECTION</span>
+            </div>
+            <p class="image-card-takeaway">Phát hiện trực tiếp trên chuỗi có NaN: IQR (1.5x) bắt chính xác 3/3 điểm ngoại lai vượt ngưỡng trên.</p>
+            <div class="image-card-footer">
+                <span>IQR phát hiện=3/3</span>
+            </div>
+        </figcaption>
+
+    </figure>
+    
+        
+    <figure class="image-card">
+        <div class="image-card-img-wrap" onclick="openModal(this)">
+            <img src="../outputs/published/lab01/plots/05_data_quality_missing_outliers.png" alt="Bài 4.4 &amp;amp; 4.5: Xử Lý Missing (Forward-Fill vs Interpolation) &amp;amp; Tổng Hợp Trước/Sau" loading="lazy">
+            <span class="zoom-hint">Phóng to [Zoom] &nearr;</span>
+        </div>
+        <figcaption class="image-card-caption">
+            <div class="image-card-header">
+                <span class="image-card-title">Bài 4.4 &amp;amp; 4.5: Xử Lý Missing (Forward-Fill vs Interpolation) &amp;amp; Tổng Hợp Trước/Sau</span>
+                <span class="code-pill">4.4 &amp;amp; 4.5 BEFORE &amp;amp; AFTER</span>
+            </div>
+            <p class="image-card-takeaway">Panel trên: Chuỗi trước xử lý còn 8 khoảng đứt gãy NaN và 3 gai outlier đỏ (> 850). Panel dưới: Sau khi loại bỏ 3 outlier và xử lý missing bằng Forward-Fill (nét đứt) vs Time Interpolation (nét liền) -> 0 lỗi.</p>
+            <div class="image-card-footer">
+                <span>Missing ban đầu=8</span><span>Sau ffill=0</span><span>Sau interpolate=0</span><span>Outliers đã loại=3/3</span>
             </div>
         </figcaption>
 
@@ -500,7 +604,7 @@ air_df.info()</code></pre>
 <tr><td>2. Kiểm tra ACF/PACF</td><td>40/40 lags ACF vượt ngưỡng 95%; mạnh nhất tại lag 1 (0.948) và lag mùa vụ 12 (0.760)</td></tr>
 <tr><td>3. Kiểm tra White Noise</td><td>White Noise N=1000 chỉ có 1/40 (2.5%) lags vượt ngưỡng 95%, khác biệt hoàn toàn với AirPassengers</td></tr>
 <tr><td>4. Phân rã chuỗi</td><td>STL cho thấy Trend tăng (122.6 -&gt; 500.7) và mùa vụ mạnh (biên độ 250.9)</td></tr>
-<tr><td>5. Chất lượng dữ liệu</td><td>Phát hiện 3/3 outliers; ffill và interpolate xử lý sạch 8 NaN về 0</td></tr>
+<tr><td>5. Chất lượng dữ liệu</td><td>Phát hiện 3/3 outliers bằng IQR trước, loại bỏ và dùng ffill/interpolate xử lý sạch 8 NaN về 0</td></tr>
 <tr><td>6. Ý nghĩa trực quan hóa</td><td>Rolling mean/std tăng dần (chuỗi không dừng); Seasonal plot &amp; Heatmap xác nhận đỉnh tháng 7-8</td></tr>
 <tr><td>7. Kết luận dự báo</td><td>PHÙ HỢP ĐỂ DỰ BÁO: Chuỗi có trend + seasonality rõ rệt, không phải White Noise; khuyến nghị biến đổi log/sai phân + SARIMA (Lab 2)</td></tr></tbody>
         </table>

@@ -293,7 +293,7 @@ HTML_PAGE_TEMPLATE = """<!DOCTYPE html>
         .subsection-title {{ font-size: 1.1rem; font-weight: 700; color: var(--primary); margin: 1.75rem 0 0.9rem; padding-bottom: 0.4rem; border-bottom: 1px dashed var(--border); display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }}
         .image-card {{ background: #ffffff; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin: 1.25rem 0 1.75rem; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }}
         .image-card-img-wrap {{ position: relative; background: #fbfcfe; border-bottom: 1px solid var(--border); cursor: zoom-in; text-align: center; padding: 1rem; }}
-        .image-card img {{ width: 100%; max-height: 760px; object-fit: contain; display: block; margin: 0 auto; }}
+        .image-card img {{ width: 100%; max-height: 1150px; object-fit: contain; display: block; margin: 0 auto; }}
         .zoom-hint {{ position: absolute; bottom: 10px; right: 10px; background: rgba(15,23,42,0.75); color: #ffffff; font-size: 0.75rem; font-weight: 600; padding: 0.25rem 0.65rem; border-radius: 6px; opacity: 0; transition: opacity 0.2s ease; pointer-events: none; }}
         .image-card:hover .zoom-hint {{ opacity: 1; }}
         .image-card-caption {{ padding: 1.15rem 1.4rem; }}
@@ -304,11 +304,15 @@ HTML_PAGE_TEMPLATE = """<!DOCTYPE html>
         .grid-2col {{ display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; }}
         .grid-3col {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }}
         @media (max-width: 1100px) {{ .grid-2col, .grid-3col {{ grid-template-columns: 1fr; }} }}
-        .table-responsive {{ overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); margin: 1.25rem 0; }}
+        .table-responsive {{ overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); margin: 1.25rem 0; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03); }}
         table {{ width: 100%; border-collapse: collapse; font-size: 0.88rem; text-align: left; font-variant-numeric: tabular-nums; }}
-        th {{ background: #f8fafc; font-weight: 700; padding: 0.8rem 1rem; border-bottom: 2px solid var(--border); white-space: nowrap; }}
+        th {{ background: linear-gradient(180deg, #eff6ff 0%, #e0f2fe 100%); color: #1e3a8a; font-weight: 700; padding: 0.85rem 1rem; border-bottom: 2px solid #bae6fd; white-space: nowrap; }}
         td {{ padding: 0.75rem 1rem; border-bottom: 1px solid var(--border); vertical-align: middle; }}
+        tbody tr:nth-child(even) {{ background-color: #f8fafc; }}
+        tbody tr:hover {{ background-color: #f0f9ff; transition: background-color 0.15s ease; }}
         tr:last-child td {{ border-bottom: none; }}
+        #lab01-head-table td:first-child {{ font-family: var(--font-mono); color: #0369a1; font-weight: 600; }}
+        #lab01-head-table td:last-child {{ font-weight: 700; color: #0f172a; }}
         .code-pill {{ font-family: var(--font-mono); background: #f1f5f9; padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.78rem; color: #0f172a; }}
         .code-tab-drawer {{ border: 1px solid var(--border); border-radius: 10px; background: #ffffff; margin: 1.25rem 0; overflow: hidden; }}
         .code-tab-summary {{ padding: 0.75rem 1rem; background: #f8fafc; cursor: pointer; display: flex; align-items: center; justify-content: space-between; font-size: 0.86rem; font-weight: 600; }}
@@ -443,7 +447,7 @@ def generate_lab01_report(lab_root: Path) -> Path:
         {"item": "Số quan sát AirPassengers", "expected": "144 tháng (1949-1960)", "actual": f"{ds['n_obs']} tháng ({ds['start_date']} -> {ds['end_date']})", "status": "ĐẠT"},
         {"item": "White Noise ACF vượt ngưỡng 95%", "expected": "<= 5% (khoảng 2/40 lags)", "actual": f"{wn['exceed_count']}/40 lags ({wn['exceed_ratio']*100:.1f}%)", "status": "ĐẠT"},
         {"item": "Giá trị thiếu (Missing) sau ffill & interpolate", "expected": "0 giá trị NaN", "actual": f"ffill: {dq['missing_after_ffill']} | nội suy: {dq['missing_after_interpolate']}", "status": "ĐẠT"},
-        {"item": "Phát hiện Outlier giả lập", "expected": "3 điểm ngoại lai", "actual": f"Z-score: {dq['zscore_detected_count']} | IQR: {dq['iqr_detected_count']}", "status": "ĐẠT"},
+        {"item": "Phát hiện Outlier giả lập (IQR)", "expected": "3 điểm ngoại lai", "actual": f"IQR (1.5x): {dq['iqr_detected_count']}/{dq['injected_outliers']}", "status": "ĐẠT"},
     ]
     struct_rows = [
         {"pool": "AirPassengers", "count": str(ds["n_obs"]), "dim": "Chuỗi 1D theo tháng", "dtype": ds.get("dtype", "float64"), "notes": f"Index: {ds.get('index_type', 'DatetimeIndex')}, Non-null: {ds.get('non_null_count', ds['n_obs'])}/{ds['n_obs']}, Min={ds['min']:.0f}, Max={ds['max']:.0f}, Mean={ds['mean']:.2f}"},
@@ -470,15 +474,15 @@ def generate_lab01_report(lab_root: Path) -> Path:
         {render_metrics_table(["Tháng (Month - DatetimeIndex)", "Số Hành Khách (Passengers - float64)"], head_table_rows, table_id="lab01-head-table")}
         {render_hero_card(
             f"{plots_rel}/{figs['dist_summary']}",
-            "Phân Phối Giá Trị & Thống Kê Mô Tả AirPassengers (Histogram + KDE & Boxplot)",
-            "PHÂN PHỐI DỮ LIỆU",
-            f"Phân phối lệch phải nhẹ (Mean={ds['mean']:.1f} > Median=265.5) do số lượng hành khách tăng mạnh vào các năm cuối (1957-1960). Không có điểm ngoại lai cực trị trong chuỗi gốc (Min={ds['min']:.0f}, Max={ds['max']:.0f}).",
+            "Phân Phối Giá Trị &amp; Thống Kê Mô Tả AirPassengers (Histogram + KDE &amp; Boxplot)",
+            "PHÂN PHỐI DỮ LIỆU (BÀI 1)",
+            f"144 tháng được chia vào 15 cột mức hành khách (tổng 15 cột = 144 tháng). Phân phối lệch phải (Mean={ds['mean']:.1f} > Median=265.5) và chuỗi gốc sạch không có outlier.",
             [f"N={ds['n_obs']}", f"Mean={ds['mean']:.1f}", "Median=265.5", f"Range=[{ds['min']:.0f}, {ds['max']:.0f}]"],
         )}
         {render_hero_card(
             f"{plots_rel}/{figs['overview']}",
             "Chuỗi Thời Gian AirPassengers (1949 - 1960)",
-            "TỔNG QUAN",
+            "TỔNG QUAN (PLOT)",
             f"Chuỗi có xu hướng tăng rõ rệt từ {ds['min']:.0f} lên {ds['max']:.0f} hành khách kèm biên độ mùa vụ mở rộng dần theo thời gian.",
             [f"N={ds['n_obs']}", f"Mean={ds['mean']:.1f}", f"Std={ds['std']:.1f}"],
         )}
@@ -492,7 +496,7 @@ def generate_lab01_report(lab_root: Path) -> Path:
         {render_hero_card(
             f"{plots_rel}/{figs['lag_scatter']}",
             "Lag Plot: Tương Quan Tuyến Tính y(t) vs y(t-1) và y(t-12)",
-            "LAG PLOT",
+            "LAG PLOT (BÀI 1)",
             "Điểm dữ liệu bám rất sát đường hồi quy tuyến tính tại lag 1 (r = 0.960) và đặc biệt chặt chẽ tại lag 12 cùng kỳ năm trước (r = 0.991).",
             ["Pearson r (lag 1) = 0.960", "Pearson r (lag 12) = 0.991"],
         )}
@@ -503,6 +507,13 @@ def generate_lab01_report(lab_root: Path) -> Path:
         {render_metrics_table(["Câu Hỏi Kết Luận (Bài 1)", "Trả Lời Ngắn Gọn &amp; Dẫn Chứng"], ex1_conclusions, table_id="lab01-ex1-conclusion")}
     </div>"""
 
+    wn_diff_rows = [
+        ["Dòng 1 (Độ lớn ACF)", "White Noise (N=1000) có các giá trị độc lập nên ACF dao động rất nhỏ gần 0 ở mọi độ trễ."],
+        ["Dòng 2 (Tỷ lệ vượt ngưỡng 95%)", f"White Noise chỉ có {wn['exceed_count']}/40 lag ({wn['exceed_ratio']*100:.1f}%) vượt nhẹ ngưỡng 95% (+/-{wn['confidence_bound_95']:.3f}), đúng kỳ vọng ngẫu nhiên <= 5%."],
+        ["Dòng 3 (Suy giảm & Nhớ dài)", f"Ngược lại, AirPassengers có {ac['significant_acf_count']}/40 lags vượt ngưỡng 95% (+/-{ac['confidence_bound_95']:.3f}) và suy giảm rất chậm (lag 1 = {ac['lag1_acf']:.3f})."],
+        ["Dòng 4 (Tính chu kỳ / Mùa vụ)", "White Noise không có đỉnh lặp lại nào, trong khi AirPassengers nhô đỉnh tuần hoàn rõ tại các lag bội số 12 (12, 24, 36)."],
+        ["Dòng 5 (Khả năng dự báo)", "White Noise hoàn toàn ngẫu nhiên nên không dự báo được từ quá khứ; còn AirPassengers giàu quy luật Trend + Seasonality để mô hình hóa."],
+    ]
     sec2 = f"""
     <div class="card" id="section-whitenoise">
         <div class="card-header">
@@ -510,21 +521,39 @@ def generate_lab01_report(lab_root: Path) -> Path:
             <span class="badge badge-success">ĐÃ XÁC MINH: KHÔNG PHẢI WHITE NOISE</span>
         </div>
         {render_hero_card(
+            f"{plots_rel}/{figs['white_noise_series']}",
+            "Chuỗi White Noise Tổng Hợp bằng NumPy (N = 1000 điểm, seed = 42)",
+            "DỮ LIỆU WHITE NOISE",
+            f"Chuỗi dao động ngẫu nhiên đều quanh trung bình mẫu ({wn['mean']:.4f} ~ 0) với độ lệch chuẩn {wn['std']:.4f} (~1), không có xu hướng (trend) và không có tính mùa vụ.",
+            [f"N={wn['n_obs']}", f"Mean={wn['mean']:.4f}", f"Std={wn['std']:.4f}"],
+        )}
+        {render_hero_card(
             f"{plots_rel}/{figs['white_noise_cmp']}",
             "So Sánh ACF: White Noise (N=1000) vs AirPassengers (N=144)",
             "KIỂM ĐỊNH WHITE NOISE",
             f"White Noise chỉ có {wn['exceed_count']}/40 lags ({wn['exceed_ratio']*100:.1f}%) vượt ngưỡng 95% (+/-{wn['confidence_bound_95']:.3f}), chứng tỏ các giá trị độc lập ngẫu nhiên. Ngược lại, AirPassengers có {ac['significant_acf_count']}/40 lags vượt ngưỡng với đỉnh chu kỳ 12, 24, 36 - khẳng định chuỗi mang cấu trúc dự báo được.",
             [f"White Noise vượt ngưỡng: {wn['exceed_count']}/40", f"AirPassengers vượt ngưỡng: {ac['significant_acf_count']}/40"],
         )}
+        <div class="subsection-title">
+            <span>5 Dòng Mô Tả Sự Khác Nhau (White Noise vs AirPassengers)</span>
+            <span class="badge badge-info">BÀI TẬP 2.4</span>
+        </div>
+        {render_metrics_table(["Nội Dung So Sánh (5 Dòng)", "Mô Tả Chi Tiết"], wn_diff_rows, table_id="lab01-wn-diff-table")}
     </div>"""
 
     stl = dec["stl"]
     cls = dec["classical_multiplicative"]
+    ex3_conclusions = [
+        ["Chuỗi dữ liệu đã chọn", "Chuỗi theo tháng: AirPassengers (144 quan sát từ 01/1949 đến 12/1960, chu kỳ mùa vụ period = 12)."],
+        ["1. Xu hướng (Trend) tăng hay giảm?", f"TĂNG MẠNH VÀ LIÊN TỤC. Thành phần Trend từ {stl['trend_start']:.1f} (1949) tăng đều lên {stl['trend_end']:.1f} (1960)."],
+        ["2. Mùa vụ (Seasonal) mạnh hay yếu?", f"RẤT MẠNH. Chu kỳ 12 tháng lặp lại cực kỳ ổn định qua mọi năm với biên độ {stl['seasonal_amplitude']:.1f} (STL) và biên độ phình to theo mức Trend."],
+        ["3. Residual có giống White Noise không?", f"GẦN WHITE NOISE VỚI STL: Phần dư STL dao động quanh 0 (mean={stl['residual_mean']:.2f}, std={stl['residual_std']:.2f}), chỉ {stl['residual_acf_exceed_ratio']*100:.1f}% lags ACF vượt ngưỡng 95% (tách sạch hơn hẳn Classical Multiplicative với {cls['residual_acf_exceed_ratio']*100:.1f}% lags còn sót tự tương quan)."],
+    ]
     sec3 = f"""
     <div class="card" id="section-decomposition">
         <div class="card-header">
-            <h3 class="card-title">Bài 3: Phân Rã Chuỗi Thời Gian (STL &amp; Classical Multiplicative)</h3>
-            <span class="badge badge-info">CHU KỲ = 12 THÁNG</span>
+            <h3 class="card-title">Bài 3: Phân Rã Chuỗi Theo Tháng (STL &amp; Classical Multiplicative)</h3>
+            <span class="badge badge-info">CHUỖI THEO THÁNG &bull; PERIOD = 12</span>
         </div>
         {render_hero_card(
             f"{plots_rel}/{figs['decomp_stl']}",
@@ -542,25 +571,52 @@ def generate_lab01_report(lab_root: Path) -> Path:
         )}
         {render_hero_card(
             f"{plots_rel}/{figs['residual_acf_cmp']}",
-            "So Sánh ACF Phần Dư: STL vs Classical Multiplicative",
-            "KIỂM TRA PHẦN DƯ",
-            f"Phần dư của STL sạch hơn rõ rệt (chỉ {stl['residual_acf_exceed_ratio']*100:.1f}% lags vượt dải 95%) so với Classical Multiplicative ({cls['residual_acf_exceed_ratio']*100:.1f}% lags vẫn còn sót sóng tự tương quan).",
+            "Kiểm Tra Residual Có Giống White Noise Không (ACF Phần Dư STL vs Classical)",
+            "ACF RESIDUAL",
+            f"Phần dư của STL sạch hơn rõ rệt (chỉ {stl['residual_acf_exceed_ratio']*100:.1f}% lags vượt dải tin cậy 95%) so với Classical Multiplicative ({cls['residual_acf_exceed_ratio']*100:.1f}% lags vẫn còn sót sóng tự tương quan).",
             [f"STL vượt ngưỡng={stl['residual_acf_exceed_ratio']*100:.1f}%", f"Classical vượt ngưỡng={cls['residual_acf_exceed_ratio']*100:.1f}%"],
         )}
+        <div class="subsection-title">
+            <span>Kết Luận Bài Tập 3 (Chuỗi Theo Tháng, Xu Hướng, Mùa Vụ &amp; Residual)</span>
+            <span class="badge badge-success">KẾT LUẬN BÀI 3</span>
+        </div>
+        {render_metrics_table(["Câu Hỏi (Bài Tập 3)", "Trả Lời &amp; Dẫn Chứng Thực Đo"], ex3_conclusions, table_id="lab01-ex3-conclusion")}
     </div>"""
 
+    dq_rows = [
+        ["4.1. Tạo dữ liệu thiếu (NaN) giả lập", f"Chèn có kiểm soát {dq['injected_missing']} điểm NaN (tránh index 0) và {dq['injected_outliers']} điểm ngoại lai giả lập (> 850)."],
+        ["4.2. Kiểm tra missing: isna().sum()", f"Trước xử lý: isna().sum() = {dq['injected_missing']} | Sau xử lý: ffill = {dq['missing_after_ffill']} | interpolate = {dq['missing_after_interpolate']}."],
+        ["4.3. Phát hiện Outliers bằng IQR trước", f"Dùng IQR (1.5x) trực tiếp trên chuỗi có NaN -> bắt chính xác {dq['iqr_detected_count']}/{dq['injected_outliers']} điểm ngoại lai."],
+        ["4.4. Xử lý Outliers & Missing (ffill, interpolate)", "Đưa 3 điểm outlier đã phát hiện về NaN, sau đó xử lý toàn bộ bằng Forward-Fill và Time Interpolation -> sạch cả NaN lẫn gai outlier."],
+        ["4.5. Trực quan hóa Trước và Sau khi xử lý", "Panel trên còn 8 NaN & 3 gai đỏ (> 850); Panel dưới đã loại bỏ sạch cả 3 outlier và điền kín NaN."],
+    ]
     sec4 = f"""
     <div class="card" id="section-quality">
         <div class="card-header">
-            <h3 class="card-title">Bài 4: Kiểm Tra &amp; Xử Lý Chất Lượng Dữ Liệu (Missing &amp; Outliers)</h3>
-            <span class="badge badge-success">0 MISSING SAU XỬ LÝ</span>
+            <h3 class="card-title">Bài 4: Kiểm Tra &amp; Xử Lý Chất Lượng Dữ Liệu (IQR Trước &rarr; Xử Lý Sạch Sau)</h3>
+            <span class="badge badge-success">0 MISSING &amp; 0 OUTLIER SAU XỬ LÝ</span>
         </div>
+        {render_metrics_table(["Bước Thực Hành (Bài 4)", "Kết Quả Kiểm Tra &amp; Xử Lý Thực Đo"], dq_rows, table_id="lab01-dq-steps-table")}
+        {render_hero_card(
+            f"{plots_rel}/{figs['missing_injected']}",
+            "Bài 4.1 &amp; 4.2: Tạo Dữ Liệu Thiếu (NaN) Giả Lập &amp; Kiểm Tra isna().sum()",
+            "4.1 &amp; 4.2 MISSING CHECK",
+            f"Chuỗi bị chèn {dq['injected_missing']} điểm NaN (đánh dấu bằng các vạch đứng đỏ). Kết quả kiểm tra: isna().sum() = {dq['injected_missing']}.",
+            [f"isna().sum() = {dq['injected_missing']}"],
+        )}
+        {render_hero_card(
+            f"{plots_rel}/{figs['outlier_methods']}",
+            "Bài 4.3: Phát Hiện Outliers Bằng IQR (1.5x) Trước Khi Xử Lý Missing",
+            "4.3 IQR OUTLIER DETECTION",
+            f"Phát hiện trực tiếp trên chuỗi có NaN: IQR (1.5x) bắt chính xác {dq['iqr_detected_count']}/{dq['injected_outliers']} điểm ngoại lai vượt ngưỡng trên.",
+            [f"IQR phát hiện={dq['iqr_detected_count']}/3"],
+        )}
         {render_hero_card(
             f"{plots_rel}/{figs['data_quality']}",
-            "Trước và Sau Xử Lý Missing (ffill vs interpolate) &amp; Phát Hiện Outliers",
-            "CHẤT LƯỢNG DỮ LIỆU",
-            f"Sau khi chèn {dq['injected_missing']} NaN và {dq['injected_outliers']} outliers giả lập, cả Forward-Fill và Time Interpolation đều đưa missing về 0. Cả Z-score (|z|>3) và IQR (1.5*IQR) đều bắt chính xác {dq['zscore_detected_count']}/{dq['injected_outliers']} outliers.",
-            [f"Missing ban đầu={dq['injected_missing']}", "Sau ffill=0", "Sau nội suy=0", f"Outliers={dq['zscore_detected_count']}/3"],
+            "Bài 4.4 &amp; 4.5: Xử Lý Missing (Forward-Fill vs Interpolation) &amp; Tổng Hợp Trước/Sau",
+            "4.4 &amp; 4.5 BEFORE &amp; AFTER",
+            "Panel trên: Chuỗi trước xử lý còn 8 khoảng đứt gãy NaN và 3 gai outlier đỏ (> 850). Panel dưới: Sau khi loại bỏ 3 outlier và xử lý missing bằng Forward-Fill (nét đứt) vs Time Interpolation (nét liền) -> 0 lỗi.",
+            [f"Missing ban đầu={dq['injected_missing']}", "Sau ffill=0", "Sau interpolate=0", f"Outliers đã loại={dq['iqr_detected_count']}/3"],
         )}
     </div>"""
 
@@ -598,7 +654,7 @@ def generate_lab01_report(lab_root: Path) -> Path:
         ["2. Kiểm tra ACF/PACF", f"40/40 lags ACF vượt ngưỡng 95%; mạnh nhất tại lag 1 ({ac['lag1_acf']:.3f}) và lag mùa vụ 12 ({ac['lag12_acf']:.3f})"],
         ["3. Kiểm tra White Noise", f"White Noise N=1000 chỉ có {wn['exceed_count']}/40 ({wn['exceed_ratio']*100:.1f}%) lags vượt ngưỡng 95%, khác biệt hoàn toàn với AirPassengers"],
         ["4. Phân rã chuỗi", f"STL cho thấy Trend tăng ({stl['trend_start']:.1f} -> {stl['trend_end']:.1f}) và mùa vụ mạnh (biên độ {stl['seasonal_amplitude']:.1f})"],
-        ["5. Chất lượng dữ liệu", f"Phát hiện {dq['zscore_detected_count']}/3 outliers; ffill và interpolate xử lý sạch {dq['injected_missing']} NaN về 0"],
+        ["5. Chất lượng dữ liệu", f"Phát hiện {dq['iqr_detected_count']}/3 outliers bằng IQR trước, loại bỏ và dùng ffill/interpolate xử lý sạch {dq['injected_missing']} NaN về 0"],
         ["6. Ý nghĩa trực quan hóa", "Rolling mean/std tăng dần (chuỗi không dừng); Seasonal plot & Heatmap xác nhận đỉnh tháng 7-8"],
         ["7. Kết luận dự báo", "PHÙ HỢP ĐỂ DỰ BÁO: Chuỗi có trend + seasonality rõ rệt, không phải White Noise; khuyến nghị biến đổi log/sai phân + SARIMA (Lab 2)"],
     ]

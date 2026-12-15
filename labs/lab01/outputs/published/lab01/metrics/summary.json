@@ -88,8 +88,17 @@
     "missing_after_ffill": 0,
     "missing_after_interpolate": 0,
     "injected_outliers": 3,
-    "zscore_detected_count": 3,
     "iqr_detected_count": 3,
+    "injected_missing_timestamps": [
+      "1950-01-01 00:00:00",
+      "1950-03-01 00:00:00",
+      "1951-06-01 00:00:00",
+      "1954-01-01 00:00:00",
+      "1956-06-01 00:00:00",
+      "1957-09-01 00:00:00",
+      "1958-12-01 00:00:00",
+      "1960-06-01 00:00:00"
+    ],
     "injected_outlier_timestamps": [
       "1955-05-01 00:00:00",
       "1957-03-01 00:00:00",
@@ -109,14 +118,18 @@
     "overview": "01_airpassengers_overview.png",
     "acf_pacf": "02_acf_pacf_airpassengers.png",
     "lag_scatter": "02b_lag_scatter_plot.png",
+    "white_noise_series": "03a_white_noise_series.png",
     "white_noise_cmp": "03_white_noise_vs_airpassengers_acf.png",
     "decomp_stl": "04_decomposition_stl.png",
     "decomp_classical": "04b_decomposition_classical.png",
     "residual_acf_cmp": "04c_residual_acf_comparison.png",
+    "missing_injected": "05a_missing_injected_check.png",
+    "imputation_cmp": "05b_missing_imputation_compare.png",
+    "outlier_methods": "05c_outlier_detection_methods.png",
     "data_quality": "05_data_quality_missing_outliers.png",
     "rolling_stats": "06_rolling_mean_std.png",
     "seasonal_monthly": "07_seasonal_monthly_plot.png",
     "heatmap": "08_seasonality_heatmap.png"
   },
-  "run_id": "run_20261215T101036Z"
+  "run_id": "run_20261215T132728Z"
 }

@@ -48,6 +48,13 @@ def count_missing(series: pd.Series) -> int:
     return int(series.isna().sum())
 
 
+def replace_outliers_with_nan(series: pd.Series, outlier_mask: pd.Series) -> pd.Series:
+    """Replace detected outlier points with NaN so they can be imputed cleanly."""
+    cleaned = series.astype(float).copy()
+    cleaned[outlier_mask.fillna(False)] = np.nan
+    return cleaned
+
+
 def impute_missing(
     series: pd.Series,
     method: Literal["ffill", "interpolate"] = "ffill",
