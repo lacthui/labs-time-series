@@ -474,10 +474,10 @@ def generate_lab01_report(lab_root: Path) -> Path:
         {render_metrics_table(["Tháng (Month - DatetimeIndex)", "Số Hành Khách (Passengers - float64)"], head_table_rows, table_id="lab01-head-table")}
         {render_hero_card(
             f"{plots_rel}/{figs['dist_summary']}",
-            "Phân Phối Giá Trị &amp; Thống Kê Mô Tả AirPassengers (Histogram + KDE &amp; Boxplot)",
-            "PHÂN PHỐI DỮ LIỆU (BÀI 1)",
-            f"144 tháng được chia vào 15 cột mức hành khách (tổng 15 cột = 144 tháng). Phân phối lệch phải (Mean={ds['mean']:.1f} > Median=265.5) và chuỗi gốc sạch không có outlier.",
-            [f"N={ds['n_obs']}", f"Mean={ds['mean']:.1f}", "Median=265.5", f"Range=[{ds['min']:.0f}, {ds['max']:.0f}]"],
+            "Thống Kê &amp; Phân Phối Theo Từng Năm (Biểu Đồ Cột Trung Bình &amp; Boxplot 1949 - 1960)",
+            "PHÂN PHỐI THEO NĂM (BÀI 1)",
+            f"Trung bình hành khách/tháng tăng đều qua từng năm (1949 -> 1960), đồng thời độ cao hộp (IQR) mở rộng dần cho thấy phương sai tăng theo xu hướng. Tổng thể Mean={ds['mean']:.1f}, Median=265.5.",
+            [f"N={ds['n_obs']} (12 năm x 12 tháng)", f"Mean={ds['mean']:.1f}", f"Range=[{ds['min']:.0f}, {ds['max']:.0f}]"],
         )}
         {render_hero_card(
             f"{plots_rel}/{figs['overview']}",

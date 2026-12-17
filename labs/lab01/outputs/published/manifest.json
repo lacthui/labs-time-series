@@ -1,130 +1,130 @@
 {
-  "generated_at_utc": "2026-12-15T13:28:02.064140+00:00",
+  "generated_at_utc": "2026-12-17T01:06:09.520905+00:00",
   "selection_policy": "explicit_run_ids_only",
   "selected_runs": {
-    "lab01": "run_20261215T132728Z"
+    "lab01": "run_20261217T010539Z"
   },
   "file_count": 20,
   "files": [
     {
       "alias": "lab01",
-      "run_id": "run_20261215T132728Z",
+      "run_id": "run_20261217T010539Z",
       "path": "outputs/published/lab01/config.yaml",
       "sha256": "8a4e41698400f02438eeba9a1efe976f3e820bd16279d54ba8403c4943dc542a"
     },
     {
       "alias": "lab01",
-      "run_id": "run_20261215T132728Z",
+      "run_id": "run_20261217T010539Z",
       "path": "outputs/published/lab01/environment_snapshot.json",
-      "sha256": "8dcb8d4d3f786c60e7c37993739ba601608609765562fc4203e2d06f3c722c41"
+      "sha256": "2e854e84ee1996fca89c5f7d3403b58e6d88b83d2cee11cebaaf5993248442e6"
     },
     {
       "alias": "lab01",
-      "run_id": "run_20261215T132728Z",
+      "run_id": "run_20261217T010539Z",
       "path": "outputs/published/lab01/provenance.json",
-      "sha256": "7df07a14de02cd975aae3eef0b1a38f5ac6f39029868fb0aa7549424ca62b124"
+      "sha256": "c592f14c3230d846e48077d111aa1503ea1b6931e654b05727480dc31d888f23"
     },
     {
       "alias": "lab01",
-      "run_id": "run_20261215T132728Z",
+      "run_id": "run_20261217T010539Z",
       "path": "outputs/published/lab01/plots/00_dataset_distribution_summary.png",
-      "sha256": "d4f9d8ed987d878fb7720e55c12dd52d51ec197f58b033dc803535f2afa1cace"
+      "sha256": "ee14e60539a1370f874223730f87e1a015354f6fb1ff45e9b89bf28387a98701"
     },
     {
       "alias": "lab01",
-      "run_id": "run_20261215T132728Z",
+      "run_id": "run_20261217T010539Z",
       "path": "outputs/published/lab01/plots/01_airpassengers_overview.png",
       "sha256": "93df3048909242e49e70de82def6f697bad688465014deb82492a5e9abc51afd"
     },
     {
       "alias": "lab01",
-      "run_id": "run_20261215T132728Z",
+      "run_id": "run_20261217T010539Z",
       "path": "outputs/published/lab01/plots/02_acf_pacf_airpassengers.png",
       "sha256": "1494ea95e7ad86acff41e0587476fe1db3b5d7ffbe77de8b2d7da29fc264dd75"
     },
     {
       "alias": "lab01",
-      "run_id": "run_20261215T132728Z",
+      "run_id": "run_20261217T010539Z",
       "path": "outputs/published/lab01/plots/02b_lag_scatter_plot.png",
-      "sha256": "0ac74cbd32c056554c5dad0f13c4a05ddba2df6eba7a46dfc22456afd543a0db"
+      "sha256": "cc575b1b2c39664ed908947469e2f10e899048de57e379a0f511cc3bd1301489"
     },
     {
       "alias": "lab01",
-      "run_id": "run_20261215T132728Z",
+      "run_id": "run_20261217T010539Z",
       "path": "outputs/published/lab01/plots/03_white_noise_vs_airpassengers_acf.png",
       "sha256": "356d46af88dc2bf752212a086a311ca96c44c105a752f9b950f98ba3f1107785"
     },
     {
       "alias": "lab01",
-      "run_id": "run_20261215T132728Z",
+      "run_id": "run_20261217T010539Z",
       "path": "outputs/published/lab01/plots/03a_white_noise_series.png",
       "sha256": "81c216193645482395610c407c08467878aa377b45836affef6936a2c76dc8f7"
     },
     {
       "alias": "lab01",
-      "run_id": "run_20261215T132728Z",
+      "run_id": "run_20261217T010539Z",
       "path": "outputs/published/lab01/plots/04_decomposition_stl.png",
       "sha256": "d61754336ee3a9714521657f650fbba29cc6587920713abc071b17a6750ac31b"
     },
     {
       "alias": "lab01",
-      "run_id": "run_20261215T132728Z",
+      "run_id": "run_20261217T010539Z",
       "path": "outputs/published/lab01/plots/04b_decomposition_classical.png",
       "sha256": "474c06e8ba9bec3f31ba7182306fc47d803d54b51e93997749645c66cade63aa"
     },
     {
       "alias": "lab01",
-      "run_id": "run_20261215T132728Z",
+      "run_id": "run_20261217T010539Z",
       "path": "outputs/published/lab01/plots/04c_residual_acf_comparison.png",
       "sha256": "8e8d9220e4cbd208533ef1b073353c6106ff95db3cc756ced6ad3bb80908cd64"
     },
     {
       "alias": "lab01",
-      "run_id": "run_20261215T132728Z",
+      "run_id": "run_20261217T010539Z",
       "path": "outputs/published/lab01/plots/05_data_quality_missing_outliers.png",
       "sha256": "cf481a1a3875f1bb61e5672d36cb5a6dbf7a8689943b28378b37fa8103e9cd0a"
     },
     {
       "alias": "lab01",
-      "run_id": "run_20261215T132728Z",
+      "run_id": "run_20261217T010539Z",
       "path": "outputs/published/lab01/plots/05a_missing_injected_check.png",
       "sha256": "0f68d4635368306374db7d4f3ab8ad90a33f84c64199410610871f089061500b"
     },
     {
       "alias": "lab01",
-      "run_id": "run_20261215T132728Z",
+      "run_id": "run_20261217T010539Z",
       "path": "outputs/published/lab01/plots/05b_missing_imputation_compare.png",
       "sha256": "c4dc49c45b040eb9995978446c991f99c65096d940e6f943e2e6aca58296d50f"
     },
     {
       "alias": "lab01",
-      "run_id": "run_20261215T132728Z",
+      "run_id": "run_20261217T010539Z",
       "path": "outputs/published/lab01/plots/05c_outlier_detection_methods.png",
       "sha256": "2dd4021e3b678510c0a7eedabcaab11433cf0f7485bf31c594735642add1de6b"
     },
     {
       "alias": "lab01",
-      "run_id": "run_20261215T132728Z",
+      "run_id": "run_20261217T010539Z",
       "path": "outputs/published/lab01/plots/06_rolling_mean_std.png",
       "sha256": "11755c357c901bf1951777b39e60144d9090e21d85ac5672c9efc54f530a4298"
     },
     {
       "alias": "lab01",
-      "run_id": "run_20261215T132728Z",
+      "run_id": "run_20261217T010539Z",
       "path": "outputs/published/lab01/plots/07_seasonal_monthly_plot.png",
       "sha256": "82f8d1f9079f1180ab7c2ac4a46e8bbb486fb1cb45ce5264fcd8a702846a2638"
     },
     {
       "alias": "lab01",
-      "run_id": "run_20261215T132728Z",
+      "run_id": "run_20261217T010539Z",
       "path": "outputs/published/lab01/plots/08_seasonality_heatmap.png",
       "sha256": "c3fcbde7a10e350809475ee5dbd2bbb191fc404c05f1ae1128bf2516d2a8c7d7"
     },
     {
       "alias": "lab01",
-      "run_id": "run_20261215T132728Z",
+      "run_id": "run_20261217T010539Z",
       "path": "outputs/published/lab01/metrics/summary.json",
-      "sha256": "35d1ac2829e26a58d83b0f1ddc18e5e9efeb80897aeb94cd5458dfec2c328182"
+      "sha256": "6ddd8ffce3834c9bba58a979932f8ed70bea19d6e6a85a0dd1527700516f1045"
     }
   ]
 }

@@ -114,7 +114,7 @@
     <div class="card" id="section-eda">
         <div class="card-header">
             <h3 class="card-title">Bài 1: Tải Dữ Liệu (head, info, plot) &amp; Phân Tích ACF / PACF (40 Lags)</h3>
-            <span class="badge badge-info">RUN run_20261215T132728Z</span>
+            <span class="badge badge-info">RUN run_20261217T010539Z</span>
         </div>
         
     <div class="subsection-title">
@@ -227,17 +227,17 @@ air_df.info()</code></pre>
         
     <figure class="image-card">
         <div class="image-card-img-wrap" onclick="openModal(this)">
-            <img src="../outputs/published/lab01/plots/00_dataset_distribution_summary.png" alt="Phân Phối Giá Trị &amp;amp; Thống Kê Mô Tả AirPassengers (Histogram + KDE &amp;amp; Boxplot)" loading="lazy">
+            <img src="../outputs/published/lab01/plots/00_dataset_distribution_summary.png" alt="Thống Kê &amp;amp; Phân Phối Theo Từng Năm (Biểu Đồ Cột Trung Bình &amp;amp; Boxplot 1949 - 1960)" loading="lazy">
             <span class="zoom-hint">Phóng to [Zoom] &nearr;</span>
         </div>
         <figcaption class="image-card-caption">
             <div class="image-card-header">
-                <span class="image-card-title">Phân Phối Giá Trị &amp;amp; Thống Kê Mô Tả AirPassengers (Histogram + KDE &amp;amp; Boxplot)</span>
-                <span class="code-pill">PHÂN PHỐI DỮ LIỆU (BÀI 1)</span>
+                <span class="image-card-title">Thống Kê &amp;amp; Phân Phối Theo Từng Năm (Biểu Đồ Cột Trung Bình &amp;amp; Boxplot 1949 - 1960)</span>
+                <span class="code-pill">PHÂN PHỐI THEO NĂM (BÀI 1)</span>
             </div>
-            <p class="image-card-takeaway">144 tháng được chia vào 15 cột mức hành khách (tổng 15 cột = 144 tháng). Phân phối lệch phải (Mean=280.3 > Median=265.5) và chuỗi gốc sạch không có outlier.</p>
+            <p class="image-card-takeaway">Trung bình hành khách/tháng tăng đều qua từng năm (1949 -> 1960), đồng thời độ cao hộp (IQR) mở rộng dần cho thấy phương sai tăng theo xu hướng. Tổng thể Mean=280.3, Median=265.5.</p>
             <div class="image-card-footer">
-                <span>N=144</span><span>Mean=280.3</span><span>Median=265.5</span><span>Range=[104, 622]</span>
+                <span>N=144 (12 năm x 12 tháng)</span><span>Mean=280.3</span><span>Range=[104, 622]</span>
             </div>
         </figcaption>
 

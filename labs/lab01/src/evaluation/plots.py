@@ -30,25 +30,27 @@ def _add_autocorr_legend(ax: plt.Axes, series_label: str) -> None:
 
 
 def plot_dataset_distribution(series: pd.Series, save_path: Path | None = None) -> plt.Figure:
-    """Visualize distribution and descriptive summary (Histogram + KDE + Boxplot)."""
-    fig, axes = plt.subplots(1, 2, figsize=(13, 4.5))
-    mean_val = float(series.mean())
-    median_val = float(series.median())
+    """Visualize yearly Bar Chart (mean) and yearly Boxplot across 1949-1960."""
+    df = pd.DataFrame({"Passengers": series.values, "Year": series.index.year})
+    yearly_mean = df.groupby("Year")["Passengers"].mean()
 
-    sns.histplot(x=series.values, bins=15, kde=True, color="#0284c7", ax=axes[0], label="Tần suất & Đường mật độ KDE")
-    axes[0].axvline(mean_val, color="#dc2626", linestyle="--", linewidth=1.8, label=f"Mean = {mean_val:.1f}")
-    axes[0].axvline(median_val, color="#059669", linestyle="-.", linewidth=1.8, label=f"Median = {median_val:.1f}")
-    axes[0].set_title("Phân phối Giá trị AirPassengers (Histogram + KDE)", fontsize=12, fontweight="bold")
-    axes[0].set_xlabel("Số hành khách")
-    axes[0].set_ylabel("Số lượng tháng (tổng 15 cột = 144 tháng)")
-    axes[0].yaxis.set_major_locator(MaxNLocator(integer=True))
-    axes[0].legend(loc="upper right", frameon=True)
+    fig, axes = plt.subplots(1, 2, figsize=(14, 5))
 
-    sns.boxplot(x=series.values, color="#38bdf8", ax=axes[1])
-    axes[1].scatter([mean_val], [0], color="#dc2626", zorder=5, s=60, label=f"Mean = {mean_val:.1f}")
-    axes[1].set_title("Biểu đồ Hộp (Boxplot: Min, Q1, Median, Q3, Max)", fontsize=12, fontweight="bold")
-    axes[1].set_xlabel("Số hành khách")
-    axes[1].legend(loc="upper right", frameon=True)
+    bars = axes[0].bar(yearly_mean.index.astype(str), yearly_mean.values, color="#0284c7", alpha=0.88, label="Trung bình hành khách/tháng")
+    for bar in bars:
+        h = bar.get_height()
+        axes[0].text(bar.get_x() + bar.get_width() / 2, h + 6, f"{h:.0f}", ha="center", va="bottom", fontsize=8.5, fontweight="bold")
+    axes[0].set_title("Biểu đồ Cột: Trung bình Hành khách Theo Từng Năm (1949 - 1960)", fontsize=12, fontweight="bold")
+    axes[0].set_xlabel("Năm")
+    axes[0].set_ylabel("Số hành khách trung bình / tháng")
+    axes[0].tick_params(axis="x", rotation=45)
+    axes[0].legend(loc="upper left", frameon=True)
+
+    sns.boxplot(data=df, x="Year", y="Passengers", color="#38bdf8", ax=axes[1])
+    axes[1].set_title("Biểu đồ Hộp (Boxplot) Theo Từng Năm (12 tháng / năm)", fontsize=12, fontweight="bold")
+    axes[1].set_xlabel("Năm")
+    axes[1].set_ylabel("Số hành khách")
+    axes[1].tick_params(axis="x", rotation=45)
 
     fig.tight_layout()
     if save_path is not None:
