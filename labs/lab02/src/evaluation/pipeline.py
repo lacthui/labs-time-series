@@ -12,15 +12,24 @@ from src.datasets.loader import (
 from src.evaluation.plots import (
     plot_acf_pacf_stationary,
     plot_differencing_and_adf,
+    plot_distribution_and_boxplot,
+    plot_lag_scatter,
+    plot_log_variance_stabilization,
+    plot_model_metrics_comparison,
     plot_overview_eda,
     plot_residual_diagnostics,
+    plot_seasonal_and_heatmap,
+    plot_seasonal_diff_comparison,
+    plot_stl_decomposition,
     plot_train_test_forecasts,
 )
 from src.models.arima_sarima import fit_evaluate_arima, fit_evaluate_sarima
 from src.models.stationarity import (
     apply_differencing,
+    apply_log_transform,
     compute_acf_pacf_values,
     run_adf_test,
+    run_kpss_test,
 )
 from src.utils.config import load_config
 from src.utils.io import write_json
@@ -44,14 +53,21 @@ def run_lab02_pipeline(lab_root: Path, run_id: str = "") -> Dict[str, Any]:
     eda_summary = inspect_series_summary(series)
     train, test, split_meta = chronological_train_test_split(series, train_ratio=0.8)
 
-    # 2. ADF on raw train series & Differencing d=1
-    adf_raw = run_adf_test(train, name="train_raw")
+    # 2. ADF & KPSS on raw train series + Differencing d=1 + Log transform
+    adf_raw = {**run_adf_test(train, name="train_raw"), **run_kpss_test(train, name="train_raw")}
     train_diff1 = apply_differencing(train, d=1, D=0)
-    adf_diff1 = run_adf_test(train_diff1, name="train_diff1")
+    adf_diff1 = {**run_adf_test(train_diff1, name="train_diff1"), **run_kpss_test(train_diff1, name="train_diff1")}
+
+    log_train = apply_log_transform(train)
+    log_diff1 = apply_differencing(log_train, d=1, D=0)
+    adf_log_diff1 = {**run_adf_test(log_diff1, name="log_diff1"), **run_kpss_test(log_diff1, name="log_diff1")}
 
     # 3. Seasonal + regular differencing (d=1, D=1, s=12) for SARIMA insight
     train_diff_seasonal = apply_differencing(train, d=1, D=1, s=12)
-    adf_diff_seasonal = run_adf_test(train_diff_seasonal, name="train_diff1_seasonal12")
+    adf_diff_seasonal = {
+        **run_adf_test(train_diff_seasonal, name="train_diff1_seasonal12"),
+        **run_kpss_test(train_diff_seasonal, name="train_diff1_seasonal12"),
+    }
 
     # 4. ACF & PACF on stationary differenced train series
     acf_pacf_diff1 = compute_acf_pacf_values(train_diff1, nlags=36)
@@ -66,9 +82,19 @@ def run_lab02_pipeline(lab_root: Path, run_id: str = "") -> Dict[str, Any]:
     # Pick best ARIMA (lowest AIC among ARIMA candidates) for residual plot + best overall
     best_arima = min([res_arima_111, res_arima_211], key=lambda x: x["aic"])
 
-    # 6. Generate 6 clean Vietnamese plots
+    # 6. Generate 14 clean Vietnamese plots (5 EDA + 5 Feature Eng + 4 Modeling)
     plot_overview_eda(series, plots_dir / "01_a10_overview.png")
+    plot_distribution_and_boxplot(train, plots_dir / "01b_a10_distribution_boxplot.png")
+    plot_seasonal_and_heatmap(train, plots_dir / "01c_a10_seasonal_heatmap.png")
+    plot_stl_decomposition(train, plots_dir / "01d_a10_decomposition_stl.png")
+    plot_lag_scatter(train, plots_dir / "01e_a10_lag_scatter.png")
     plot_differencing_and_adf(train, train_diff1, adf_raw, adf_diff1, plots_dir / "02_a10_diff1_adf.png")
+    plot_seasonal_diff_comparison(
+        train_diff1, train_diff_seasonal, adf_diff1, adf_diff_seasonal, plots_dir / "02b_a10_diff_seasonal_adf.png"
+    )
+    plot_log_variance_stabilization(
+        train, log_train, log_diff1, adf_log_diff1, plots_dir / "02c_a10_log_stabilization.png"
+    )
     plot_acf_pacf_stationary(acf_pacf_diff1, "Bài 4 (Sai phân d=1)", plots_dir / "03_a10_acf_pacf_diff1.png")
     plot_acf_pacf_stationary(acf_pacf_seas, "Mùa vụ (d=1, D=1, s=12)", plots_dir / "04_a10_acf_pacf_seasonal.png")
     plot_residual_diagnostics(best_arima, plots_dir / "05_a10_arima_residuals.png")
@@ -95,6 +121,7 @@ def run_lab02_pipeline(lab_root: Path, run_id: str = "") -> Dict[str, Any]:
         }
         for m in all_models
     ]
+    plot_model_metrics_comparison(model_rows, plots_dir / "06b_a10_model_metrics_compare.png")
 
     summary = {
         "run_id": actual_run_id,
@@ -103,6 +130,7 @@ def run_lab02_pipeline(lab_root: Path, run_id: str = "") -> Dict[str, Any]:
         "split": split_meta,
         "adf_raw": adf_raw,
         "adf_diff1": adf_diff1,
+        "adf_log_diff1": adf_log_diff1,
         "adf_diff1_seasonal12": adf_diff_seasonal,
         "acf_pacf_diff1_summary": {
             "conf_bound": acf_pacf_diff1["conf_bound"],

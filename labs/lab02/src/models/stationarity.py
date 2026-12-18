@@ -4,7 +4,7 @@ from typing import Dict
 
 import numpy as np
 import pandas as pd
-from statsmodels.tsa.stattools import acf, adfuller, pacf
+from statsmodels.tsa.stattools import acf, adfuller, kpss, pacf
 
 
 def run_adf_test(series: pd.Series, name: str = "series") -> Dict[str, object]:
@@ -23,6 +23,31 @@ def run_adf_test(series: pd.Series, name: str = "series") -> Dict[str, object]:
         "crit_10pct": round(float(crit_vals["10%"]), 4),
         "is_stationary": bool(p_val < 0.05),
     }
+
+
+def run_kpss_test(series: pd.Series, name: str = "series", regression: str = "c") -> Dict[str, object]:
+    """Run KPSS stationarity test (H0: series is stationary) to cross-check ADF."""
+    import warnings
+
+    clean = series.dropna().astype("float64")
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        stat, p_val, n_lags, crit_vals = kpss(clean, regression=regression, nlags="auto")
+    return {
+        "name": name,
+        "kpss_stat": round(float(stat), 4),
+        "kpss_pvalue": round(float(p_val), 4),
+        "kpss_crit_5pct": round(float(crit_vals["5%"]), 4),
+        "kpss_is_stationary": bool(p_val >= 0.05),
+    }
+
+
+def apply_log_transform(series: pd.Series) -> pd.Series:
+    """Apply natural log transform to stabilize multiplicative seasonal variance."""
+    clean = series.astype("float64")
+    if (clean <= 0).any():
+        raise ValueError("Series must be strictly positive for log transform.")
+    return np.log(clean)
 
 
 def apply_differencing(

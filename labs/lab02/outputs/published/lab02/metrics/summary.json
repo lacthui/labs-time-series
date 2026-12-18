@@ -1,5 +1,5 @@
 {
-  "run_id": "lab02_v2",
+  "run_id": "lab02_v4",
   "dataset": "Monthly Retail Sales (a10.csv)",
   "eda": {
     "n_obs": 204,
@@ -29,7 +29,11 @@
     "crit_1pct": -3.4753,
     "crit_5pct": -2.8813,
     "crit_10pct": -2.5773,
-    "is_stationary": false
+    "is_stationary": false,
+    "kpss_stat": 1.8801,
+    "kpss_pvalue": 0.01,
+    "kpss_crit_5pct": 0.463,
+    "kpss_is_stationary": false
   },
   "adf_diff1": {
     "name": "train_diff1",
@@ -41,7 +45,27 @@
     "crit_1pct": -3.4753,
     "crit_5pct": -2.8813,
     "crit_10pct": -2.5773,
-    "is_stationary": false
+    "is_stationary": false,
+    "kpss_stat": 0.2847,
+    "kpss_pvalue": 0.1,
+    "kpss_crit_5pct": 0.463,
+    "kpss_is_stationary": true
+  },
+  "adf_log_diff1": {
+    "name": "log_diff1",
+    "adf_stat": -3.6595,
+    "p_value": 0.0047204835083027065,
+    "p_value_rounded": 0.00472,
+    "used_lag": 13,
+    "n_obs": 148,
+    "crit_1pct": -3.4753,
+    "crit_5pct": -2.8813,
+    "crit_10pct": -2.5773,
+    "is_stationary": true,
+    "kpss_stat": 0.1102,
+    "kpss_pvalue": 0.1,
+    "kpss_crit_5pct": 0.463,
+    "kpss_is_stationary": true
   },
   "adf_diff1_seasonal12": {
     "name": "train_diff1_seasonal12",
@@ -53,7 +77,11 @@
     "crit_1pct": -3.4763,
     "crit_5pct": -2.8817,
     "crit_10pct": -2.5775,
-    "is_stationary": true
+    "is_stationary": true,
+    "kpss_stat": 0.0384,
+    "kpss_pvalue": 0.1,
+    "kpss_crit_5pct": 0.463,
+    "kpss_is_stationary": true
   },
   "acf_pacf_diff1_summary": {
     "conf_bound": 0.154,

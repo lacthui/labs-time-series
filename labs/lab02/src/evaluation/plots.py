@@ -168,3 +168,183 @@ def plot_train_test_forecasts(
     plt.tight_layout()
     plt.savefig(out_path, dpi=150)
     plt.close(fig)
+
+
+def plot_distribution_and_boxplot(train: pd.Series, out_path: Path) -> None:
+    """Plot histogram+KDE and boxplot on Train split for EDA (docs/eda.md)."""
+    fig, axes = plt.subplots(1, 2, figsize=(13, 4.8), dpi=150)
+    vals = train.dropna().to_numpy()
+    mean_v, med_v = float(np.mean(vals)), float(np.median(vals))
+
+    axes[0].hist(vals, bins=16, density=True, color="#0F4C5C", alpha=0.65, edgecolor="white", label="Histogram")
+    train.plot.kde(ax=axes[0], color="#D95D39", linewidth=2.2, label="KDE")
+    axes[0].axvline(mean_v, color="#1C1917", linestyle="--", linewidth=1.4, label=f"Mean = {mean_v:.2f}")
+    axes[0].axvline(med_v, color="#16A34A", linestyle=":", linewidth=1.8, label=f"Median = {med_v:.2f}")
+    _style_ax(axes[0], "EDA (docs/eda.md): Phân phối Doanh số (Train)", "Doanh số", "Mật độ")
+    axes[0].legend(fontsize=9)
+
+    axes[1].boxplot(vals, vert=False, patch_artist=True, boxprops=dict(facecolor="#0F4C5C", alpha=0.5))
+    _style_ax(axes[1], "EDA: Boxplot Phát hiện Outlier (Train)", "Doanh số", "")
+    axes[1].set_yticks([])
+
+    plt.tight_layout()
+    plt.savefig(out_path, dpi=150)
+    plt.close(fig)
+
+
+def plot_seasonal_and_heatmap(series: pd.Series, out_path: Path) -> None:
+    """Plot monthly seasonal lines and year-by-month heatmap."""
+    df_tmp = pd.DataFrame({"value": series.values, "year": series.index.year, "month": series.index.month})
+    pivot = df_tmp.pivot(index="month", columns="year", values="value")
+
+    fig, axes = plt.subplots(1, 2, figsize=(14, 5.2), dpi=150)
+    for col in pivot.columns:
+        axes[0].plot(pivot.index, pivot[col], marker="o", markersize=3, linewidth=1.3, alpha=0.8, label=str(col))
+    _style_ax(axes[0], "EDA: Biểu đồ Mùa vụ theo Tháng (Seasonal Plot)", "Tháng", "Doanh số")
+    axes[0].set_xticks(range(1, 13))
+
+    im = axes[1].imshow(pivot.to_numpy(), aspect="auto", cmap="YlGnBu")
+    _style_ax(axes[1], "EDA: Heatmap Mùa vụ (Tháng x Năm)", "Năm", "Tháng")
+    axes[1].set_xticks(range(len(pivot.columns)))
+    axes[1].set_xticklabels([str(c)[2:] for c in pivot.columns], fontsize=8)
+    axes[1].set_yticks(range(12))
+    axes[1].set_yticklabels(range(1, 13))
+    fig.colorbar(im, ax=axes[1], fraction=0.046, pad=0.04)
+
+    plt.tight_layout()
+    plt.savefig(out_path, dpi=150)
+    plt.close(fig)
+
+
+def plot_stl_decomposition(train: pd.Series, out_path: Path) -> None:
+    """Plot STL decomposition (Observed, Trend, Seasonal, Residual) on Train."""
+    from statsmodels.tsa.seasonal import STL
+
+    res = STL(train, period=12, robust=True).fit()
+    fig, axes = plt.subplots(4, 1, figsize=(13, 8.2), dpi=150, sharex=True)
+    parts = [
+        (res.observed, "Observed (Chuỗi gốc Train)", "#0F4C5C"),
+        (res.trend, "Trend (Xu hướng tăng dài hạn)", "#D95D39"),
+        (res.seasonal, "Seasonal (Mùa vụ 12 tháng)", "#16A34A"),
+        (res.resid, "Residual (Phần dư)", "#78716C"),
+    ]
+    for ax, (data, title, color) in zip(axes, parts):
+        ax.plot(data.index, data.values, color=color, linewidth=1.5)
+        ax.set_ylabel(title.split(" ")[0], fontsize=10)
+        ax.set_title(title, fontsize=11, fontweight="bold", loc="left")
+        ax.grid(True, linestyle="--", alpha=0.35)
+    axes[-1].set_xlabel("Thời gian", fontsize=11)
+    plt.tight_layout()
+    plt.savefig(out_path, dpi=150)
+    plt.close(fig)
+
+
+def plot_seasonal_diff_comparison(
+    diff1: pd.Series,
+    diff_seas: pd.Series,
+    adf_diff1: Dict[str, object],
+    adf_seas: Dict[str, object],
+    out_path: Path,
+) -> None:
+    """Compare regular differencing (d=1) vs seasonal differencing (d=1, D=1, s=12)."""
+    fig, axes = plt.subplots(2, 1, figsize=(13, 7.2), dpi=150)
+    axes[0].plot(diff1.index, diff1.values, color="#D95D39", linewidth=1.5)
+    axes[0].axhline(0.0, color="#1C1917", linestyle="--", linewidth=1.0)
+    _style_ax(
+        axes[0],
+        f"Sai phân bậc 1 d=1 (ADF = {adf_diff1['adf_stat']}, p = {adf_diff1['p_value_rounded']} -> Còn mùa vụ s=12)",
+        "Thời gian",
+        "Diff(1)",
+    )
+
+    axes[1].plot(diff_seas.index, diff_seas.values, color="#16A34A", linewidth=1.5)
+    axes[1].axhline(0.0, color="#1C1917", linestyle="--", linewidth=1.0)
+    _style_ax(
+        axes[1],
+        f"Sai phân d=1, D=1, s=12 (ADF = {adf_seas['adf_stat']}, p = {adf_seas['p_value_rounded']} -> Đạt dừng mạnh)",
+        "Thời gian",
+        "Diff(1) + Seasonal(12)",
+    )
+    plt.tight_layout()
+    plt.savefig(out_path, dpi=150)
+    plt.close(fig)
+
+
+def plot_model_metrics_comparison(model_rows: List[Dict[str, object]], out_path: Path) -> None:
+    """Plot bar charts comparing AIC/BIC and RMSE/MAE/MAPE across candidate models."""
+    names = [str(m["model_name"]) for m in model_rows]
+    aic_vals = [float(m["aic"]) for m in model_rows]
+    bic_vals = [float(m["bic"]) for m in model_rows]
+    mae_vals = [float(m["MAE"]) for m in model_rows]
+    rmse_vals = [float(m["RMSE"]) for m in model_rows]
+
+    x = np.arange(len(names))
+    w = 0.35
+    fig, axes = plt.subplots(1, 2, figsize=(13.5, 4.8), dpi=150)
+
+    axes[0].bar(x - w / 2, aic_vals, width=w, color="#0F4C5C", label="AIC")
+    axes[0].bar(x + w / 2, bic_vals, width=w, color="#D95D39", label="BIC")
+    axes[0].set_xticks(x)
+    axes[0].set_xticklabels(names, rotation=10, fontsize=9)
+    _style_ax(axes[0], "So sánh Tiêu chuẩn Thông tin (AIC & BIC - Thấp hơn tốt hơn)", "Mô hình", "Giá trị")
+    axes[0].legend()
+
+    axes[1].bar(x - w / 2, mae_vals, width=w, color="#16A34A", label="MAE")
+    axes[1].bar(x + w / 2, rmse_vals, width=w, color="#0F4C5C", label="RMSE")
+    axes[1].set_xticks(x)
+    axes[1].set_xticklabels(names, rotation=10, fontsize=9)
+    _style_ax(axes[1], "So sánh Sai số Dự báo trên Test (MAE & RMSE)", "Mô hình", "Sai số")
+    axes[1].legend()
+
+    plt.tight_layout()
+    plt.savefig(out_path, dpi=150)
+    plt.close(fig)
+
+
+def plot_lag_scatter(train: pd.Series, out_path: Path) -> None:
+    """Plot Lag-1 and Lag-12 scatter plots (docs/time_series.md Step 3)."""
+    fig, axes = plt.subplots(1, 2, figsize=(13, 5.0), dpi=150)
+    for ax, lag, title in [
+        (axes[0], 1, "Lag-1 Scatter: y(t) vs y(t-1)"),
+        (axes[1], 12, "Lag-12 Scatter: y(t) vs y(t-12) (Mùa vụ năm)"),
+    ]:
+        x = train.shift(lag).dropna()
+        y = train.loc[x.index]
+        ax.scatter(x.values, y.values, color="#0F4C5C", alpha=0.65, edgecolors="white", s=40)
+        lims = [min(x.min(), y.min()), max(x.max(), y.max())]
+        ax.plot(lims, lims, color="#D95D39", linestyle="--", linewidth=1.4, label="Đường y = x")
+        _style_ax(ax, f"EDA (docs/time_series.md): {title}", f"y(t-{lag})", "y(t)")
+        ax.legend()
+
+    plt.tight_layout()
+    plt.savefig(out_path, dpi=150)
+    plt.close(fig)
+
+
+def plot_log_variance_stabilization(
+    train: pd.Series,
+    log_train: pd.Series,
+    log_diff1: pd.Series,
+    adf_log_diff1: Dict[str, object],
+    out_path: Path,
+) -> None:
+    """Plot log transform variance stabilization + diff(log) (docs/feature.md Step 4)."""
+    fig, axes = plt.subplots(3, 1, figsize=(13, 8.5), dpi=150)
+    axes[0].plot(train.index, train.values, color="#0F4C5C", linewidth=1.6)
+    _style_ax(axes[0], "Chuỗi gốc (Biên độ mùa vụ phình to theo thời gian)", "Thời gian", "Doanh số")
+
+    axes[1].plot(log_train.index, log_train.values, color="#7C3AED", linewidth=1.6)
+    _style_ax(axes[1], "Bước 4 (docs/feature.md): Sau Log Transform ln(y) -> Ổn định phương sai", "Thời gian", "ln(y)")
+
+    axes[2].plot(log_diff1.index, log_diff1.values, color="#16A34A", linewidth=1.4)
+    axes[2].axhline(0.0, color="#1C1917", linestyle="--", linewidth=1.0)
+    _style_ax(
+        axes[2],
+        f"Sai phân bậc 1 của ln(y) (ADF = {adf_log_diff1['adf_stat']}, p = {adf_log_diff1['p_value_rounded']})",
+        "Thời gian",
+        "Diff(ln(y))",
+    )
+
+    plt.tight_layout()
+    plt.savefig(out_path, dpi=150)
+    plt.close(fig)
