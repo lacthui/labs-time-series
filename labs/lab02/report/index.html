@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lab 2: Kiểm định ADF &amp; ARIMA / SARIMA (a10.csv)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Be Vietnam Pro', sans-serif; background: #F8FAFC; color: #0F172A; }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+  </style>
+</head>
+<body class="p-4 sm:p-8">
+  <div class="max-w-[1440px] mx-auto space-y-8">
+    <header class="bg-white border border-stone-200 rounded-2xl p-6 shadow-sm flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <div class="text-xs font-bold uppercase tracking-wider text-[#D95D39]">Báo cáo Thực hành Lab 2 • Run: lab02_v2</div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-stone-900 mt-1">Kiểm định ADF &amp; Mô hình ARIMA / SARIMA — Monthly Retail Sales (a10.csv)</h1>
+        <p class="text-sm text-stone-600 mt-1">Quan sát: N=204 tháng (1991-07-01 đến 2008-06-01) | Train: 163 (80%) | Test: 41 (20%, không shuffle)</p>
+      </div>
+      <div class="flex gap-3 text-xs font-semibold">
+        <span class="px-3 py-1.5 rounded-lg bg-[#0F4C5C] text-white">Missing: 0</span>
+        <span class="px-3 py-1.5 rounded-lg bg-orange-50 text-[#D95D39] border border-orange-200">Mean: 10.6944 | Std: 5.957</span>
+      </div>
+    </header>
+
+    <section class="space-y-4">
+      <h2 class="text-xl font-bold text-[#0F4C5C]">1. Bài 1 – 3: Khám phá dữ liệu, Kiểm định ADF &amp; Sai phân</h2>
+      <div class="bg-white border border-stone-200 rounded-2xl overflow-hidden shadow-sm">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-stone-100 text-stone-700 uppercase text-xs">
+            <tr><th class="py-3 px-4">Chuỗi kiểm định</th><th class="py-3 px-4">ADF Statistic</th><th class="py-3 px-4">p-value</th><th class="py-3 px-4">Critical 5%</th><th class="py-3 px-4">Kết luận</th></tr>
+          </thead>
+          <tbody class="divide-y divide-stone-200"><tr><td class="py-3 px-4 font-semibold">train_raw</td><td class="py-3 px-4 font-mono">2.2309</td><td class="py-3 px-4 font-mono">0.998907</td><td class="py-3 px-4 font-mono">-2.8813</td><td class="py-3 px-4"><span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-semibold">Không dừng</span></td></tr><tr><td class="py-3 px-4 font-semibold">train_diff1</td><td class="py-3 px-4 font-mono">-1.7061</td><td class="py-3 px-4 font-mono">0.427986</td><td class="py-3 px-4 font-mono">-2.8813</td><td class="py-3 px-4"><span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-semibold">Không dừng</span></td></tr><tr><td class="py-3 px-4 font-semibold">train_diff1_seasonal12</td><td class="py-3 px-4 font-mono">-8.7879</td><td class="py-3 px-4 font-mono">0.0</td><td class="py-3 px-4 font-mono">-2.8817</td><td class="py-3 px-4"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-semibold">Đạt dừng</span></td></tr></tbody>
+        </table>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        
+        <div class="bg-white border border-stone-200 rounded-2xl p-5 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="relative group cursor-pointer" onclick="openZoom('../outputs/published/lab02/plots/01_a10_overview.png', 'Bài 1: Tổng quan chuỗi Retail Sales (a10.csv)')">
+              <img src="../outputs/published/lab02/plots/01_a10_overview.png" alt="Bài 1: Tổng quan chuỗi Retail Sales (a10.csv)" class="w-full rounded-xl border border-stone-100">
+              <span class="absolute bottom-2 right-2 bg-stone-900/80 text-white text-xs px-2.5 py-1 rounded-lg">Phóng to [Zoom]</span>
+            </div>
+            <h3 class="text-lg font-bold text-stone-900 mt-4">Bài 1: Tổng quan chuỗi Retail Sales (a10.csv)</h3>
+            <p class="text-sm text-stone-600 mt-1">Chuỗi có xu hướng tăng rõ rệt và biên độ mùa vụ 12 tháng mở rộng theo thời gian -> Không dừng.</p>
+          </div>
+        </div>
+        
+        <div class="bg-white border border-stone-200 rounded-2xl p-5 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="relative group cursor-pointer" onclick="openZoom('../outputs/published/lab02/plots/02_a10_diff1_adf.png', 'Bài 2 &amp; 3: Chuỗi gốc vs Sai phân bậc 1 (d=1)')">
+              <img src="../outputs/published/lab02/plots/02_a10_diff1_adf.png" alt="Bài 2 &amp; 3: Chuỗi gốc vs Sai phân bậc 1 (d=1)" class="w-full rounded-xl border border-stone-100">
+              <span class="absolute bottom-2 right-2 bg-stone-900/80 text-white text-xs px-2.5 py-1 rounded-lg">Phóng to [Zoom]</span>
+            </div>
+            <h3 class="text-lg font-bold text-stone-900 mt-4">Bài 2 &amp; 3: Chuỗi gốc vs Sai phân bậc 1 (d=1)</h3>
+            <p class="text-sm text-stone-600 mt-1">Sai phân bậc 1 khử được trend nhưng p-value=0.428 vẫn chưa dừng hoàn toàn do còn mùa vụ s=12; khi thêm D=1 (s=12) ADF đạt -8.788 (p=0.0).</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="space-y-4">
+      <h2 class="text-xl font-bold text-[#0F4C5C]">2. Bài 4: Phân tích ACF &amp; PACF để chọn (p, d, q)</h2>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        
+        <div class="bg-white border border-stone-200 rounded-2xl p-5 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="relative group cursor-pointer" onclick="openZoom('../outputs/published/lab02/plots/03_a10_acf_pacf_diff1.png', 'ACF &amp; PACF sau sai phân bậc 1 (d=1)')">
+              <img src="../outputs/published/lab02/plots/03_a10_acf_pacf_diff1.png" alt="ACF &amp; PACF sau sai phân bậc 1 (d=1)" class="w-full rounded-xl border border-stone-100">
+              <span class="absolute bottom-2 right-2 bg-stone-900/80 text-white text-xs px-2.5 py-1 rounded-lg">Phóng to [Zoom]</span>
+            </div>
+            <h3 class="text-lg font-bold text-stone-900 mt-4">ACF &amp; PACF sau sai phân bậc 1 (d=1)</h3>
+            <p class="text-sm text-stone-600 mt-1">ACF/PACF vượt ngưỡng mạnh tại lag 1, 2 và các bội số 12 (11, 12, 13, 24, 36) -> Đề xuất ARIMA(1,1,1), ARIMA(2,1,1) và nâng cấp SARIMA(1,1,1)x(1,1,1,12).</p>
+          </div>
+        </div>
+        
+        <div class="bg-white border border-stone-200 rounded-2xl p-5 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="relative group cursor-pointer" onclick="openZoom('../outputs/published/lab02/plots/04_a10_acf_pacf_seasonal.png', 'ACF &amp; PACF sau sai phân thường + mùa vụ (d=1, D=1, s=12)')">
+              <img src="../outputs/published/lab02/plots/04_a10_acf_pacf_seasonal.png" alt="ACF &amp; PACF sau sai phân thường + mùa vụ (d=1, D=1, s=12)" class="w-full rounded-xl border border-stone-100">
+              <span class="absolute bottom-2 right-2 bg-stone-900/80 text-white text-xs px-2.5 py-1 rounded-lg">Phóng to [Zoom]</span>
+            </div>
+            <h3 class="text-lg font-bold text-stone-900 mt-4">ACF &amp; PACF sau sai phân thường + mùa vụ (d=1, D=1, s=12)</h3>
+            <p class="text-sm text-stone-600 mt-1">Sau khi khử cả trend lẫn mùa vụ s=12, chuỗi đạt tính dừng rất mạnh, các gai mùa vụ tại lag 24, 36 biến mất.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="space-y-4">
+      <h2 class="text-xl font-bold text-[#0F4C5C]">3. Bài 5: Đánh giá Mô hình ARIMA / SARIMA &amp; Chẩn đoán Phần dư</h2>
+      <div class="bg-white border border-stone-200 rounded-2xl overflow-hidden shadow-sm">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-stone-100 text-stone-700 uppercase text-xs">
+            <tr><th class="py-3 px-4">Mô hình</th><th class="py-3 px-3">AIC</th><th class="py-3 px-3">BIC</th><th class="py-3 px-3">MAE</th><th class="py-3 px-3">RMSE</th><th class="py-3 px-3">MAPE</th><th class="py-3 px-3">Ljung-Box p (Lag 10 / 20)</th></tr>
+          </thead>
+          <tbody class="divide-y divide-stone-200"><tr><td class="py-3 px-4 font-bold text-[#0F4C5C]">ARIMA(1, 1, 1)</td><td class="py-3 px-3 font-mono">582.47</td><td class="py-3 px-3 font-mono">591.73</td><td class="py-3 px-3 font-mono">3.6667</td><td class="py-3 px-3 font-mono">4.6243</td><td class="py-3 px-3 font-mono">18.0387%</td><td class="py-3 px-3 font-mono">0.3857 / 0.0 (Có)</td></tr><tr><td class="py-3 px-4 font-bold text-[#0F4C5C]">ARIMA(2, 1, 1)</td><td class="py-3 px-3 font-mono">584.46</td><td class="py-3 px-3 font-mono">596.81</td><td class="py-3 px-3 font-mono">3.6702</td><td class="py-3 px-3 font-mono">4.6285</td><td class="py-3 px-3 font-mono">18.0551%</td><td class="py-3 px-3 font-mono">0.3833 / 0.0 (Có)</td></tr><tr><td class="py-3 px-4 font-bold text-[#0F4C5C]">SARIMA(1, 1, 1)x(1, 1, 1, 12)</td><td class="py-3 px-3 font-mono">231.11</td><td class="py-3 px-3 font-mono">245.67</td><td class="py-3 px-3 font-mono">1.5024</td><td class="py-3 px-3 font-mono">1.9453</td><td class="py-3 px-3 font-mono">8.6948%</td><td class="py-3 px-3 font-mono">0.0712 / 0.4924 (Có)</td></tr></tbody>
+        </table>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        
+        <div class="bg-white border border-stone-200 rounded-2xl p-5 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="relative group cursor-pointer" onclick="openZoom('../outputs/published/lab02/plots/05_a10_arima_residuals.png', 'Chẩn đoán phần dư ARIMA(1,1,1)')">
+              <img src="../outputs/published/lab02/plots/05_a10_arima_residuals.png" alt="Chẩn đoán phần dư ARIMA(1,1,1)" class="w-full rounded-xl border border-stone-100">
+              <span class="absolute bottom-2 right-2 bg-stone-900/80 text-white text-xs px-2.5 py-1 rounded-lg">Phóng to [Zoom]</span>
+            </div>
+            <h3 class="text-lg font-bold text-stone-900 mt-4">Chẩn đoán phần dư ARIMA(1,1,1)</h3>
+            <p class="text-sm text-stone-600 mt-1">Mean=0.318, Ljung-Box lag 20 p=0.0 -> Phần dư vẫn còn tự tương quan mùa vụ.</p>
+          </div>
+        </div>
+        
+        <div class="bg-white border border-stone-200 rounded-2xl p-5 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="relative group cursor-pointer" onclick="openZoom('../outputs/published/lab02/plots/05b_a10_sarima_residuals.png', 'Chẩn đoán phần dư SARIMA(1,1,1)x(1,1,1,12)')">
+              <img src="../outputs/published/lab02/plots/05b_a10_sarima_residuals.png" alt="Chẩn đoán phần dư SARIMA(1,1,1)x(1,1,1,12)" class="w-full rounded-xl border border-stone-100">
+              <span class="absolute bottom-2 right-2 bg-stone-900/80 text-white text-xs px-2.5 py-1 rounded-lg">Phóng to [Zoom]</span>
+            </div>
+            <h3 class="text-lg font-bold text-stone-900 mt-4">Chẩn đoán phần dư SARIMA(1,1,1)x(1,1,1,12)</h3>
+            <p class="text-sm text-stone-600 mt-1">Mean=0.056 gần 0, Ljung-Box p=0.071 (lag 10) và 0.492 (lag 20) -> Đạt White Noise.</p>
+          </div>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 gap-6">
+        
+        <div class="bg-white border border-stone-200 rounded-2xl p-5 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="relative group cursor-pointer" onclick="openZoom('../outputs/published/lab02/plots/06_a10_forecasts_compare.png', 'So sánh Dự báo Train / Test / Forecast (a10.csv)')">
+              <img src="../outputs/published/lab02/plots/06_a10_forecasts_compare.png" alt="So sánh Dự báo Train / Test / Forecast (a10.csv)" class="w-full rounded-xl border border-stone-100">
+              <span class="absolute bottom-2 right-2 bg-stone-900/80 text-white text-xs px-2.5 py-1 rounded-lg">Phóng to [Zoom]</span>
+            </div>
+            <h3 class="text-lg font-bold text-stone-900 mt-4">So sánh Dự báo Train / Test / Forecast (a10.csv)</h3>
+            <p class="text-sm text-stone-600 mt-1">SARIMA bám sát các đỉnh/đáy mùa vụ trên tập Test (RMSE giảm từ 4.62 xuống 1.95; MAPE giảm từ 18.04% xuống 8.69%).</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="bg-white border border-stone-200 rounded-2xl p-6 shadow-sm space-y-3">
+      <h2 class="text-xl font-bold text-[#0F4C5C]">4. Tổng hợp Trả lời 9 Câu hỏi Bài 5</h2>
+      <ol class="list-decimal pl-5 space-y-2 text-sm text-stone-700">
+        <li><strong>Không shuffle &amp; Vai trò Test set:</strong> Shuffle làm vỡ cấu trúc phụ thuộc thời gian và gây rò rỉ tương lai. Test set (20% cuối) mô phỏng dữ liệu chưa từng thấy để đo năng lực dự báo thật.</li>
+        <li><strong>Ý nghĩa p, d, q:</strong> p (bậc tự hồi quy AR), d (số lần sai phân để dừng), q (bậc trung bình trượt MA của sai số quá khứ).</li>
+        <li><strong>Hội tụ:</strong> Cả 3 mô hình đều hội tụ (<code>converged = True</code>).</li>
+        <li><strong>Residuals có phải White Noise?</strong> Với ARIMA thuần, phần dư còn tự tương quan ở lag mùa vụ (Ljung-Box lag 20 p=0.0); sau khi chuyển sang SARIMA (s=12), phần dư đạt White Noise (p=0.492).</li>
+        <li><strong>Nếu residuals còn tự tương quan:</strong> Tăng p/q hoặc bổ sung thành phần mùa vụ (P, D, Q, s) như ta đã làm với SARIMA.</li>
+        <li><strong>Bám sát xu hướng không?</strong> ARIMA chỉ bám được xu hướng tuyến tính tăng dần; SARIMA bám sát cả xu hướng lẫn dao động mùa vụ.</li>
+        <li><strong>Sai lệch lớn nhất ở đâu?</strong> ARIMA sai lệch lớn nhất (12.1266) tại 2008-01-01 (đỉnh mùa vụ tháng 1); SARIMA giảm đỉnh sai lệch xuống còn 4.0543.</li>
+        <li><strong>Chỉ số nhạy outlier nhất:</strong> <strong>RMSE</strong> vì bình phương sai số trước khi lấy trung bình.</li>
+        <li><strong>Ý nghĩa RMSE lớn/nhỏ:</strong> RMSE càng nhỏ chứng tỏ mô hình dự báo càng sát và ít gặp sai số cực đoan lớn.</li>
+      </ol>
+    </section>
+  </div>
+
+  <div id="zoom-modal" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4" onclick="this.classList.add('hidden')">
+    <div class="max-w-6xl w-full bg-white rounded-2xl p-4 space-y-2" onclick="event.stopPropagation()">
+      <div class="flex justify-between items-center">
+        <h3 id="zoom-title" class="font-bold text-stone-900"></h3>
+        <button onclick="document.getElementById('zoom-modal').classList.add('hidden')" class="px-3 py-1 bg-stone-100 rounded-lg text-sm font-bold">Đóng</button>
+      </div>
+      <img id="zoom-img" src="" class="w-full max-h-[80vh] object-contain rounded-xl">
+    </div>
+  </div>
+  <script>
+    function openZoom(src, title) {
+      document.getElementById('zoom-img').src = src;
+      document.getElementById('zoom-title').textContent = title;
+      document.getElementById('zoom-modal').classList.remove('hidden');
+    }
+  </script>
+</body>
+</html>

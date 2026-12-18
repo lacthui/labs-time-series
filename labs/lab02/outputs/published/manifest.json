@@ -1,0 +1,76 @@
+{
+  "generated_at_utc": "2026-12-18T12:55:50.006415+00:00",
+  "selection_policy": "explicit_run_ids_only",
+  "selected_runs": {
+    "lab02": "lab02_v2"
+  },
+  "file_count": 11,
+  "files": [
+    {
+      "alias": "lab02",
+      "run_id": "lab02_v2",
+      "path": "outputs/published/lab02/config.yaml",
+      "sha256": "5ef6c56d2bd6a7bb434074ac89a56c3a89532758eccef5e559cad4c8070585ba"
+    },
+    {
+      "alias": "lab02",
+      "run_id": "lab02_v2",
+      "path": "outputs/published/lab02/environment_snapshot.json",
+      "sha256": "b5c58d2bc16624c8331bf9033f52fd17455cc3311100ea5108bf595d81369a03"
+    },
+    {
+      "alias": "lab02",
+      "run_id": "lab02_v2",
+      "path": "outputs/published/lab02/provenance.json",
+      "sha256": "6426c710cad4d1bb962597bdd2d66fc95c6808db7340a3166ea09363bf1d2d9f"
+    },
+    {
+      "alias": "lab02",
+      "run_id": "lab02_v2",
+      "path": "outputs/published/lab02/plots/01_a10_overview.png",
+      "sha256": "fccebc6e0b3958320859c087d1c66437becf82a1002ddf7cf44ed9607e794595"
+    },
+    {
+      "alias": "lab02",
+      "run_id": "lab02_v2",
+      "path": "outputs/published/lab02/plots/02_a10_diff1_adf.png",
+      "sha256": "20b48a78274888c247c083cba8e607dd484a40bbc3147a4e55068bc15762aada"
+    },
+    {
+      "alias": "lab02",
+      "run_id": "lab02_v2",
+      "path": "outputs/published/lab02/plots/03_a10_acf_pacf_diff1.png",
+      "sha256": "05fdc3b8b322a8a6b5768b528a959b77b4db845ada82bd02c5bb095524bdb728"
+    },
+    {
+      "alias": "lab02",
+      "run_id": "lab02_v2",
+      "path": "outputs/published/lab02/plots/04_a10_acf_pacf_seasonal.png",
+      "sha256": "f525be9c3c81d666145474f428a90fc1a03896fc33d18e97265a12b72e53aecb"
+    },
+    {
+      "alias": "lab02",
+      "run_id": "lab02_v2",
+      "path": "outputs/published/lab02/plots/05_a10_arima_residuals.png",
+      "sha256": "137ff5f74ccb14e8122db8e5bd3912326aed11bb661cc8da5d9b9c78d6fa2ec4"
+    },
+    {
+      "alias": "lab02",
+      "run_id": "lab02_v2",
+      "path": "outputs/published/lab02/plots/05b_a10_sarima_residuals.png",
+      "sha256": "3787c60dcce855f59b8933018e811db925611a61fb599f6723a8c61426efd760"
+    },
+    {
+      "alias": "lab02",
+      "run_id": "lab02_v2",
+      "path": "outputs/published/lab02/plots/06_a10_forecasts_compare.png",
+      "sha256": "658bd72ba5c09c71f0f48bb577655fc1f0b4af2036ad8e9c1e4b4d6e9642c047"
+    },
+    {
+      "alias": "lab02",
+      "run_id": "lab02_v2",
+      "path": "outputs/published/lab02/metrics/summary.json",
+      "sha256": "48c3c80db1bbb6a2312943eb56bb5550cf2291bee87ec1bbe1a9d00fe90cb838"
+    }
+  ]
+}

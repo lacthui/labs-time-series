@@ -1,0 +1,131 @@
+{
+  "run_id": "lab02_v2",
+  "dataset": "Monthly Retail Sales (a10.csv)",
+  "eda": {
+    "n_obs": 204,
+    "start_date": "1991-07-01",
+    "end_date": "2008-06-01",
+    "missing_count": 0,
+    "min": 2.8145,
+    "max": 29.6654,
+    "mean": 10.6944,
+    "std": 5.957
+  },
+  "split": {
+    "train_size": 163,
+    "test_size": 41,
+    "train_start": "1991-07-01",
+    "train_end": "2005-01-01",
+    "test_start": "2005-02-01",
+    "test_end": "2008-06-01"
+  },
+  "adf_raw": {
+    "name": "train_raw",
+    "adf_stat": 2.2309,
+    "p_value": 0.9989069766966421,
+    "p_value_rounded": 0.998907,
+    "used_lag": 14,
+    "n_obs": 148,
+    "crit_1pct": -3.4753,
+    "crit_5pct": -2.8813,
+    "crit_10pct": -2.5773,
+    "is_stationary": false
+  },
+  "adf_diff1": {
+    "name": "train_diff1",
+    "adf_stat": -1.7061,
+    "p_value": 0.4279859407287545,
+    "p_value_rounded": 0.427986,
+    "used_lag": 13,
+    "n_obs": 148,
+    "crit_1pct": -3.4753,
+    "crit_5pct": -2.8813,
+    "crit_10pct": -2.5773,
+    "is_stationary": false
+  },
+  "adf_diff1_seasonal12": {
+    "name": "train_diff1_seasonal12",
+    "adf_stat": -8.7879,
+    "p_value": 2.2825828295488617e-14,
+    "p_value_rounded": 0.0,
+    "used_lag": 4,
+    "n_obs": 145,
+    "crit_1pct": -3.4763,
+    "crit_5pct": -2.8817,
+    "crit_10pct": -2.5775,
+    "is_stationary": true
+  },
+  "acf_pacf_diff1_summary": {
+    "conf_bound": 0.154,
+    "sig_acf_lags": [
+      1,
+      11,
+      12,
+      13,
+      23,
+      24,
+      25,
+      35,
+      36
+    ],
+    "sig_pacf_lags": [
+      1,
+      2,
+      10,
+      11,
+      12,
+      13,
+      15
+    ]
+  },
+  "models": [
+    {
+      "model_name": "ARIMA(1, 1, 1)",
+      "aic": 582.47,
+      "bic": 591.73,
+      "converged": true,
+      "MAE": 3.6667,
+      "RMSE": 4.6243,
+      "MAPE": 18.0387,
+      "max_abs_error": 12.1266,
+      "max_error_date": "2008-01-01",
+      "resid_mean": 0.3181,
+      "resid_std": 1.4228,
+      "lb_lag_10_pval": 0.3857,
+      "lb_lag_20_pval": 0.0,
+      "is_white_noise_lb10": true
+    },
+    {
+      "model_name": "ARIMA(2, 1, 1)",
+      "aic": 584.46,
+      "bic": 596.81,
+      "converged": true,
+      "MAE": 3.6702,
+      "RMSE": 4.6285,
+      "MAPE": 18.0551,
+      "max_abs_error": 12.1328,
+      "max_error_date": "2008-01-01",
+      "resid_mean": 0.3178,
+      "resid_std": 1.4228,
+      "lb_lag_10_pval": 0.3833,
+      "lb_lag_20_pval": 0.0,
+      "is_white_noise_lb10": true
+    },
+    {
+      "model_name": "SARIMA(1, 1, 1)x(1, 1, 1, 12)",
+      "aic": 231.11,
+      "bic": 245.67,
+      "converged": true,
+      "MAE": 1.5024,
+      "RMSE": 1.9453,
+      "MAPE": 8.6948,
+      "max_abs_error": 4.0543,
+      "max_error_date": "2006-02-01",
+      "resid_mean": 0.0556,
+      "resid_std": 0.6274,
+      "lb_lag_10_pval": 0.0712,
+      "lb_lag_20_pval": 0.4924,
+      "is_white_noise_lb10": true
+    }
+  ]
+}
