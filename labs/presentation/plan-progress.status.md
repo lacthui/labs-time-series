@@ -10,10 +10,10 @@
 
 | Nhóm công việc | File / Thư mục chính | Người chính | Phối hợp |
 | :--- | :--- | :--- | :--- |
-| **Điều phối, Scope & Báo cáo chuẩn** | `README.md`, `plan-progress.status.md`, `docs/seminar_full_report.md` | **Lạc** | Duy, Khôi |
+| **Điều phối, Scope & Báo cáo chuẩn** | `README.md`, `plan-progress.status.md`, `seminar_full_report.md` | **Lạc** | Duy, Khôi |
 | **Code lõi & Notebook Colab Demo** | `src/datasets/demo_data.py`, `src/models/demo_models.py`, `src/evaluation/benchmark.py`, `notebooks/demo_llm_vs_ts_colab.ipynb` | **Ân** | Khôi (`SARIMA`), Lạc |
-| **Baseline & Phản biện Học thuật** | `src/evaluation/`, `docs/viva_qa.md`, `tests/test_demo_pipeline.py` | **Khôi** | Ân, Lạc |
-| **Kịch bản 15 phút & Trình chiếu** | `docs/seminar_15min_outline.md`, `presentation.html` | **Duy** | Lạc, Thông |
+| **Baseline & Phản biện Học thuật** | `src/evaluation/`, `viva_qa.md`, `tests/test_demo_pipeline.py` | **Khôi** | Ân, Lạc |
+| **Kịch bản 15 phút & Trình chiếu** | `seminar_15min_outline.md`, `presentation.html` | **Duy** | Lạc, Thông |
 | **Rà soát Slide & Tổng hợp Bảng kết quả** | `presentation.html` (Slide 1-6, 17-18), `report/assets/` | **Thông** | Duy, Lạc |
 
 ---
@@ -23,11 +23,11 @@
 ### 2.1. Lạc (Điều phối, Kiểm soát Scope & Tổng duyệt)
 
 - **Tasks & Hướng dẫn thực hiện từng bước:**
-  1. **Kiểm soát ranh giới Scope:** Đọc rà lại toàn bộ `docs/seminar_full_report.md` và `presentation.html` đảm bảo nhóm không giảng sâu vào kiến trúc `Chronos`/`TimesFM` (thuộc chủ đề TSFMs), chỉ dùng `TSFMs` ở bảng phân tách ranh giới (Slide 4) và khuyến nghị *When to Use*.
+  1. **Kiểm soát ranh giới Scope:** Đọc rà lại toàn bộ `seminar_full_report.md` và `presentation.html` đảm bảo nhóm không giảng sâu vào kiến trúc `Chronos`/`TimesFM` (thuộc chủ đề TSFMs), chỉ dùng `TSFMs` ở bảng phân tách ranh giới (Slide 4) và khuyến nghị *When to Use*.
   2. **Kiểm tra chống rò rỉ dữ liệu & 6 Metrics:** Kiểm tra hàm `get_eval_windows` (`src/datasets/demo_data.py`) và `profile_execution` (`src/evaluation/benchmark.py`) để chắc chắn số liệu Ân & Khôi xuất ra dùng chung 1 thước đo (`MAE`, `RMSE`, `MAPE`, `Time_s`, `Peak_RAM_MB`, `Peak_VRAM_MB`).
-  3. **Tổng duyệt & Grill nhóm:** Tổ chức 1 buổi chạy thử 15 phút cho Duy, hỏi ngẫu nhiên mỗi thành viên 2-3 câu trong `docs/viva_qa.md`.
+  3. **Tổng duyệt & Grill nhóm:** Tổ chức 1 buổi chạy thử 15 phút cho Duy, hỏi ngẫu nhiên mỗi thành viên 2-3 câu trong `viva_qa.md`.
 - **Output cần nộp:**
-  - Bản `presentation.html` và `docs/seminar_full_report.md` đã rà soát sạch lỗi logic/scope.
+  - Bản `presentation.html` và `seminar_full_report.md` đã rà soát sạch lỗi logic/scope.
   - Bảng xác nhận số liệu Colab của Ân & Khôi trước khi Thông điền vào Slide 17-18.
 - **Kiến thức liên quan cần hiểu:**
   - Sự khác biệt bản chất giữa **Text LLM for TS** (mượn backbone ngôn ngữ) và **TSFM** (pretrain trên chuỗi số thuần túy).
@@ -43,7 +43,7 @@
 ### 2.2. Ân (Kiến trúc Deep Learning/LLM & Colab Demo)
 
 - **Tasks & Hướng dẫn thực hiện từng bước:**
-  1. **Nắm vững Mục 4 (Slides 9-12):** Đọc kỹ mục 4 trong `docs/seminar_full_report.md` về `LLMTime`, `One Fits All`, `Time-LLM` và `ChatTS` để giải thích lại cho nhóm khi tổng duyệt và sẵn sàng trả lời câu hỏi kỹ thuật sâu.
+  1. **Nắm vững Mục 4 (Slides 9-12):** Đọc kỹ mục 4 trong `seminar_full_report.md` về `LLMTime`, `One Fits All`, `Time-LLM` và `ChatTS` để giải thích lại cho nhóm khi tổng duyệt và sẵn sàng trả lời câu hỏi kỹ thuật sâu.
   2. **Chạy Demo trên Google Colab (0 API key):**
      - Upload `labs/presentation/` lên Google Drive (hoặc clone repo trên Colab), mở `notebooks/demo_llm_vs_ts_colab.ipynb`.
      - Chọn `Runtime -> Change runtime type -> T4 GPU`.
@@ -61,7 +61,7 @@
 - **Checklist nghiệm thu:**
   - [ ] **A1:** Chạy trơn tru toàn bộ notebook trên Colab T4 không lỗi OOM.
   - [ ] **A2:** Nộp bảng `summary_df` + ảnh `demo_comparison.png` + log BPE cho Lạc & Thông.
-  - [ ] **A3:** Tự kiểm tra và tick `[x]` Câu 3, 4, 5, 7 trong `docs/viva_qa.md`.
+  - [ ] **A3:** Tự kiểm tra và tick `[x]` Câu 3, 4, 5, 7 trong `viva_qa.md`.
 
 ---
 
@@ -87,14 +87,14 @@
 - **Checklist nghiệm thu:**
   - [ ] **K1:** Nộp số liệu 6 metrics của `SARIMA` trên cả 2 cửa sổ.
   - [ ] **K2:** Xác nhận `pytest` pass 100% sau khi nhóm hoàn tất chỉnh sửa cuối.
-  - [ ] **K3:** Ôn và tick `[x]` toàn bộ 7 câu trong `docs/viva_qa.md`.
+  - [ ] **K3:** Ôn và tick `[x]` toàn bộ 7 câu trong `viva_qa.md`.
 
 ---
 
 ### 2.4. Duy (Thuyết trình chính — Dẫn dắt 15 Phút & Điều khiển Slide)
 
 - **Tasks & Hướng dẫn thực hiện từng bước:**
-  1. **Luyện nói theo kịch bản 20 Slides:** Đọc kỹ `docs/seminar_15min_outline.md`, phân bổ đúng nhịp ~45 giây/slide để nói trọn 7 mục trong 13:30 - 14:30 phút (chừa thời gian hỏi đáp).
+  1. **Luyện nói theo kịch bản 20 Slides:** Đọc kỹ `seminar_15min_outline.md`, phân bổ đúng nhịp ~45 giây/slide để nói trọn 7 mục trong 13:30 - 14:30 phút (chừa thời gian hỏi đáp).
   2. **Luyện thao tác live trên `presentation.html`:**
      - Mở file `presentation.html` bằng Chrome/Edge ở chế độ toàn màn hình (`F11`).
      - Tập dùng phím `<- / ->` hoặc `Space` chuyển slide mượt mà.
@@ -109,7 +109,7 @@
 - **Checklist nghiệm thu:**
   - [ ] **D1:** Chạy thử đủ 20 slides trong <= 14:30 phút, không đọc vấp công thức/tên model.
   - [ ] **D2:** Thao tác thành thạo 3 widget tương tác trực tiếp trên `presentation.html`.
-  - [ ] **D3:** Ôn và tick `[x]` Câu 1, 2, 6, 7 trong `docs/viva_qa.md`.
+  - [ ] **D3:** Ôn và tick `[x]` Câu 1, 2, 6, 7 trong `viva_qa.md`.
 
 ---
 
@@ -137,7 +137,7 @@
 - **Checklist nghiệm thu:**
   - [ ] **T1:** Kiểm tra đủ 20 slides trên trình duyệt, xác nhận không vỡ giao diện.
   - [ ] **T2:** Thay xong toàn bộ ô `[Run]` ở Slide 17-18 bằng số liệu thật từ Kaggle.
-  - [ ] **T3:** Trả lời trôi chảy và tick `[x]` **Câu 1 đến Câu 5** trong `docs/viva_qa.md`.
+  - [ ] **T3:** Trả lời trôi chảy và tick `[x]` **Câu 1 đến Câu 5** trong `viva_qa.md`.
 
 ---
 
