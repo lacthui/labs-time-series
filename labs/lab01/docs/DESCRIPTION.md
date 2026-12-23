@@ -39,27 +39,48 @@
 4. Vẽ heatmap seasonality (`month x year`).
 5. Kết luận: Xu hướng chung, các mùa vụ nổi bật, bất thường (nếu có).
 
-### Bài tập 6: Viết báo cáo
+### Bài tập 6: Viết báo cáo gồm:
 1. Mô tả dataset
 2. Kiểm tra ACF/PACF
 3. Kiểm tra white noise
 4. Phân rã chuỗi
 5. Vấn đề chất lượng dữ liệu
 6. Ý nghĩa trực quan hóa
-7. Kết luận: dữ liệu có phù hợp để dự báo không.
+7. Kết luận: dữ liệu có phù hợp để dự báo không
+
+### Bộ Câu hỏi Lý thuyết & Phân tích Lab 1 (Câu 1 – Câu 12)
+1. Tự tương quan (autocorrelation) là gì? Nó giúp nhận diện điều gì trong chuỗi thời gian?
+2. Sự khác nhau giữa ACF và PACF là gì? Lag quan trọng được hiểu như thế nào?
+3. Thế nào là white noise? Làm sao biết một chuỗi có phải white noise?
+4. Chuỗi white noise có dùng được để dự báo không? Vì sao?
+5. Phân rã chuỗi thời gian gồm những thành phần nào? Mỗi thành phần mang ý nghĩa gì?
+6. Phân biệt phân rã cộng và phân rã nhân (additive vs multiplicative).
+7. Nêu 3 loại lỗi chất lượng dữ liệu phổ biến trong chuỗi thời gian.
+8. Có những cách nào để xử lý missing values trong dữ liệu chuỗi thời gian?
+9. Rolling mean được dùng để kiểm tra điều gì trong dữ liệu?
+10. Biểu đồ ACF giúp ta nhận biết mùa vụ như thế nào?
+11. Khi residual của decomposition giống white noise, điều đó có ý nghĩa gì?
+12. Vì sao trực quan hóa dữ liệu là bước quan trọng trong phân tích chuỗi thời gian?
 
 ---
 
-## 2. Yêu cầu Mở rộng đã Thống nhất
+## 2. Yêu cầu Mở rộng đã Thống nhất (Qua Thảo luận)
 
-- **Phạm vi trong/ngoài:** Trong phạm vi: EDA, ACF/PACF, kiểm tra White Noise, STL/Classical Decomposition, xử lý missing/outliers và trực quan hóa + báo cáo đánh giá tính khả thi dự báo. Ngoài phạm vi: Huấn luyện mô hình dự báo ARIMA/ML/DL (thuộc Lab 2–4).
-- **Dữ liệu / Tech stack:** AirPassengers (chuỗi theo tháng, 1949–1960) & Synthetic White Noise (`numpy`, 1000 điểm); `pandas`, `matplotlib`, `seaborn`, `statsmodels`.
-- **Artifacts / Báo cáo:** Hình vẽ lưu tại `outputs/runs/<run_id>/figures/` (hoặc `outputs/published/`), báo cáo tổng hợp tại `walkthrough.md` (Section 2 & 3).
+- **Phạm vi trong/ngoài:**
+  - *Trong phạm vi:* EDA, `head`/`info`/`plot`, ACF/PACF (40 lags, dùng `bartlett_confint=False` cho kiểm định White Noise dải phẳng), White Noise (`N=1000`, vẽ cả chuỗi 1000 điểm và so sánh ACF), STL & Classical Multiplicative Decomposition (kèm ACF Residual), Kiểm tra & xử lý chất lượng dữ liệu (ưu tiên **phát hiện outlier với IQR trước**, đối chiếu Rolling mean/std & Z-score, rồi mới xử lý missing bằng `ffill` & `interpolate`), Trực quan hóa mùa vụ (Rolling `w=12`, Seasonal plot, Heatmap có số liệu), Giải đáp 12 câu hỏi lý thuyết và Phụ lục mở rộng (Phân phối Histogram/KDE trục Y nguyên + Boxplot, Lag Plot lag 1 & lag 12).
+  - *Ngoài phạm vi:* Huấn luyện mô hình dự báo ARIMA/SARIMA, XGBoost, LSTM (thuộc Lab 2–4).
+- **Dữ liệu / Tech stack:** `AirPassengers` (`1949-01` đến `1960-12`, 144 quan sát theo tháng, `freq="MS"` -> 1 lag = 1 tháng) & Synthetic White Noise (`numpy`, `N=1000`, `seed=42`); `pandas`, `matplotlib`, `seaborn`, `statsmodels`.
+- **Artifacts / Báo cáo:**
+  - Evidence xuất bản tại `outputs/published/lab01/` (`metrics/summary.json`, `plots/*.png`, `config.yaml`, `environment_snapshot.json`, `provenance.json`).
+  - Notebook Dual-Mode (`MODE="view" | "prepare"`): `notebooks/lab01_eda.ipynb`.
+  - HTML Report Tiếng Việt có dấu, layout 1 cột full-width: `report/index.html`.
+  - Tài liệu báo cáo sống & tổng hợp viết Report PDF: `walkthrough.md` và `plan-progress.status.md`.
 
 ---
 
 ## 3. Tiêu chí Nghiệm thu (Acceptance Criteria)
 
-- Đầy đủ 6 bài tập với biểu đồ rõ ràng, không lỗi thực thi.
-- Kết luận từng phần bám sát số liệu và biểu đồ thực đo (ngưỡng tin cậy 95% ACF, giá trị missing, số lượng outlier).
-- Tuân thủ 0 emoji, code sạch trong `src/` và `pytest tests/ -q` pass 100%.
+- Đầy đủ 6 bài tập + 12 câu hỏi lý thuyết với biểu đồ tách bạch từng ý, đầy đủ legend, Tiếng Việt có dấu rõ ràng.
+- Dải tin cậy 95% trên biểu đồ kiểm định White Noise dùng `bartlett_confint=False` khớp 100% với số liệu định lượng.
+- Bài 4 thực hiện đúng thứ tự: kiểm tra `isna().sum()` -> phát hiện outlier với **IQR trước** -> xử lý missing bằng `ffill` & `interpolate` -> vẽ Trước & Sau.
+- Tuân thủ 0 emoji, code sạch L0–L4 trong `src/` và `pytest tests/ -q` pass 100%.

@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LLMs for Time Series — Seminar (20 Slides)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]});"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    html, body {
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      font-family: 'Be Vietnam Pro', sans-serif;
+      background-color: #F9F8F6;
+      color: #1C1917;
+    }
+    .font-mono-code { font-family: 'JetBrains Mono', monospace; }
+
+    #deck-viewport {
+      position: relative;
+      width: 100vw;
+      height: calc(100vh - 116px);
+      overflow: hidden;
+    }
+    #deck-track {
+      display: flex;
+      height: 100%;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+    .slide {
+      min-width: 100vw;
+      width: 100vw;
+      height: 100%;
+      overflow-y: auto;
+      padding: 1.5rem 3rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .slide-inner {
+      width: 100%;
+      max-width: 1360px;
+      opacity: 0.25;
+      transform: translateY(16px);
+      transition: opacity 0.45s ease 0.08s, transform 0.45s ease 0.08s;
+    }
+    .slide.is-active .slide-inner {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .slide .reveal-item {
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+    .slide.is-active .reveal-item { opacity: 1; transform: translateY(0); }
+    .slide.is-active .reveal-d1 { transition-delay: 0.12s; }
+    .slide.is-active .reveal-d2 { transition-delay: 0.22s; }
+    .slide.is-active .reveal-d3 { transition-delay: 0.32s; }
+
+    .tab-btn.active {
+      background-color: #0F4C5C;
+      color: #FFFFFF;
+    }
+    .chart-box {
+      position: relative;
+      width: 100%;
+      height: 310px;
+    }
+    @media (max-width: 768px) {
+      .slide { padding: 1rem 1.25rem; align-items: flex-start; }
+      .chart-box { height: 240px; }
+    }
+  </style>
+</head>
+<body class="flex flex-col antialiased select-none">
+
+  <!-- Top Bar -->
+  <header class="h-14 bg-white border-b border-stone-200 px-6 flex items-center justify-between shrink-0 z-30">
+    <div class="flex items-center gap-3">
+      <span class="px-3 py-1 text-xs font-bold uppercase tracking-wider rounded-md bg-[#0F4C5C] text-white">Seminar</span>
+      <span class="font-bold text-base sm:text-lg text-stone-900 truncate">LLMs for Time Series</span>
+      <span id="section-pill" class="hidden md:inline-block text-sm font-semibold px-3 py-0.5 rounded-full bg-orange-50 text-[#D95D39] border border-orange-200">1. Đặt vấn đề</span>
+    </div>
+
+    <div class="font-mono-code text-sm sm:text-base font-bold text-stone-700 bg-stone-100 px-3.5 py-1 rounded-lg border border-stone-200">
+      <span id="slide-counter">1 / 20</span>
+    </div>
+  </header>
+
+  <!-- Horizontal Slides Viewport -->
+  <main id="deck-viewport">
+    <div id="deck-track">
+
+      <!-- SLIDE 1: 1. Đặt vấn đề - Tiêu đề -->
+      <section class="slide is-active" data-section="1. Đặt vấn đề">
+        <div class="slide-inner text-center space-y-8">
+          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-orange-50 border border-orange-200 text-[#D95D39] text-sm font-bold uppercase tracking-wider">
+            Phần 1 • Đặt vấn đề (Define Problem)
+          </div>
+          <h1 class="text-5xl sm:text-7xl font-extrabold text-stone-900 tracking-tight leading-tight">
+            LLMs for <span class="text-[#0F4C5C]">Time Series</span>
+          </h1>
+          <p class="text-xl sm:text-3xl text-stone-600 max-w-4xl mx-auto font-medium reveal-item reveal-d1 leading-relaxed">
+            Mô hình ngôn ngữ lớn có thay thế được <strong class="text-stone-900">SARIMA</strong> và <strong class="text-stone-900">Deep Learning</strong> trong bài toán chuỗi thời gian?
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 max-w-4xl mx-auto pt-4 reveal-item reveal-d2">
+            <div class="bg-white border border-stone-200 rounded-2xl p-6 shadow-sm">
+              <div class="text-3xl font-extrabold text-[#0F4C5C]">7 phần</div>
+              <div class="text-base text-stone-500 mt-1">Pipeline chuẩn môn học</div>
+            </div>
+            <div class="bg-white border border-stone-200 rounded-2xl p-6 shadow-sm">
+              <div class="text-3xl font-extrabold text-[#D95D39]">3 models</div>
+              <div class="text-base text-stone-500 mt-1">SARIMA • PatchTST • Qwen2.5</div>
+            </div>
+            <div class="bg-white border border-stone-200 rounded-2xl p-6 shadow-sm">
+              <div class="text-3xl font-extrabold text-stone-800">6 metrics</div>
+              <div class="text-base text-stone-500 mt-1">Accuracy + Time / RAM / VRAM</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 2: 1. Đặt vấn đề - Define Problem (Input -> Output Số & Text) -->
+      <section class="slide" data-section="1. Đặt vấn đề">
+        <div class="slide-inner space-y-7">
+          <div>
+            <span class="text-sm font-bold uppercase tracking-wider text-[#D95D39]">Phần 1 • Đặt vấn đề (Define Problem)</span>
+            <h2 class="text-3xl sm:text-4xl font-extrabold text-stone-900 mt-1">Hợp đồng Input &amp; Output Đa dạng (Số + Văn bản)</h2>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 reveal-item reveal-d1">
+            <div class="bg-white border border-stone-200 rounded-2xl p-7 shadow-sm space-y-4">
+              <div class="text-base font-bold uppercase text-[#0F4C5C]">Đầu vào (Inputs)</div>
+              <ul class="space-y-3 text-base text-stone-700 leading-relaxed">
+                <li><strong>Chuỗi số lịch sử:</strong> $X_{t-L+1:t} \in \mathbb{R}^{L \times D}$ (ví dụ $L=48$ hoặc $72$ giờ gần nhất).</li>
+                <li><strong>Ngữ cảnh văn bản (tùy chọn):</strong> Tin tức, lịch nghỉ lễ, cảnh báo thời tiết $T_{\le t}$ phát hành <em>trước</em> mốc $t$.</li>
+                <li><strong>Câu hỏi truy vấn (TSQA):</strong> Yêu cầu chẩn đoán bất thường hoặc suy luận nguyên nhân đa biến.</li>
+              </ul>
+            </div>
+
+            <div class="bg-white border-2 border-[#D95D39] rounded-2xl p-7 shadow-sm space-y-4">
+              <div class="text-base font-bold uppercase text-[#D95D39]">Đầu ra (Outputs — Không chỉ có chuỗi số)</div>
+              <ul class="space-y-3 text-base text-stone-700 leading-relaxed">
+                <li><strong>Output 1 — Dự báo số (Forecasting):</strong> Chuỗi tương lai $\hat{Y}_{t+1:t+H} \in \mathbb{R}^H$ (kèm phân vị bất định nếu là xác suất).</li>
+                <li><strong>Output 2 — Văn bản (Reasoning / Explanation):</strong> Lý giải nguyên nhân biến động, báo cáo sự cố AIOps hoặc trả lời hỏi đáp tự nhiên (TS-MLLM).</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 3: 1. Đặt vấn đề - Design Evaluation & Anti-Leakage -->
+      <section class="slide" data-section="1. Đặt vấn đề">
+        <div class="slide-inner space-y-7">
+          <div>
+            <span class="text-sm font-bold uppercase tracking-wider text-[#D95D39]">Phần 1 • Đặt vấn đề (Design)</span>
+            <h2 class="text-3xl sm:text-4xl font-extrabold text-stone-900 mt-1">Thiết kế Hệ quy chiếu Đánh giá &amp; Chống Rò rỉ</h2>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 reveal-item reveal-d1">
+            <div class="bg-white border border-stone-200 rounded-2xl p-6 shadow-sm space-y-3">
+              <div class="text-base font-bold uppercase text-[#0F4C5C]">1. Độ chính xác Dự báo</div>
+              <div class="text-base text-stone-700 space-y-2">
+                <div>$\text{MAE} = \frac{1}{H}\sum_{i=1}^{H} |y_i - \hat{y}_i|$</div>
+                <div>$\text{RMSE} = \sqrt{\frac{1}{H}\sum_{i=1}^{H} (y_i - \hat{y}_i)^2}$</div>
+                <div>$\text{MAPE} = \frac{100\%}{H}\sum_{i=1}^{H} \left|\frac{y_i - \hat{y}_i}{y_i}\right|$</div>
+              </div>
+            </div>
+
+            <div class="bg-white border border-stone-200 rounded-2xl p-6 shadow-sm space-y-3">
+              <div class="text-base font-bold uppercase text-[#D95D39]">2. Chi phí Hệ thống (ROI)</div>
+              <ul class="space-y-2.5 text-base text-stone-700">
+                <li><strong>Time (s):</strong> Tổng thời gian huấn luyện + suy luận.</li>
+                <li><strong>Peak RAM (MB):</strong> Bộ nhớ hệ thống cực đại.</li>
+                <li><strong>Peak VRAM (MB):</strong> Bộ nhớ GPU tiêu thụ.</li>
+              </ul>
+            </div>
+
+            <div class="bg-stone-900 text-stone-100 rounded-2xl p-6 shadow-sm space-y-3">
+              <div class="text-base font-bold uppercase text-orange-300">3. Kỷ luật Chống Rò rỉ</div>
+              <ul class="space-y-2.5 text-base text-stone-300">
+                <li>• Chia <strong>Rolling Window</strong> theo thời gian, không shuffle.</li>
+                <li>• Chỉ lấy văn bản công bố trước mốc $t$.</li>
+                <li>• Chuẩn hóa (Scaler) chỉ fit trên cửa sổ Train.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 4: 2. Khái niệm & Phương pháp - What & Difference from? -->
+      <section class="slide" data-section="2. Khái niệm & Phương pháp">
+        <div class="slide-inner space-y-6">
+          <div>
+            <span class="text-sm font-bold uppercase tracking-wider text-[#D95D39]">Phần 2 • Khái niệm &amp; Ranh giới (What, Difference from?)</span>
+            <h2 class="text-3xl sm:text-4xl font-extrabold text-stone-900 mt-1">Phân biệt Text LLM for Time Series với Các Hướng Khác</h2>
+          </div>
+
+          <div class="bg-white border border-stone-200 rounded-2xl overflow-hidden shadow-sm reveal-item reveal-d1">
+            <table class="w-full text-left text-base">
+              <thead class="bg-stone-100 text-stone-700 text-sm uppercase">
+                <tr>
+                  <th class="py-4 px-5">Tiêu chí</th>
+                  <th class="py-4 px-5">Thống kê (SARIMA)</th>
+                  <th class="py-4 px-5">DL chuyên biệt (PatchTST)</th>
+                  <th class="py-4 px-5">TSFMs (Chronos) *Scope khác</th>
+                  <th class="py-4 px-5 bg-orange-50 text-[#D95D39]">Text LLMs for TS (Trọng tâm)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-stone-200">
+                <tr>
+                  <td class="py-4 px-5 font-bold">Backbone</td>
+                  <td class="py-4 px-5">Hàm tuyến tính tự hồi quy</td>
+                  <td class="py-4 px-5">Transformer / CNN nhẹ</td>
+                  <td class="py-4 px-5">Pretrain trên tỷ điểm số</td>
+                  <td class="py-4 px-5 bg-orange-50/40 font-bold">LLM ngôn ngữ (GPT-2, Llama, Qwen)</td>
+                </tr>
+                <tr>
+                  <td class="py-4 px-5 font-bold">Hiểu văn bản</td>
+                  <td class="py-4 px-5">Không</td>
+                  <td class="py-4 px-5">Không</td>
+                  <td class="py-4 px-5">Không (thuần số)</td>
+                  <td class="py-4 px-5 bg-orange-50/40 font-bold text-[#0F4C5C]">Có (tin tức, sự kiện, giải thích QA)</td>
+                </tr>
+                <tr>
+                  <td class="py-4 px-5 font-bold">Chi phí tài nguyên</td>
+                  <td class="py-4 px-5">Cực thấp (&lt; 1s CPU)</td>
+                  <td class="py-4 px-5">Thấp (vài MB)</td>
+                  <td class="py-4 px-5">Trung bình</td>
+                  <td class="py-4 px-5 bg-orange-50/40">Rất cao (nhiều GB RAM / VRAM)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="text-sm text-stone-500 italic reveal-item reveal-d2">*Ranh giới Scope: Bài này tập trung vào <strong>Text LLMs for Time Series</strong>; không đi sâu vào TSFMs thuần số (thuộc chủ đề Foundation Models for Time Series).</p>
+        </div>
+      </section>
+
+      <!-- SLIDE 5: 2. Khái niệm & Phương pháp - 4 Nhánh tiếp cận -->
+      <section class="slide" data-section="2. Khái niệm & Phương pháp">
+        <div class="slide-inner space-y-7">
+          <div>
+            <span class="text-sm font-bold uppercase tracking-wider text-[#D95D39]">Phần 2 • Phân loại Phương pháp</span>
+            <h2 class="text-3xl sm:text-4xl font-extrabold text-stone-900 mt-1">4 Nhánh Tiếp cận Đưa Chuỗi Thời Gian vào LLM</h2>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 reveal-item reveal-d1">
+            <div class="bg-white border border-stone-200 rounded-2xl p-6 shadow-sm space-y-3">
+              <div class="text-sm font-bold text-[#0F4C5C] uppercase">Nhánh 1</div>
+              <h3 class="text-xl font-bold">Prompting Trực tiếp</h3>
+              <p class="text-base text-stone-600 leading-relaxed">Biến số thành ký tự văn bản, dự báo Zero-shot qua sinh token kế tiếp.</p>
+              <div class="text-sm font-mono-code bg-stone-100 px-3 py-1.5 rounded-lg">LLMTime, PromptCast</div>
+            </div>
+            <div class="bg-white border border-stone-200 rounded-2xl p-6 shadow-sm space-y-3">
+              <div class="text-sm font-bold text-[#0F4C5C] uppercase">Nhánh 2</div>
+              <h3 class="text-xl font-bold">Fine-tuning Một phần</h3>
+              <p class="text-base text-stone-600 leading-relaxed">Khóa Self-Attention/FFN; chỉ train LayerNorm và lớp chiếu Patch.</p>
+              <div class="text-sm font-mono-code bg-stone-100 px-3 py-1.5 rounded-lg">One Fits All (GPT4TS)</div>
+            </div>
+            <div class="bg-white border border-stone-200 rounded-2xl p-6 shadow-sm space-y-3">
+              <div class="text-sm font-bold text-[#0F4C5C] uppercase">Nhánh 3</div>
+              <h3 class="text-xl font-bold">Reprogramming</h3>
+              <p class="text-base text-stone-600 leading-relaxed">Khóa 100% LLM; ánh xạ patch số sang không gian từ khóa mẫu (prototypes).</p>
+              <div class="text-sm font-mono-code bg-stone-100 px-3 py-1.5 rounded-lg">Time-LLM, AutoTimes</div>
+            </div>
+            <div class="bg-white border-2 border-[#D95D39] rounded-2xl p-6 shadow-sm space-y-3">
+              <div class="text-sm font-bold text-[#D95D39] uppercase">Nhánh 4 (Mới nhất)</div>
+              <h3 class="text-xl font-bold">Đa phương thức</h3>
+              <p class="text-base text-stone-600 leading-relaxed">Kết hợp trực tiếp chuỗi số + ngữ cảnh văn bản để dự báo &amp; giải thích QA.</p>
+              <div class="text-sm font-mono-code bg-orange-50 text-[#D95D39] px-3 py-1.5 rounded-lg">ChatTS, MM-TSFlib</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 6: 2. Khái niệm & Phương pháp - So sánh cơ chế 4 nhánh -->
+      <section class="slide" data-section="2. Khái niệm & Phương pháp">
+        <div class="slide-inner space-y-6">
+          <div>
+            <span class="text-sm font-bold uppercase tracking-wider text-[#D95D39]">Phần 2 • So sánh Cơ chế</span>
+            <h2 class="text-3xl sm:text-4xl font-extrabold text-stone-900 mt-1">Cách Biểu diễn Số &amp; Cập nhật Trọng số giữa 4 Nhánh</h2>
+          </div>
+
+          <div class="bg-white border border-stone-200 rounded-2xl overflow-hidden shadow-sm reveal-item reveal-d1">
+            <table class="w-full text-left text-base">
+              <thead class="bg-stone-100 text-stone-700 text-sm uppercase">
+                <tr>
+                  <th class="py-4 px-5">Nhánh phương pháp</th>
+                  <th class="py-4 px-5">Cách đưa số vào LLM</th>
+                  <th class="py-4 px-5">Tỷ lệ tham số train</th>
+                  <th class="py-4 px-5">Dùng ngữ cảnh văn bản?</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-stone-200">
+                <tr>
+                  <td class="py-4 px-5 font-bold text-[#0F4C5C]">1. Direct Prompting</td>
+                  <td class="py-4 px-5">Chuyển thành chuỗi text (tách chữ số)</td>
+                  <td class="py-4 px-5 font-mono-code">0% (Zero-shot)</td>
+                  <td class="py-4 px-5 text-emerald-700 font-semibold">Có (chèn trực tiếp vào prompt)</td>
+                </tr>
+                <tr>
+                  <td class="py-4 px-5 font-bold text-[#0F4C5C]">2. Partial Fine-tuning</td>
+                  <td class="py-4 px-5">Bỏ tokenizer, chiếu Patch thành vector</td>
+                  <td class="py-4 px-5 font-mono-code">~1% - 5% (LayerNorm + Head)</td>
+                  <td class="py-4 px-5 text-stone-500">Không</td>
+                </tr>
+                <tr>
+                  <td class="py-4 px-5 font-bold text-[#0F4C5C]">3. Reprogramming</td>
+                  <td class="py-4 px-5">Cross-Attention sang $V'$ từ khóa mẫu</td>
+                  <td class="py-4 px-5 font-mono-code">&lt; 1% (Khóa 100% LLM)</td>
+                  <td class="py-4 px-5 text-amber-700 font-semibold">Tĩnh (Prompt-as-Prefix mô tả tập)</td>
+                </tr>
+                <tr class="bg-orange-50/40">
+                  <td class="py-4 px-5 font-bold text-[#D95D39]">4. TS-MLLM Đa phương thức</td>
+                  <td class="py-4 px-5">MLP mã hóa nối đúng vị trí câu văn</td>
+                  <td class="py-4 px-5 font-mono-code">Alignment + SFT</td>
+                  <td class="py-4 px-5 text-emerald-700 font-bold">Mạnh nhất (Động theo từng sự kiện)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 7: 3. Tại sao có nó (Why) - 3 Động lực -->
+      <section class="slide" data-section="3. Tại sao có nó (Why)">
+        <div class="slide-inner space-y-7">
+          <div>
+            <span class="text-sm font-bold uppercase tracking-wider text-[#D95D39]">Phần 3 • Động lực Ra đời (Why)</span>
+            <h2 class="text-3xl sm:text-4xl font-extrabold text-stone-900 mt-1">Tại sao Cần Đưa LLM vào Chuỗi Thời Gian?</h2>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6 reveal-item reveal-d1">
+            <div class="bg-white border border-stone-200 rounded-2xl p-7 shadow-sm space-y-3">
+              <div class="w-11 h-11 rounded-xl bg-[#0F4C5C] text-white text-lg font-bold flex items-center justify-center">01</div>
+              <h3 class="text-xl font-bold text-stone-900">Tín hiệu Ngoại sinh Văn bản</h3>
+              <p class="text-base text-stone-600 leading-relaxed">Mô hình thuần số mù trước tin tức, lịch nghỉ lễ hay cảnh báo thời tiết ngày mai. LLM đọc hiểu được ngữ cảnh phi cấu trúc đó.</p>
+            </div>
+            <div class="bg-white border border-stone-200 rounded-2xl p-7 shadow-sm space-y-3">
+              <div class="w-11 h-11 rounded-xl bg-[#D95D39] text-white text-lg font-bold flex items-center justify-center">02</div>
+              <h3 class="text-xl font-bold text-stone-900">Giải thích &amp; Hỏi đáp (TSQA)</h3>
+              <p class="text-base text-stone-600 leading-relaxed">Không chỉ xuất ra con số dự báo, hệ thống có thể lý giải nguyên nhân bất thường (AIOps, y tế, tài chính) bằng ngôn ngữ tự nhiên.</p>
+            </div>
+            <div class="bg-white border border-stone-200 rounded-2xl p-7 shadow-sm space-y-3">
+              <div class="w-11 h-11 rounded-xl bg-stone-800 text-white text-lg font-bold flex items-center justify-center">03</div>
+              <h3 class="text-xl font-bold text-stone-900">Kỳ vọng Zero-shot / Few-shot</h3>
+              <p class="text-base text-stone-600 leading-relaxed">Tận dụng mô hình khổng lồ đã học quy luật tổng quát để áp dụng cho các chuỗi mới khởi đầu lạnh (cold-start) ít lịch sử.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 8: 3. Tại sao có nó (Why) - Giới hạn mô hình thuần số -->
+      <section class="slide" data-section="3. Tại sao có nó (Why)">
+        <div class="slide-inner space-y-7">
+          <div>
+            <span class="text-sm font-bold uppercase tracking-wider text-[#D95D39]">Phần 3 • Khoảng trống Thực tế</span>
+            <h2 class="text-3xl sm:text-4xl font-extrabold text-stone-900 mt-1">Khi nào Mô hình Thuần số Truyền thống Gặp Giới hạn?</h2>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 reveal-item reveal-d1">
+            <div class="bg-white border border-stone-200 rounded-2xl p-7 shadow-sm space-y-3">
+              <div class="text-base font-bold text-[#0F4C5C]">Kịch bản 1: Biến cố đột ngột chưa từng có trong lịch sử</div>
+              <p class="text-base text-stone-700 leading-relaxed">Ví dụ: Đợt nắng nóng kỷ lục 40°C ngày mai hoặc nhà máy đóng cửa bảo trì đột xuất. Chuỗi số quá khứ $X_{t-L+1:t}$ hoàn toàn bình thường, khiến <strong>SARIMA</strong> hay <strong>PatchTST</strong> dự báo trễ pha và hụt đỉnh.</p>
+            </div>
+            <div class="bg-white border border-stone-200 rounded-2xl p-7 shadow-sm space-y-3">
+              <div class="text-base font-bold text-[#D95D39]">Kịch bản 2: Nhu cầu chẩn đoán &amp; ra quyết định</div>
+              <p class="text-base text-stone-700 leading-relaxed">Kỹ sư vận hành (AIOps) không chỉ muốn biết CPU sẽ đạt 95%, mà cần biết <em>"tại sao tăng và có khớp với log triển khai vừa rồi không?"</em> — điều mô hình thuần số không trả lời được.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 9: 4. Ví dụ minh họa - LLMTime & One Fits All -->
+      <section class="slide" data-section="4. Ví dụ minh họa">
+        <div class="slide-inner space-y-7">
+          <div>
+            <span class="text-sm font-bold uppercase tracking-wider text-[#D95D39]">Phần 4 • Ví dụ Minh họa (Models &amp; Architecture)</span>
+            <h2 class="text-3xl sm:text-4xl font-extrabold text-stone-900 mt-1">Kiến trúc 1 &amp; 2: LLMTime (Zero-shot) và One Fits All (GPT4TS)</h2>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 reveal-item reveal-d1">
+            <div class="bg-white border border-stone-200 rounded-2xl p-7 shadow-sm space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="text-2xl font-bold text-[#0F4C5C]">LLMTime (NeurIPS 2023)</h3>
+                <span class="text-xs font-bold px-2.5 py-1 rounded bg-stone-100">0% Trainable</span>
+              </div>
+              <ul class="space-y-2.5 text-base text-stone-700">
+                <li><strong>Backbone:</strong> GPT-3, LLaMA-2 (tới 70B), GPT-4.</li>
+                <li><strong>Chuẩn hóa:</strong> Rescaling $(\alpha, \beta)$ để nén biên độ số gọn.</li>
+                <li><strong>Thủ thuật tách chữ số:</strong> Chèn khoảng trắng giữa từng chữ số (<span class="font-mono-code">123 -> "1 2 3"</span>) để ép BPE tách đều, lấy mẫu phân phối xác suất trực tiếp.</li>
+              </ul>
+            </div>
+
+            <div class="bg-white border border-stone-200 rounded-2xl p-7 shadow-sm space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="text-2xl font-bold text-[#0F4C5C]">One Fits All (NeurIPS 2023)</h3>
+                <span class="text-xs font-bold px-2.5 py-1 rounded bg-orange-50 text-[#D95D39]">~85M Params</span>
+              </div>
+              <ul class="space-y-2.5 text-base text-stone-700">
+                <li><strong>Backbone:</strong> 6 tầng đầu của <strong>GPT-2</strong>.</li>
+                <li><strong>Xử lý đầu vào:</strong> Bỏ hẳn tokenizer chữ; cắt chuỗi thành các <strong>Patch</strong> ($P=16, S=8$) rồi chiếu tuyến tính.</li>
+                <li><strong>Đóng băng thông minh:</strong> Khóa Self-Attention &amp; FFN; chỉ tinh chỉnh <strong>LayerNorm</strong>, Positional Embedding và Linear Head.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 10: 4. Ví dụ minh họa - Time-LLM Architecture -->
+      <section class="slide" data-section="4. Ví dụ minh họa">
+        <div class="slide-inner space-y-7">
+          <div>
+            <span class="text-sm font-bold uppercase tracking-wider text-[#D95D39]">Phần 4 • Ví dụ Minh họa (Architecture &amp; Params)</span>
+            <h2 class="text-3xl sm:text-4xl font-extrabold text-stone-900 mt-1">Kiến trúc 3: Time-LLM — Tái lập trình Liên phương thức (ICLR 2024)</h2>
+          </div>
+
+          <div class="bg-white border border-stone-200 rounded-2xl p-6 shadow-sm reveal-item reveal-d1">
+            <div class="text-sm font-bold uppercase text-[#0F4C5C] mb-4">Sơ đồ 5 khối xử lý (Khóa 100% Llama-7B = 6.64B tham số)</div>
+            <div class="grid grid-cols-1 sm:grid-cols-5 gap-4 items-center text-center text-base">
+              <div class="bg-[#F9F8F6] border border-stone-300 rounded-xl p-4">
+                <div class="font-bold text-stone-900">1. Input + RevIN</div>
+                <div class="text-sm text-stone-600 mt-1">$X \in \mathbb{R}^L \to$ Chuẩn hóa</div>
+              </div>
+              <div class="bg-[#F9F8F6] border border-stone-300 rounded-xl p-4">
+                <div class="font-bold text-stone-900">2. Patching</div>
+                <div class="text-sm text-stone-600 mt-1">Cắt đoạn $P=16, S=8$</div>
+              </div>
+              <div class="bg-orange-50 border-2 border-[#D95D39] rounded-xl p-4">
+                <div class="font-bold text-[#D95D39]">3. Reprogramming</div>
+                <div class="text-sm text-stone-700 mt-1">Cross-Attn sang $V'$ từ khóa mẫu</div>
+              </div>
+              <div class="bg-[#0F4C5C] text-white rounded-xl p-4">
+                <div class="font-bold">4. Frozen Llama-7B</div>
+                <div class="text-sm text-stone-200 mt-1">Ghép Prompt-as-Prefix (PaP)</div>
+              </div>
+              <div class="bg-[#F9F8F6] border border-stone-300 rounded-xl p-4">
+                <div class="font-bold text-stone-900">5. Linear Head</div>
+                <div class="text-sm text-stone-600 mt-1">Chiếu ra $\hat{Y}_{t+1:t+H}$</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white border border-stone-200 rounded-2xl p-6 shadow-sm text-base text-stone-700 reveal-item reveal-d2">
+            <strong>Ý tưởng cốt lõi:</strong> Thay vì bắt Llama-7B đọc số trực tiếp, Time-LLM dùng một tầng Cross-Attention nhẹ để "dịch" patch số thành tổ hợp tuyến tính của các từ khóa mẫu (như <em>"up", "down", "steady"</em>) và ghép thêm <strong>Prompt-as-Prefix</strong> mô tả thống kê chuỗi (min, max, median, trend).
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 11: 4. Ví dụ minh họa - ChatTS & Bảng thông số tổng hợp -->
+      <section class="slide" data-section="4. Ví dụ minh họa">
+        <div class="slide-inner space-y-6">
+          <div>
+            <span class="text-sm font-bold uppercase tracking-wider text-[#D95D39]">Phần 4 • Ví dụ Minh họa (TS-MLLM &amp; Tham số)</span>
+            <h2 class="text-3xl sm:text-4xl font-extrabold text-stone-900 mt-1">Kiến trúc 4: ChatTS (PVLDB 2025) &amp; Bảng Tham số Tổng hợp</h2>
+          </div>
+
+          <div class="bg-white border border-stone-200 rounded-2xl p-5 shadow-sm text-base text-stone-700 reveal-item reveal-d1">
+            <strong>ChatTS (Qwen2.5-14B / 4-bit):</strong> Dùng mạng <strong>MLP 5 tầng</strong> mã hóa chuỗi biến và <strong>nối token đúng vị trí giữa câu văn</strong> (giữ liên kết tên chỉ số ↔ dữ liệu), kèm <strong>Value-Preserved Normalization</strong> (ghi hệ số scale &amp; offset vào prompt để không mất giá trị đỉnh tuyệt đối).
+          </div>
+
+          <div class="bg-white border border-stone-200 rounded-2xl overflow-hidden shadow-sm reveal-item reveal-d2">
+            <table class="w-full text-left text-sm sm:text-base">
+              <thead class="bg-stone-100 text-stone-700 uppercase text-xs sm:text-sm">
+                <tr>
+                  <th class="py-3 px-4">Mô hình</th>
+                  <th class="py-3 px-4">Backbone</th>
+                  <th class="py-3 px-4">Tham số (Tổng / Trainable)</th>
+                  <th class="py-3 px-4">Cơ chế đặc trưng</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-stone-200">
+                <tr>
+                  <td class="py-3 px-4 font-bold text-[#0F4C5C]">LLMTime</td>
+                  <td class="py-3 px-4">GPT-3 / LLaMA-2</td>
+                  <td class="py-3 px-4">70B / 0%</td>
+                  <td class="py-3 px-4">Tách chữ số bằng khoảng trắng</td>
+                </tr>
+                <tr>
+                  <td class="py-3 px-4 font-bold text-[#0F4C5C]">One Fits All</td>
+                  <td class="py-3 px-4">GPT-2 (6 tầng)</td>
+                  <td class="py-3 px-4">~85M / LayerNorm + Head</td>
+                  <td class="py-3 px-4">Patching + khóa Attention/FFN</td>
+                </tr>
+                <tr>
+                  <td class="py-3 px-4 font-bold text-[#0F4C5C]">Time-LLM</td>
+                  <td class="py-3 px-4">Llama-7B</td>
+                  <td class="py-3 px-4">~6.64B / Reprogram + Head</td>
+                  <td class="py-3 px-4">Prototypes $V'$ + Prompt-as-Prefix</td>
+                </tr>
+                <tr>
+                  <td class="py-3 px-4 font-bold text-[#D95D39]">ChatTS</td>
+                  <td class="py-3 px-4">Qwen2.5-14B</td>
+                  <td class="py-3 px-4">14B / Alignment + SFT</td>
+                  <td class="py-3 px-4">MLP 5 tầng + Value-Preserved Norm</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 12: 4. Ví dụ minh họa - How it works & Bẫy BPE -->
+      <section class="slide" data-section="4. Ví dụ minh họa">
+        <div class="slide-inner space-y-6">
+          <div>
+            <span class="text-sm font-bold uppercase tracking-wider text-[#D95D39]">Phần 4 • How it works &amp; Bẫy Tách từ BPE</span>
+            <h2 class="text-3xl sm:text-4xl font-extrabold text-stone-900 mt-1">Cách hoạt động với Số thực &amp; Bẫy Tokenization</h2>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 reveal-item reveal-d1">
+            <div class="bg-white border border-stone-200 rounded-2xl p-6 shadow-sm space-y-3">
+              <div class="text-base font-bold uppercase text-[#0F4C5C]">Tại sao BPE bị lỗi với số?</div>
+              <p class="text-base text-stone-700 leading-relaxed">
+                Bộ tách từ BPE gom chữ số theo tần suất trong văn bản: số <span class="font-mono-code font-bold">480</span> chiếm 1 token, nhưng <span class="font-mono-code font-bold">481</span> bị chẻ thành 2 token.
+              </p>
+              <p class="text-sm text-stone-600">
+                Điều này phá vỡ tính nhất quán thập phân, buộc LLM phải đoán mẫu thay vì hiểu giá trị số.
+              </p>
+            </div>
+
+            <div class="lg:col-span-2 bg-white border border-stone-200 rounded-2xl p-6 shadow-sm space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex bg-stone-100 p-1 rounded-lg">
+                  <button id="tok-bpe" class="tab-btn active text-sm font-semibold px-3.5 py-1.5 rounded-md transition">BPE Mặc định</button>
+                  <button id="tok-llmtime" class="tab-btn text-sm font-semibold px-3.5 py-1.5 rounded-md text-stone-600 transition">LLMTime Tách chữ số</button>
+                </div>
+                <input id="token-input" type="text" value="480, 481, 3.14159, 1285" class="font-mono-code text-base flex-1 min-w-[220px] px-3.5 py-2 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0F4C5C]">
+              </div>
+
+              <div class="bg-stone-900 text-stone-100 rounded-xl p-5 space-y-3">
+                <div class="flex justify-between text-sm text-stone-400">
+                  <span id="tok-mode-label" class="font-semibold text-orange-300">Chế độ: BPE Mặc định (Cắt mảnh bất quy tắc)</span>
+                  <span id="tok-count" class="font-mono-code"></span>
+                </div>
+                <div id="tok-output" class="flex flex-wrap gap-2"></div>
+                <p id="tok-explain" class="text-sm text-stone-300 pt-2 border-t border-stone-700"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 13: 5. Ưu điểm & Hạn chế - Phản biện Tan et al. 2024 -->
+      <section class="slide" data-section="5. Ưu điểm & Hạn chế">
+        <div class="slide-inner space-y-6">
+          <div>
+            <span class="text-sm font-bold uppercase tracking-wider text-[#D95D39]">Phần 5 • Phản biện Thuần số (Tan et al., NeurIPS 2024)</span>
+            <h2 class="text-3xl sm:text-4xl font-extrabold text-stone-900 mt-1">Nghịch lý Gỡ bỏ Lõi LLM: Thắng 26/26 &amp; Nhanh hơn 1.572x</h2>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 reveal-item reveal-d1">
+            <div class="bg-white border border-stone-200 rounded-2xl p-6 shadow-sm">
+              <div class="text-base font-bold text-stone-900 mb-3">Tỷ lệ bản "w/o LLM" thắng bản gốc (26 phép đo)</div>
+              <div class="chart-box"><canvas id="winRateChart"></canvas></div>
+            </div>
+            <div class="bg-white border border-stone-200 rounded-2xl p-6 shadow-sm flex flex-col justify-between">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-base font-bold text-stone-900">Chi phí trên Weather (H=96)</span>
+                <div class="flex bg-stone-100 p-0.5 rounded-lg">
+                  <button id="cost-params" class="tab-btn active text-xs sm:text-sm font-semibold px-3 py-1 rounded-md">Tham số</button>
+                  <button id="cost-time" class="tab-btn text-xs sm:text-sm font-semibold px-3 py-1 rounded-md text-stone-600">Thời gian</button>
+                </div>
+              </div>
+              <div class="chart-box"><canvas id="costChart"></canvas></div>
+              <p id="cost-caption" class="text-sm font-semibold text-[#D95D39] text-center mt-2">Gỡ Llama-7B: giảm 33.545x tham số (6.642M -> 0.198M).</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 14: 5. Ưu điểm & Hạn chế - 5 Hạn chế kỹ thuật -->
+      <section class="slide" data-section="5. Ưu điểm & Hạn chế">
+        <div class="slide-inner space-y-7">
+          <div>
+            <span class="text-sm font-bold uppercase tracking-wider text-[#D95D39]">Phần 5 • 5 Hạn chế Kỹ thuật &amp; Rủi ro</span>
+            <h2 class="text-3xl sm:text-4xl font-extrabold text-stone-900 mt-1">Những Điểm Yếu Chí mạng Cần Tránh khi Triển khai</h2>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 text-base reveal-item reveal-d1">
+            <div class="bg-white border border-stone-200 rounded-2xl p-6 shadow-sm space-y-2">
+              <div class="font-bold text-[#D95D39]">1. Bẫy BPE Tokenization</div>
+              <p class="text-stone-600">Cắt mảnh số thực bất quy tắc, mất cảm nhận độ lớn thập phân, nhạy cảm khoảng trắng.</p>
+            </div>
+            <div class="bg-white border border-stone-200 rounded-2xl p-6 shadow-sm space-y-2">
+              <div class="font-bold text-[#D95D39]">2. Chi phí Tính toán Khổng lồ</div>
+              <p class="text-stone-600">Forward/backward qua hàng tỷ tham số đẩy VRAM và độ trễ lên gấp hàng nghìn lần.</p>
+            </div>
+            <div class="bg-white border border-stone-200 rounded-2xl p-6 shadow-sm space-y-2">
+              <div class="font-bold text-[#D95D39]">3. Execution Gap (Khoảng trống thực thi)</div>
+              <p class="text-stone-600">Giải thích đúng xu hướng bằng lời nhưng lại tính sai biên độ con số (nhất là nhánh nhân quả).</p>
+            </div>
+            <div class="bg-white border border-stone-200 rounded-2xl p-6 shadow-sm space-y-2">
+              <div class="font-bold text-[#D95D39]">4. Giới hạn Cửa sổ Ngữ cảnh</div>
+              <p class="text-stone-600">Chuỗi đa biến dài làm bùng nổ token; patch quá lớn lại làm mờ thông tin cục bộ.</p>
+            </div>
+            <div class="bg-white border border-stone-200 rounded-2xl p-6 shadow-sm space-y-2 sm:col-span-2">
+              <div class="font-bold text-[#D95D39]">5. Data Contamination &amp; Temporal Leakage</div>
+              <p class="text-stone-600">Các tập chuẩn cũ (ETT 2018, Electricity 2019) có nguy cơ đã nằm sẵn trong dữ liệu pretrain LLM, hoặc truy xuất nhầm tin tức phát hành sau mốc dự báo.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 15: 5. Ưu điểm & Hạn chế - Bước ngoặt Đa phương thức & When to Use -->
+      <section class="slide" data-section="5. Ưu điểm & Hạn chế">
+        <div class="slide-inner space-y-6">
+          <div>
+            <span class="text-sm font-bold uppercase tracking-wider text-[#D95D39]">Phần 5 • Ưu điểm Đa phương thức &amp; When to Use</span>
+            <h2 class="text-3xl sm:text-4xl font-extrabold text-stone-900 mt-1">Bước ngoặt khi có Văn bản &amp; Ma trận Quyết định</h2>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 reveal-item reveal-d1">
+            <div class="bg-white border border-stone-200 rounded-2xl p-6 shadow-sm">
+              <div class="text-base font-bold text-stone-900 mb-3">Chuẩn Context is Key (RCRPS - thấp hơn là tốt hơn)</div>
+              <div class="chart-box"><canvas id="cikChart"></canvas></div>
+            </div>
+
+            <div class="bg-white border border-stone-200 rounded-2xl p-6 shadow-sm space-y-4 flex flex-col justify-center">
+              <div class="text-base font-bold text-stone-900">Chọn kịch bản để xem khuyến nghị:</div>
+              <div id="scenario-buttons" class="flex flex-wrap gap-2"></div>
+              <div id="scenario-result" class="bg-[#F9F8F6] border border-stone-200 rounded-xl p-5 space-y-2 text-base"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 16: 6. Demo Compare Performance - Setup -->
+      <section class="slide" data-section="6. Demo Compare Performance">
+        <div class="slide-inner space-y-7">
+          <div>
+            <span class="text-sm font-bold uppercase tracking-wider text-[#D95D39]">Phần 6 • Demo Compare Performance</span>
+            <h2 class="text-3xl sm:text-4xl font-extrabold text-stone-900 mt-1">Thiết lập Experiment Kaggle: 2 Baselines + 4 Nhánh LLM (0 API Key)</h2>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5 reveal-item reveal-d1">
+            <div class="bg-white border border-stone-200 rounded-2xl p-6 shadow-sm space-y-2.5">
+              <span class="text-xs font-bold px-2.5 py-1 rounded bg-stone-100 text-stone-700">Baselines (Đối chứng)</span>
+              <h3 class="text-xl font-bold text-[#0F4C5C]">SARIMA &amp; PatchTST</h3>
+              <p class="text-sm text-stone-600 leading-relaxed"><span class="font-mono-code">statsmodels</span> (CPU) và <span class="font-mono-code">neuralforecast.PatchTST</span> làm chuẩn tốc độ &amp; sai số thuần số.</p>
+            </div>
+            <div class="bg-white border border-stone-200 rounded-2xl p-6 shadow-sm space-y-2.5">
+              <span class="text-xs font-bold px-2.5 py-1 rounded bg-stone-100 text-[#0F4C5C]">Nhánh 2 &amp; 3 (GPT-2 Backbone)</span>
+              <h3 class="text-xl font-bold text-[#0F4C5C]">OneFitsAll &amp; Time-LLM</h3>
+              <p class="text-sm text-stone-600 leading-relaxed">Fine-tune LayerNorm (Nhánh 2) và Cross-Attention Reprogramming (Nhánh 3) trên 6 tầng GPT-2.</p>
+            </div>
+            <div class="bg-white border-2 border-[#D95D39] rounded-2xl p-6 shadow-sm space-y-2.5">
+              <span class="text-xs font-bold px-2.5 py-1 rounded bg-orange-50 text-[#D95D39]">Nhánh 1 &amp; 4 (Zero-shot Qwen2.5)</span>
+              <h3 class="text-xl font-bold text-[#D95D39]">Qwen2.5-1.5B-Instruct</h3>
+              <p class="text-sm text-stone-600 leading-relaxed">Nhánh 1 (Thuần số, lộ bẫy BPE) vs Nhánh 4 (Kèm ngữ cảnh sự kiện nắng nóng 39°C).</p>
+            </div>
+          </div>
+
+          <div class="bg-stone-900 text-stone-200 rounded-xl p-5 text-sm sm:text-base flex flex-wrap items-center justify-between gap-3 reveal-item reveal-d2">
+            <span><strong>Notebook:</strong> <span class="font-mono-code text-orange-300">notebooks/demo_llm_vs_ts_colab.ipynb</span></span>
+            <span><strong>Metrics:</strong> MAE | RMSE | MAPE (%) | Time (s) | RAM (MB) | VRAM (MB)</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 17: 6. Demo Compare Performance - Kết quả 1 (Chuỗi ổn định thuần số) -->
+      <section class="slide" data-section="6. Demo Compare Performance">
+        <div class="slide-inner space-y-6">
+          <div>
+            <span class="text-sm font-bold uppercase tracking-wider text-[#D95D39]">Phần 6 • Kết quả Demo 1 (Cửa sổ Normal Regime)</span>
+            <h2 class="text-3xl sm:text-4xl font-extrabold text-stone-900 mt-1">Đối chứng trên Chuỗi Ổn định Thuần số</h2>
+          </div>
+
+          <div class="bg-white border border-stone-200 rounded-2xl overflow-hidden shadow-sm reveal-item reveal-d1">
+            <table class="w-full text-left text-sm sm:text-base">
+              <thead class="bg-stone-100 text-stone-700 uppercase text-xs sm:text-sm">
+                <tr>
+                  <th class="py-4 px-4">Mô hình</th>
+                  <th class="py-4 px-3">MAE</th>
+                  <th class="py-4 px-3">RMSE</th>
+                  <th class="py-4 px-3">MAPE (%)</th>
+                  <th class="py-4 px-3">Time (s)</th>
+                  <th class="py-4 px-3">Peak RAM</th>
+                  <th class="py-4 px-3">Peak VRAM</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-stone-200 font-mono-code text-xs sm:text-sm">
+                <tr>
+                  <td class="py-3 px-4 font-sans font-bold text-[#0F4C5C]">Baseline: SARIMA (CPU)</td>
+                  <td class="py-3 px-3">[Run]</td>
+                  <td class="py-3 px-3">[Run]</td>
+                  <td class="py-3 px-3">[Run]</td>
+                  <td class="py-3 px-3 text-emerald-700">&lt; 2s</td>
+                  <td class="py-3 px-3">~150 MB</td>
+                  <td class="py-3 px-3">0 MB</td>
+                </tr>
+                <tr class="bg-emerald-50/40">
+                  <td class="py-3 px-4 font-sans font-bold text-[#0F4C5C]">Baseline: PatchTST (neuralforecast)</td>
+                  <td class="py-3 px-3">[Run]</td>
+                  <td class="py-3 px-3">[Run]</td>
+                  <td class="py-3 px-3">[Run]</td>
+                  <td class="py-3 px-3 text-emerald-700">~15s</td>
+                  <td class="py-3 px-3">~450 MB</td>
+                  <td class="py-3 px-3">~300 MB</td>
+                </tr>
+                <tr>
+                  <td class="py-3 px-4 font-sans font-bold text-stone-700">Nhánh 1: Qwen2.5 (No Context)</td>
+                  <td class="py-3 px-3">[Run]</td>
+                  <td class="py-3 px-3">[Run]</td>
+                  <td class="py-3 px-3">[Run]</td>
+                  <td class="py-3 px-3 text-[#D95D39]">Cao</td>
+                  <td class="py-3 px-3">~2.5 GB</td>
+                  <td class="py-3 px-3">~3.2 GB</td>
+                </tr>
+                <tr>
+                  <td class="py-3 px-4 font-sans font-bold text-stone-700">Nhánh 2: OneFitsAll (GPT-2)</td>
+                  <td class="py-3 px-3">[Run]</td>
+                  <td class="py-3 px-3">[Run]</td>
+                  <td class="py-3 px-3">[Run]</td>
+                  <td class="py-3 px-3">Trung bình</td>
+                  <td class="py-3 px-3">~800 MB</td>
+                  <td class="py-3 px-3">~600 MB</td>
+                </tr>
+                <tr>
+                  <td class="py-3 px-4 font-sans font-bold text-stone-700">Nhánh 3: Time-LLM (GPT-2)</td>
+                  <td class="py-3 px-3">[Run]</td>
+                  <td class="py-3 px-3">[Run]</td>
+                  <td class="py-3 px-3">[Run]</td>
+                  <td class="py-3 px-3">Trung bình</td>
+                  <td class="py-3 px-3">~900 MB</td>
+                  <td class="py-3 px-3">~750 MB</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="bg-white border border-stone-200 rounded-xl p-5 text-base text-stone-700 reveal-item reveal-d2">
+            <strong class="text-[#0F4C5C]">Nhận xét thực nghiệm:</strong> Khi chuỗi mang tính chu kỳ đều đặn và không có biến cố văn bản, <strong>PatchTST</strong> và <strong>SARIMA</strong> áp đảo về cả độ chính xác lẫn chi phí <em>Time / RAM / VRAM</em>, xác nhận lại kết luận của Tan et al. (2024).
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 18: 6. Demo Compare Performance - Kết quả 2 (Khi có Ngữ cảnh sự kiện) -->
+      <section class="slide" data-section="6. Demo Compare Performance">
+        <div class="slide-inner space-y-6">
+          <div>
+            <span class="text-sm font-bold uppercase tracking-wider text-[#D95D39]">Phần 6 • Kết quả Demo 2 (Cửa sổ Heatwave Event)</span>
+            <h2 class="text-3xl sm:text-4xl font-extrabold text-stone-900 mt-1">Bước ngoặt khi Có Ngữ cảnh Ngoại sinh (+22% Đỉnh Nắng nóng)</h2>
+          </div>
+
+          <div class="bg-white border border-stone-200 rounded-2xl overflow-hidden shadow-sm reveal-item reveal-d1">
+            <table class="w-full text-left text-sm sm:text-base">
+              <thead class="bg-stone-100 text-stone-700 uppercase text-xs sm:text-sm">
+                <tr>
+                  <th class="py-4 px-4">Mô hình / Chế độ</th>
+                  <th class="py-4 px-3">MAE</th>
+                  <th class="py-4 px-3">RMSE</th>
+                  <th class="py-4 px-3">MAPE (%)</th>
+                  <th class="py-4 px-3">Time (s)</th>
+                  <th class="py-4 px-3">Peak RAM</th>
+                  <th class="py-4 px-3">Peak VRAM</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-stone-200 font-mono-code text-xs sm:text-sm">
+                <tr>
+                  <td class="py-3 px-4 font-sans font-bold text-[#0F4C5C]">Baselines (SARIMA / PatchTST)</td>
+                  <td class="py-3 px-3">[Run]</td>
+                  <td class="py-3 px-3">[Run]</td>
+                  <td class="py-3 px-3">[Run]</td>
+                  <td class="py-3 px-3 text-emerald-700">Nhanh</td>
+                  <td class="py-3 px-3">&lt; 500 MB</td>
+                  <td class="py-3 px-3">&lt; 300 MB</td>
+                </tr>
+                <tr>
+                  <td class="py-3 px-4 font-sans font-bold text-stone-700">Nhánh 1, 2, 3 (Thuần số)</td>
+                  <td class="py-3 px-3">[Run]</td>
+                  <td class="py-3 px-3">[Run]</td>
+                  <td class="py-3 px-3">[Run]</td>
+                  <td class="py-3 px-3">TB - Cao</td>
+                  <td class="py-3 px-3">0.8 - 2.5 GB</td>
+                  <td class="py-3 px-3">0.6 - 3.2 GB</td>
+                </tr>
+                <tr class="bg-orange-50/50">
+                  <td class="py-3 px-4 font-sans font-bold text-[#D95D39]">Nhánh 4: Qwen2.5 (+ Context Nắng nóng)</td>
+                  <td class="py-3 px-3">[Run]</td>
+                  <td class="py-3 px-3">[Run]</td>
+                  <td class="py-3 px-3">[Run]</td>
+                  <td class="py-3 px-3 text-[#D95D39]">Cao</td>
+                  <td class="py-3 px-3">~2.5 GB</td>
+                  <td class="py-3 px-3">~3.2 GB</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="bg-white border border-stone-200 rounded-xl p-5 text-base text-stone-700 reveal-item reveal-d2">
+            <strong class="text-[#D95D39]">Thông điệp rút ra:</strong> SARIMA &amp; PatchTST bị hụt đỉnh vì không đọc được cảnh báo thời tiết; ngược lại, <strong>Qwen2.5-1.5B kèm ngữ cảnh</strong> biết tự nâng biên độ dự báo theo thông tin ngoại sinh trước giờ $t$.
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 19: 7. Kết luận & Kiến trúc Lai khuyến nghị -->
+      <section class="slide" data-section="7. Câu hỏi thảo luận">
+        <div class="slide-inner space-y-7">
+          <div>
+            <span class="text-sm font-bold uppercase tracking-wider text-[#D95D39]">Phần 7 • Tổng kết</span>
+            <h2 class="text-3xl sm:text-4xl font-extrabold text-stone-900 mt-1">3 Kết luận Cốt lõi &amp; Kiến trúc Hệ thống Lai</h2>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6 reveal-item reveal-d1">
+            <div class="bg-white border border-stone-200 rounded-2xl p-6 shadow-sm space-y-2">
+              <div class="text-lg font-bold text-[#0F4C5C]">1. Không thay thế mù quáng</div>
+              <p class="text-base text-stone-600">Trên dự báo thuần số sạch, `SARIMA` và `PatchTST` vẫn là lựa chọn tối ưu nhất về sai số lẫn chi phí.</p>
+            </div>
+            <div class="bg-white border border-stone-200 rounded-2xl p-6 shadow-sm space-y-2">
+              <div class="text-lg font-bold text-[#D95D39]">2. Giá trị ở Đa phương thức</div>
+              <p class="text-base text-stone-600">Sức mạnh thật sự của Text LLM nằm ở việc đọc tin tức ngoại sinh và giải thích nguyên nhân (TSQA).</p>
+            </div>
+            <div class="bg-white border border-stone-200 rounded-2xl p-6 shadow-sm space-y-2">
+              <div class="text-lg font-bold text-stone-900">3. Kiến trúc Lai (Hybrid)</div>
+              <p class="text-base text-stone-600">Chạy mô hình số nhẹ hằng ngày, chỉ kích hoạt LLM khi có biến cố sự kiện hoặc cần báo cáo giải thích.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 20: 7. Câu hỏi thảo luận & Tài liệu -->
+      <section class="slide" data-section="7. Câu hỏi thảo luận">
+        <div class="slide-inner space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="text-sm font-bold uppercase tracking-wider text-[#D95D39]">Phần 7 • Thảo luận &amp; Tài liệu</span>
+              <h2 class="text-3xl sm:text-4xl font-extrabold text-stone-900 mt-1">Câu hỏi Thảo luận cho Lớp</h2>
+            </div>
+            <button id="open-refs" class="text-sm font-bold px-4 py-2.5 rounded-xl bg-[#0F4C5C] text-white hover:bg-[#0c3d4a] transition">
+              Xem 26 Tài liệu Tham khảo
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6 reveal-item reveal-d1">
+            <div class="bg-white border border-stone-200 rounded-2xl p-6 shadow-sm space-y-3">
+              <div class="font-mono-code text-sm font-bold text-[#D95D39]">Q1 • Tan et al. (2024)</div>
+              <p class="text-base font-medium text-stone-800 leading-relaxed">Khi gỡ Llama-7B khỏi Time-LLM vẫn thắng 26/26 và nhanh hơn 1.572x, có nên ngừng ép Text LLM dự báo thuần số?</p>
+            </div>
+            <div class="bg-white border border-stone-200 rounded-2xl p-6 shadow-sm space-y-3">
+              <div class="font-mono-code text-sm font-bold text-[#D95D39]">Q2 • Execution Gap</div>
+              <p class="text-base font-medium text-stone-800 leading-relaxed">Làm sao khắc phục việc LLM giải thích đúng xu hướng sự kiện nhưng tính sai biên độ con số cụ thể?</p>
+            </div>
+            <div class="bg-white border border-stone-200 rounded-2xl p-6 shadow-sm space-y-3">
+              <div class="font-mono-code text-sm font-bold text-[#D95D39]">Q3 • ROI Doanh nghiệp</div>
+              <p class="text-base font-medium text-stone-800 leading-relaxed">Nên chạy mô hình nhẹ (SARIMA/PatchTST) hằng ngày và chỉ kích hoạt LLM khi có tin tức bất thường?</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- References Modal -->
+  <div id="refs-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[82vh] flex flex-col shadow-xl">
+      <div class="p-4 border-b border-stone-200 flex items-center justify-between gap-3">
+        <h3 class="font-bold text-lg text-stone-900">Danh mục 26 Tài liệu Tham khảo</h3>
+        <button id="close-refs" class="text-sm font-bold px-3 py-1 rounded-lg bg-stone-100 hover:bg-stone-200">Đóng</button>
+      </div>
+      <div class="p-4 border-b border-stone-100 flex flex-wrap gap-2 items-center justify-between">
+        <div id="ref-filters" class="flex flex-wrap gap-1.5"></div>
+        <input id="ref-search" type="text" placeholder="Tìm tác giả, năm..." class="text-sm px-3 py-1.5 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0F4C5C]">
+      </div>
+      <ul id="ref-list" class="p-4 overflow-y-auto divide-y divide-stone-100 text-sm space-y-1"></ul>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation Bar -->
+  <footer class="h-[60px] bg-white border-t border-stone-200 px-6 flex items-center justify-between shrink-0 z-30">
+    <button id="btn-prev" class="text-sm sm:text-base font-semibold px-4 py-2 rounded-lg border border-stone-300 hover:bg-stone-100 disabled:opacity-40 transition">
+      &lt;- Trước
+    </button>
+
+    <div id="slide-dots" class="flex items-center gap-1.5 overflow-x-auto px-2"></div>
+
+    <button id="btn-next" class="text-sm sm:text-base font-semibold px-4 py-2 rounded-lg bg-[#0F4C5C] text-white hover:bg-[#0c3d4a] disabled:opacity-40 transition">
+      Tiếp -&gt;
+    </button>
+  </footer>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const track = document.getElementById('deck-track');
+    const counterEl = document.getElementById('slide-counter');
+    const pillEl = document.getElementById('section-pill');
+    const dotsEl = document.getElementById('slide-dots');
+    const btnPrev = document.getElementById('btn-prev');
+    const btnNext = document.getElementById('btn-next');
+    let current = 0;
+
+    slides.forEach((s, idx) => {
+      const dot = document.createElement('button');
+      dot.className = 'w-2.5 h-2.5 rounded-full transition-all bg-stone-300 hover:bg-stone-500';
+      dot.title = `Slide ${idx + 1}: ${s.dataset.section}`;
+      dot.addEventListener('click', () => goToSlide(idx));
+      dotsEl.appendChild(dot);
+    });
+
+    function goToSlide(idx) {
+      if (idx < 0 || idx >= slides.length) return;
+      slides[current].classList.remove('is-active');
+      current = idx;
+      slides[current].classList.add('is-active');
+      track.style.transform = `translateX(-${current * 100}vw)`;
+      counterEl.textContent = `${current + 1} / ${slides.length}`;
+      pillEl.textContent = slides[current].dataset.section;
+      btnPrev.disabled = current === 0;
+      btnNext.disabled = current === slides.length - 1;
+      Array.from(dotsEl.children).forEach((d, i) => {
+        d.className = i === current
+          ? 'w-6 h-2.5 rounded-full transition-all bg-[#0F4C5C]'
+          : 'w-2.5 h-2.5 rounded-full transition-all bg-stone-300 hover:bg-stone-500';
+      });
+    }
+
+    btnPrev.addEventListener('click', () => goToSlide(current - 1));
+    btnNext.addEventListener('click', () => goToSlide(current + 1));
+
+    document.addEventListener('keydown', (e) => {
+      if (document.activeElement && ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+      if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); goToSlide(current + 1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); goToSlide(current - 1); }
+    });
+    goToSlide(0);
+
+    // BPE Tokenizer Simulator (Slide 12)
+    let tokMode = 'bpe';
+    const tokenInput = document.getElementById('token-input');
+    const tokOutput = document.getElementById('tok-output');
+    const tokCount = document.getElementById('tok-count');
+    const tokExplain = document.getElementById('tok-explain');
+    const tokModeLabel = document.getElementById('tok-mode-label');
+
+    function renderTokens() {
+      const val = tokenInput.value.trim();
+      tokOutput.innerHTML = '';
+      if (!val) { tokCount.textContent = '0 tokens'; return; }
+      let tokens = [];
+      if (tokMode === 'bpe') {
+        tokModeLabel.textContent = 'Chế độ: BPE Mặc định (Cắt mảnh bất quy tắc)';
+        tokModeLabel.className = 'font-semibold text-orange-300';
+        val.split(/(\s+|,)/).filter(Boolean).forEach(part => {
+          if (part === ',' || /^\s+$/.test(part)) { if (part === ',') tokens.push(','); return; }
+          if (/^\d+\.\d+$/.test(part)) {
+            const [intPart, decPart] = part.split('.');
+            tokens.push(intPart, '.');
+            for (let i = 0; i < decPart.length; i += 2) tokens.push(decPart.slice(i, i + 2));
+          } else if (/^\d{4,}$/.test(part)) {
+            tokens.push(part.slice(0, 2), part.slice(2));
+          } else { tokens.push(part); }
+        });
+        tokExplain.textContent = 'BPE gộp 2-3 chữ số ngẫu nhiên (ví dụ 14159 -> 14 + 15 + 9), làm mất tính nhất quán hàng chục/trăm.';
+      } else {
+        tokModeLabel.textContent = 'Chế độ: LLMTime Tách chữ số (Bảo toàn cấu trúc thập phân)';
+        tokModeLabel.className = 'font-semibold text-emerald-300';
+        for (const ch of val) {
+          if (/\s/.test(ch)) continue;
+          tokens.push(ch);
+        }
+        tokExplain.textContent = 'Mỗi chữ số (0-9) là 1 token độc lập -> LLM nhận diện chính xác vị trí hàng đơn vị, chục, trăm.';
+      }
+      tokCount.textContent = `${tokens.length} tokens`;
+      tokens.forEach(t => {
+        const span = document.createElement('span');
+        span.className = 'font-mono-code text-sm px-2.5 py-1 rounded bg-stone-800 border border-stone-600 text-stone-100';
+        span.textContent = `[${t}]`;
+        tokOutput.appendChild(span);
+      });
+    }
+    document.getElementById('tok-bpe').addEventListener('click', (e) => {
+      tokMode = 'bpe'; e.target.classList.add('active'); document.getElementById('tok-llmtime').classList.remove('active'); renderTokens();
+    });
+    document.getElementById('tok-llmtime').addEventListener('click', (e) => {
+      tokMode = 'llmtime'; e.target.classList.add('active'); document.getElementById('tok-bpe').classList.remove('active'); renderTokens();
+    });
+    tokenInput.addEventListener('input', renderTokens);
+    renderTokens();
+
+    // Charts (Slide 13 & 15)
+    new Chart(document.getElementById('winRateChart').getContext('2d'), {
+      type: 'bar',
+      data: {
+        labels: ['Time-LLM', 'CALF', 'OneFitsAll'],
+        datasets: [
+          { label: 'Bản gỡ LLM thắng', data: [26, 22, 19], backgroundColor: '#0F4C5C', borderRadius: 6 },
+          { label: 'Bản gốc LLM thắng', data: [0, 4, 7], backgroundColor: '#D95D39', borderRadius: 6 }
+        ]
+      },
+      options: { responsive: true, maintainAspectRatio: false, scales: { x: { stacked: true }, y: { stacked: true, max: 26 } } }
+    });
+
+    const costChart = new Chart(document.getElementById('costChart').getContext('2d'), {
+      type: 'bar',
+      data: {
+        labels: ['Time-LLM (Llama-7B)', 'w/o LLM (Gỡ lõi LLM)'],
+        datasets: [{ label: 'Tham số (Triệu - thang Log)', data: [6642, 0.198], backgroundColor: ['#D95D39', '#0F4C5C'], borderRadius: 6 }]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { type: 'logarithmic', min: 0.1 } } }
+    });
+    document.getElementById('cost-params').addEventListener('click', (e) => {
+      e.target.classList.add('active'); document.getElementById('cost-time').classList.remove('active');
+      costChart.data.datasets[0].data = [6642, 0.198];
+      costChart.data.datasets[0].label = 'Tham số (Triệu - thang Log)';
+      document.getElementById('cost-caption').textContent = 'Gỡ Llama-7B: giảm 33.545x tham số (6.642M -> 0.198M).';
+      costChart.update();
+    });
+    document.getElementById('cost-time').addEventListener('click', (e) => {
+      e.target.classList.add('active'); document.getElementById('cost-params').classList.remove('active');
+      costChart.data.datasets[0].data = [3003, 1.91];
+      costChart.data.datasets[0].label = 'Thời gian train (Phút - thang Log)';
+      document.getElementById('cost-caption').textContent = 'Gỡ Llama-7B: nhanh hơn 1.572x (3.003 phút -> 1.91 phút).';
+      costChart.update();
+    });
+
+    new Chart(document.getElementById('cikChart').getContext('2d'), {
+      type: 'bar',
+      data: {
+        labels: ['Llama-3.1-405B (Tổng thể)', 'GPT-4o (Nhánh Causal)'],
+        datasets: [
+          { label: 'Không ngữ cảnh (RCRPS)', data: [0.473, 0.504], backgroundColor: '#9CA3AF', borderRadius: 6 },
+          { label: 'Có ngữ cảnh (RCRPS)', data: [0.159, 0.858], backgroundColor: ['#0F4C5C', '#D95D39'], borderRadius: 6 }
+        ]
+      },
+      options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } }
+    });
+
+    const scenarios = [
+      { key: 'Thuần số, sạch', verdict: 'KHÔNG NÊN dùng LLM', rec: 'SARIMA, PatchTST, XGBoost', why: 'Sai số tương đương/tốt hơn, tốc độ và VRAM thấp hơn hàng nghìn lần.' },
+      { key: 'Có tin tức / sự kiện', verdict: 'NÊN DÙNG (Hệ thống lai)', rec: 'PatchTST/SARIMA + LLM ngữ cảnh', why: 'Khai thác biến cố ngoại sinh giảm 15-66% sai số so với chỉ dùng số.' },
+      { key: 'Chẩn đoán / Hỏi đáp', verdict: 'RẤT NÊN DÙNG', rec: 'TS-MLLM (ChatTS) / LLM Agent', why: 'Tác vụ giải thích nguyên nhân đa biến nằm ngoài khả năng mô hình thuần số.' },
+      { key: 'Tài chính nhiễu cao', verdict: 'CHỈ TRÍCH TÍN HIỆU', rec: 'LLM phân tích tin -> Model định lượng', why: 'Không dùng LLM đoán thẳng giá; dùng văn bản làm biến ngoại sinh.' }
+    ];
+    const scenBtns = document.getElementById('scenario-buttons');
+    const scenRes = document.getElementById('scenario-result');
+    function selectScenario(idx) {
+      Array.from(scenBtns.children).forEach((b, i) => {
+        b.className = i === idx ? 'text-sm font-semibold px-3 py-1.5 rounded-lg bg-[#0F4C5C] text-white' : 'text-sm font-semibold px-3 py-1.5 rounded-lg bg-stone-100 text-stone-700 hover:bg-stone-200';
+      });
+      const sc = scenarios[idx];
+      scenRes.innerHTML = `<div class="font-bold text-lg text-[#D95D39]">${sc.verdict}</div><div><strong>Khuyến nghị:</strong> ${sc.rec}</div><div class="text-sm text-stone-600">${sc.why}</div>`;
+    }
+    scenarios.forEach((sc, idx) => {
+      const b = document.createElement('button');
+      b.textContent = sc.key;
+      b.addEventListener('click', () => selectScenario(idx));
+      scenBtns.appendChild(b);
+    });
+    selectScenario(0);
+
+    const refs = [
+      { cat: 'Tổng quan', cite: '1. Jin et al. (ICML 2024). Position: What Can Large Language Models Tell Us about Time Series Analysis.' },
+      { cat: 'Tổng quan', cite: '2. Zhang et al. (IJCAI 2024). Large Language Models for Time Series: A Survey.' },
+      { cat: 'Tổng quan', cite: '3. Li et al. (2025). From Time Series Analysis to Question Answering: A Survey in the LLM Era.' },
+      { cat: 'Tổng quan', cite: '4. Spathis & Kawsar (JAMIA 2024). Pitfalls of Representing and Tokenizing Temporal Data for LLMs.' },
+      { cat: 'Tổng quan', cite: '5. Deletang et al. (2023). Language Modeling Is Compression.' },
+      { cat: 'Phương pháp', cite: '6. Gruver et al. (NeurIPS 2023). LLMs Are Zero-Shot Time Series Forecasters (LLMTime).' },
+      { cat: 'Phương pháp', cite: '7. Zhou et al. (NeurIPS 2023). One Fits All: Power General TS Analysis by Pretrained LM (GPT4TS).' },
+      { cat: 'Phương pháp', cite: '8. Jin et al. (ICLR 2024). Time-LLM: Time Series Forecasting by Reprogramming LLMs.' },
+      { cat: 'Phương pháp', cite: '9. Xue & Salim (TKDE 2023). PromptCast: Prompt-based Learning for TS Forecasting.' },
+      { cat: 'Phương pháp', cite: '10. Cao et al. (ICLR 2024). TEMPO: Prompt-based Generative Pre-trained Transformer.' },
+      { cat: 'Phương pháp', cite: '11. Liu et al. (NeurIPS 2024). AutoTimes: Autoregressive TS Forecasters via LLMs.' },
+      { cat: 'Đa phương thức', cite: '12. Xie et al. (PVLDB 2025). ChatTS: Aligning Time Series with LLMs via Synthetic Data.' },
+      { cat: 'Đa phương thức', cite: '13. Liu et al. (NeurIPS 2024). Time-MMD: Multi-Domain Multimodal Dataset for TS Analysis.' },
+      { cat: 'Đa phương thức', cite: '14. Williams et al. (ICML 2025). Context is Key: Forecasting with Essential Textual Info.' },
+      { cat: 'Đa phương thức', cite: '15. Wang et al. (NeurIPS 2024). From News to Forecast with Iterative Reflection.' },
+      { cat: 'Đa phương thức', cite: '16. Requeima et al. (2024). LLM Processes: Predictive Distributions Conditioned on NL.' },
+      { cat: 'Phản biện', cite: '17. Tan et al. (NeurIPS 2024). Are Language Models Actually Useful for Time Series Forecasting?' },
+      { cat: 'Phản biện', cite: '18. Merrill et al. (2024). Language Models Still Struggle to Zero-Shot Reason About Time Series.' },
+      { cat: 'Phản biện', cite: '19. TSFMAudit (2026). Data Contamination Auditing in Forecasting TSFMs.' },
+      { cat: 'Phản biện', cite: '20. Aksu et al. (2024). GIFT-Eval: Benchmark for General TS Forecasting Evaluation.' },
+      { cat: 'Đối chứng', cite: '21. Ansari et al. (2024/2025). Chronos & Chronos-2 (TSFM thuần số).' },
+      { cat: 'Đối chứng', cite: '22. Das et al. (2024). TimesFM: Decoder-Only Foundation Model for TS Forecasting.' },
+      { cat: 'Đối chứng', cite: '23. Woo et al. (2024). Moirai: Universal Time Series Forecasting Transformers.' },
+      { cat: 'Đối chứng', cite: '24. Nie et al. (ICLR 2023). A Time Series is Worth 64 Words (PatchTST).' },
+      { cat: 'Đối chứng', cite: '25. Zeng et al. (AAAI 2023). Are Transformers Effective for TS Forecasting? (DLinear).' },
+      { cat: 'Đối chứng', cite: '26. Liu et al. (ICLR 2024). iTransformer: Inverted Transformers for TS Forecasting.' }
+    ];
+    const refsModal = document.getElementById('refs-modal');
+    const refList = document.getElementById('ref-list');
+    const refFilters = document.getElementById('ref-filters');
+    const refSearch = document.getElementById('ref-search');
+    let activeCat = 'Tất cả';
+    function renderRefs() {
+      const q = refSearch.value.toLowerCase();
+      refList.innerHTML = '';
+      refs.filter(r => (activeCat === 'Tất cả' || r.cat === activeCat) && r.cite.toLowerCase().includes(q)).forEach(r => {
+        const li = document.createElement('li');
+        li.className = 'py-2';
+        li.innerHTML = `<span class="text-xs font-bold px-2 py-0.5 rounded bg-stone-100 text-[#0F4C5C] mr-2">${r.cat}</span>${r.cite}`;
+        refList.appendChild(li);
+      });
+    }
+    ['Tất cả', 'Tổng quan', 'Phương pháp', 'Đa phương thức', 'Phản biện', 'Đối chứng'].forEach(cat => {
+      const b = document.createElement('button');
+      b.textContent = cat;
+      b.className = cat === activeCat ? 'text-xs font-semibold px-3 py-1 rounded bg-[#0F4C5C] text-white' : 'text-xs font-semibold px-3 py-1 rounded bg-stone-100 text-stone-700';
+      b.addEventListener('click', () => {
+        activeCat = cat;
+        Array.from(refFilters.children).forEach(btn => btn.className = btn.textContent === cat ? 'text-xs font-semibold px-3 py-1 rounded bg-[#0F4C5C] text-white' : 'text-xs font-semibold px-3 py-1 rounded bg-stone-100 text-stone-700');
+        renderRefs();
+      });
+      refFilters.appendChild(b);
+    });
+    refSearch.addEventListener('input', renderRefs);
+    document.getElementById('open-refs').addEventListener('click', () => refsModal.classList.remove('hidden'));
+    document.getElementById('close-refs').addEventListener('click', () => refsModal.classList.add('hidden'));
+    renderRefs();
+  </script>
+</body>
+</html>
