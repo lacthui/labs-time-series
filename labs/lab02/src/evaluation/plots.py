@@ -107,39 +107,52 @@ def plot_residual_diagnostics(
     model_res: Dict[str, object],
     out_path: Path,
 ) -> None:
-    """Plot residual series over time, residual ACF, and distribution histogram."""
+    """Plot residual series over time, residual ACF, histogram, and Q-Q plot (docs/time_series.md)."""
+    from scipy import stats
+
     resid = pd.Series(model_res["residuals"]).dropna()
     diag = model_res["diagnostics"]
     acf_vals = diag["resid_acf"]
     bound = float(diag["resid_conf_bound"])
     lags = np.arange(len(acf_vals))
 
-    fig, axes = plt.subplots(1, 3, figsize=(15, 4.5), dpi=150)
+    fig, axes = plt.subplots(2, 2, figsize=(14, 9.0), dpi=150)
 
-    axes[0].plot(resid.index, resid.values, color="#0F4C5C", linewidth=1.3)
-    axes[0].axhline(0.0, color="#D95D39", linestyle="--", linewidth=1.2)
+    axes[0, 0].plot(resid.index, resid.values, color="#0F4C5C", linewidth=1.3)
+    axes[0, 0].axhline(0.0, color="#D95D39", linestyle="--", linewidth=1.2)
     _style_ax(
-        axes[0],
+        axes[0, 0],
         f"Phần dư {model_res['model_name']} (Mean={diag['resid_mean']})",
         "Thời gian",
         "Residual",
     )
 
-    axes[1].stem(lags, acf_vals, linefmt="#0F4C5C", markerfmt="o", basefmt=" ")
-    axes[1].axhline(0.0, color="#1C1917", linewidth=1.0)
-    axes[1].axhspan(-bound, bound, color="#0F4C5C", alpha=0.14, label=f"+/-{bound}")
+    axes[0, 1].stem(lags, acf_vals, linefmt="#0F4C5C", markerfmt="o", basefmt=" ")
+    axes[0, 1].axhline(0.0, color="#1C1917", linewidth=1.0)
+    axes[0, 1].axhspan(-bound, bound, color="#0F4C5C", alpha=0.14, label=f"+/-{bound}")
     _style_ax(
-        axes[1],
+        axes[0, 1],
         f"ACF Phần dư (Ljung-Box p={diag.get('lb_lag_10_pval', 'N/A')})",
         "Lag",
         "ACF",
     )
-    axes[1].set_ylim(-1.05, 1.05)
-    axes[1].legend(loc="upper right", fontsize=9)
+    axes[0, 1].set_ylim(-1.05, 1.05)
+    axes[0, 1].legend(loc="upper right", fontsize=9)
 
-    axes[2].hist(resid.values, bins=18, color="#D95D39", alpha=0.75, edgecolor="white")
-    axes[2].axvline(0.0, color="#1C1917", linestyle="--", linewidth=1.2)
-    _style_ax(axes[2], "Phân phối Phần dư (Residuals)", "Giá trị phần dư", "Tần suất")
+    axes[1, 0].hist(resid.values, bins=18, color="#D95D39", alpha=0.75, edgecolor="white")
+    axes[1, 0].axvline(0.0, color="#1C1917", linestyle="--", linewidth=1.2)
+    _style_ax(axes[1, 0], "Phân phối Phần dư (Histogram)", "Giá trị phần dư", "Tần suất")
+
+    (osm, osr), (slope, intercept, r_val) = stats.probplot(resid.values, dist="norm")
+    axes[1, 1].scatter(osm, osr, color="#0F4C5C", alpha=0.7, s=28, edgecolors="white")
+    axes[1, 1].plot(osm, slope * np.asarray(osm) + intercept, color="#D95D39", linestyle="--", linewidth=1.6, label=f"Đường chuẩn (R={r_val:.3f})")
+    _style_ax(
+        axes[1, 1],
+        "Q-Q Plot Phần dư (scipy.stats.probplot)",
+        "Phân vị Chuẩn Lý thuyết",
+        "Phân vị Phần dư Thực tế",
+    )
+    axes[1, 1].legend(loc="upper left", fontsize=9)
 
     plt.tight_layout()
     plt.savefig(out_path, dpi=150)
@@ -380,6 +393,33 @@ def plot_log_variance_stabilization(
         "Diff(ln(y))",
     )
 
+    plt.tight_layout()
+    plt.savefig(out_path, dpi=150)
+    plt.close(fig)
+
+
+def plot_monthly_calendar_boxplot(train: pd.Series, out_path: Path) -> None:
+    """Plot monthly calendar effect boxplots (Month 1..12) on Train (docs/time_series.md Step 3)."""
+    fig, ax = plt.subplots(figsize=(13, 5.2), dpi=150)
+    monthly_groups = [train[train.index.month == m].dropna().to_numpy() for m in range(1, 13)]
+    ax.boxplot(
+        monthly_groups,
+        tick_labels=[f"T{m}" for m in range(1, 13)],
+        patch_artist=True,
+        boxprops=dict(facecolor="#0F4C5C", alpha=0.55, edgecolor="#0F4C5C"),
+        medianprops=dict(color="#D95D39", linewidth=2.0),
+        whiskerprops=dict(color="#475569"),
+        capprops=dict(color="#475569"),
+    )
+    overall_med = float(train.median())
+    ax.axhline(overall_med, color="#D95D39", linestyle="--", linewidth=1.3, label=f"Trung vị toàn tập Train = {overall_med:.2f}")
+    _style_ax(
+        ax,
+        "EDA (docs/time_series.md): Hiệu ứng Lịch theo Tháng (Monthly Boxplot - Train)",
+        "Tháng trong năm",
+        "Doanh số",
+    )
+    ax.legend(loc="upper left", fontsize=9)
     plt.tight_layout()
     plt.savefig(out_path, dpi=150)
     plt.close(fig)

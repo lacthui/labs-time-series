@@ -17,6 +17,7 @@ from src.evaluation.plots import (
     plot_lag_scatter,
     plot_log_variance_stabilization,
     plot_model_metrics_comparison,
+    plot_monthly_calendar_boxplot,
     plot_overview_eda,
     plot_residual_diagnostics,
     plot_seasonal_and_heatmap,
@@ -117,6 +118,7 @@ def run_lab02_pipeline(lab_root: Path, run_id: str = "") -> Dict[str, Any]:
     plot_stl_decomposition(train, plots_dir / "01d_a10_decomposition_stl.png")
     plot_lag_scatter(train, plots_dir / "01e_a10_lag_scatter.png")
     plot_stl_vs_classical(decomposition_comparison, plots_dir / "01f_a10_stl_vs_classical.png")
+    plot_monthly_calendar_boxplot(train, plots_dir / "01g_a10_monthly_boxplot.png")
     plot_differencing_and_adf(train, train_diff1, adf_raw, adf_diff1, plots_dir / "02_a10_diff1_adf.png")
     plot_seasonal_diff_comparison(
         train_diff1, train_diff_seasonal, adf_diff1, adf_diff_seasonal, plots_dir / "02b_a10_diff_seasonal_adf.png"

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bao Cao Nghiem Thu Ky Thuat - Lab 2: ADF, ARIMA &amp; SARIMA - Time-Series Lab Team</title>
+    <title>Báo Cáo Nghiệm Thu Kỹ Thuật - Lab 2: ADF, ARIMA &amp; SARIMA - Time-Series Lab Team</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
@@ -81,13 +81,13 @@
 <body>
 <div class="container">
     <header>
-        <h1>Bao Cao Nghiem Thu Ky Thuat - Lab 2: ADF, ARIMA &amp; SARIMA</h1>
-        <h2>Monthly Retail Sales (a10.csv) | Kiem dinh ADF &amp; KPSS, Sai phan, ACF/PACF va Du bao</h2>
+        <h1>Báo Cáo Nghiệm Thu Kỹ Thuật - Lab 2: ADF, ARIMA &amp; SARIMA</h1>
+        <h2>Monthly Retail Sales (a10.csv) | Kiểm định ADF &amp; KPSS, Sai phân, ACF/PACF và Dự báo</h2>
         <div class="meta-badges">
-            <span class="badge">Tac gia: Time-Series Lab Team</span>
+            <span class="badge">Tác giả: Time-Series Lab Team</span>
             <span class="badge">Python &gt;=3.10</span>
             <span class="badge">statsmodels + matplotlib</span>
-            <span class="badge">a10.csv (204 thang: 1991-07 -&gt; 2008-06)</span>
+            <span class="badge">a10.csv (204 tháng: 1991-07 -&gt; 2008-06)</span>
             <span class="badge badge-success">PyTest Verified (15/15)</span>
             <span class="badge badge-info">SARIMA(1, 1, 1)x(1, 1, 1, 12) RMSE = 1.9453 | MAPE = 8.6948%</span>
         </div>
@@ -95,439 +95,373 @@
 
     <div class="card" id="section-roadmap">
         <div class="card-header">
-            <h3 class="card-title">Lo Trinh Thuc Thi & So Do Tien Trinh</h3>
+            <h3 class="card-title">Lộ Trình Thực Thi &amp; Sơ Đồ Tiến Trình</h3>
             <span class="badge badge-success">Clean Architecture</span>
         </div>
-        <div class="pipeline-grid"><a href="#section-eda" class="pipeline-card" style="background: #f0f9ff; border: 2px solid #38bdf8; color: #0369a1;"><div class="pipeline-card-header"><span class="pipeline-number" style="background: linear-gradient(135deg, #0284c7, #0369a1);">01</span><span style="font-weight: 700;">&darr;</span></div><div class="pipeline-title">1. Kiem Toan & EDA</div><div class="pipeline-desc">Toan ven du lieu, STL, Lag Scatter & ADF/KPSS goc</div></a>
-<a href="#section-features" class="pipeline-card" style="background: #f5f3ff; border: 2px solid #a78bfa; color: #6d28d9;"><div class="pipeline-card-header"><span class="pipeline-number" style="background: linear-gradient(135deg, #7c3aed, #6d28d9);">02</span><span style="font-weight: 700;">&darr;</span></div><div class="pipeline-title">2. Feature Engineering</div><div class="pipeline-desc">Sai phan d=1, D=1 (s=12), Log & ACF/PACF</div></a>
-<a href="#section-models" class="pipeline-card" style="background: #eff6ff; border: 2px solid #60a5fa; color: #1d4ed8;"><div class="pipeline-card-header"><span class="pipeline-number" style="background: linear-gradient(135deg, #2563eb, #1d4ed8);">03</span><span style="font-weight: 700;">&darr;</span></div><div class="pipeline-title">3. Modeling & Residuals</div><div class="pipeline-desc">ARIMA(1,1,1), ARIMA(2,1,1) & SARIMA(s=12)</div></a>
-<a href="#section-evaluation" class="pipeline-card" style="background: #fffbeb; border: 2px solid #fbbf24; color: #b45309;"><div class="pipeline-card-header"><span class="pipeline-number" style="background: linear-gradient(135deg, #d97706, #b45309);">04</span><span style="font-weight: 700;">&darr;</span></div><div class="pipeline-title">4. Danh Gia Doc Lap</div><div class="pipeline-desc">AIC, BIC, MAE, RMSE, MAPE tren Test 20%</div></a>
-<a href="#section-qa" class="pipeline-card" style="background: #ecfdf5; border: 2px solid #34d399; color: #047857;"><div class="pipeline-card-header"><span class="pipeline-number" style="background: linear-gradient(135deg, #059669, #047857);">05</span><span style="font-weight: 700;">&darr;</span></div><div class="pipeline-title">5. Cau Hoi & QA</div><div class="pipeline-desc">Tra loi 9 cau hoi Bai 5 & PyTest</div></a></div>
+        <div class="pipeline-grid">
+            <a href="#section-eda" class="pipeline-card" style="background: #f0f9ff; border: 2px solid #38bdf8; color: #0369a1;"><div class="pipeline-card-header"><span class="pipeline-number" style="background: linear-gradient(135deg, #0284c7, #0369a1);">01</span><span style="font-weight: 700;">&darr;</span></div><div class="pipeline-title">1. Kiểm Toán & EDA</div><div class="pipeline-desc">Toàn vẹn dữ liệu, STL, Monthly Boxplot, Lag & ADF/KPSS</div></a>
+            <a href="#section-features" class="pipeline-card" style="background: #f5f3ff; border: 2px solid #a78bfa; color: #6d28d9;"><div class="pipeline-card-header"><span class="pipeline-number" style="background: linear-gradient(135deg, #7c3aed, #6d28d9);">02</span><span style="font-weight: 700;">&darr;</span></div><div class="pipeline-title">2. Feature Engineering</div><div class="pipeline-desc">Missing/Outlier, Sai phân d=1, D=1, Log & ACF/PACF</div></a>
+            <a href="#section-models" class="pipeline-card" style="background: #eff6ff; border: 2px solid #60a5fa; color: #1d4ed8;"><div class="pipeline-card-header"><span class="pipeline-number" style="background: linear-gradient(135deg, #2563eb, #1d4ed8);">03</span><span style="font-weight: 700;">&darr;</span></div><div class="pipeline-title">3. Modeling & Residuals</div><div class="pipeline-desc">ARIMA(1,1,1), ARIMA(2,1,1), SARIMA & Q-Q Plot</div></a>
+            <a href="#section-evaluation" class="pipeline-card" style="background: #fffbeb; border: 2px solid #fbbf24; color: #b45309;"><div class="pipeline-card-header"><span class="pipeline-number" style="background: linear-gradient(135deg, #d97706, #b45309);">04</span><span style="font-weight: 700;">&darr;</span></div><div class="pipeline-title">4. Đánh Giá Độc Lập</div><div class="pipeline-desc">AIC, BIC, MAE, RMSE, MAPE trên Test 20%</div></a>
+            <a href="#section-qa" class="pipeline-card" style="background: #ecfdf5; border: 2px solid #34d399; color: #047857;"><div class="pipeline-card-header"><span class="pipeline-number" style="background: linear-gradient(135deg, #059669, #047857);">05</span><span style="font-weight: 700;">&darr;</span></div><div class="pipeline-title">5. Câu Hỏi & QA</div><div class="pipeline-desc">Trả lời 9 câu hỏi Bài 5 & Đối chiếu docs/time_series.md</div></a>
+        </div>
     </div>
 
-    
     <div class="card" id="section-eda">
         <div class="card-header">
-            <h3 class="card-title">1. Kiem Toan & Kham Pha Du Lieu (EDA - docs/eda.md)</h3>
+            <h3 class="card-title">1. Kiểm Toán &amp; Khám Phá Dữ Liệu (EDA - docs/eda.md &amp; docs/time_series.md)</h3>
             <span class="badge badge-info">STAGE 1</span>
         </div>
-        
-    <div class="subsection-title">
-        <span>Kiem Toan Tinh Toan Ven Du Lieu & Chong Ro Ri (Data Integrity Audit)</span>
-        <span class="badge badge-info">CORE EDA &bull; VERIFIED</span>
-    </div>
-    <div class="table-responsive">
-        <table>
-            <thead>
-                <tr>
-                    <th>Hang Muc Kiem Tra</th>
-                    <th>Ket Qua Mong Doi</th>
-                    <th>Thuc Te Do Dac</th>
-                    <th style="text-align: center;">Trang Thai</th>
-                </tr>
-            </thead>
-            <tbody>
-        <tr>
-            <td><strong>Gia tri thieu (NaN / Null)</strong></td>
-            <td>0 mau</td>
-            <td>0 mau (100% nguyen ven)</td>
-            <td style="text-align: center;"><span class="badge badge-success">PASSED</span></td>
-        </tr>
-        
-        <tr>
-            <td><strong>Chronological Split (Anti-Leakage)</strong></td>
-            <td>80/20 theo de Lab 2, khong shuffle (waiver 70/15/15)</td>
-            <td>Train 1991-07-01..2005-01-01 (163) | Test 2005-02-01..2008-06-01 (41)</td>
-            <td style="text-align: center;"><span class="badge badge-success">PASSED</span></td>
-        </tr>
-        
-        <tr>
-            <td><strong>Kiem tra Outlier IQR tren Train</strong></td>
-            <td>Phat hien va ghi ro cach xu ly</td>
-            <td>1 diem (2005-01-01, gia tri [20.7787]) -&gt; kept_raw</td>
-            <td style="text-align: center;"><span class="badge badge-success">PASSED</span></td>
-        </tr>
-        
-        <tr>
-            <td><strong>Kiem dinh cheo ADF + KPSS (d=1, D=1, s=12)</strong></td>
-            <td>ADF p &lt; 0.05 &amp; KPSS p &gt;= 0.05</td>
-            <td>ADF p=0.0 | KPSS p=0.1</td>
-            <td style="text-align: center;"><span class="badge badge-success">PASSED</span></td>
-        </tr>
-        </tbody>
-        </table>
-    </div>
-    <div class="table-responsive">
-        <table>
-            <thead>
-                <tr>
-                    <th>Phan Vung Du Lieu</th>
-                    <th>So Luong Mau</th>
-                    <th>Kich Thuoc / Shape</th>
-                    <th>Kieu Du Lieu</th>
-                    <th>Ghi Chu</th>
-                </tr>
-            </thead>
-            <tbody>
-        <tr>
-            <td><strong>Train (80%)</strong></td>
-            <td>163</td>
-            <td>(163,)</td>
-            <td>float64</td>
-            <td>Dung cho EDA, ADF/KPSS, ACF/PACF va Fit mo hinh</td>
-        </tr>
-        
-        <tr>
-            <td><strong>Test (20%)</strong></td>
-            <td>41</td>
-            <td>(41,)</td>
-            <td>float64</td>
-            <td>Hold-out doc lap cuoi chuoi, danh gia MAE/RMSE/MAPE</td>
-        </tr>
-        </tbody>
-        </table>
-    </div>
-    
-    <details class="code-tab-drawer">
-        <summary class="code-tab-summary">
-            <div class="code-summary-left">
-                <span class="code-pill">PYTHON</span>
-                <span>Ma nguon kiem toan tinh toan ven &amp; ranh gioi split</span>
-            </div>
-            <span class="code-badge">Nhan de mo code &dtrif;</span>
-        </summary>
-        <pre><code class="language-python">assert train.index.max() &lt; test.index.min()</code></pre>
-    </details>
-    
-    
-        <div style="margin-top: 1.5rem;"><div style="margin-bottom: 1.5rem;">
-    <figure class="image-card">
-        <div class="image-card-img-wrap" onclick="openModal(this)">
-            <img src="../outputs/published/lab02/plots/01_a10_overview.png" alt="1.1 Tong quan chuoi Retail Sales (a10.csv)" loading="lazy">
-            <span class="zoom-hint">Phong to [Zoom] &nearr;</span>
+        <div class="subsection-title">
+            <span>Kiểm Toán Tính Toàn Vẹn Dữ Liệu &amp; Chống Rò Rỉ (Data Integrity Audit)</span>
+            <span class="badge badge-info">CORE EDA &bull; VERIFIED</span>
         </div>
-        <figcaption class="image-card-caption">
-            <div class="image-card-header">
-                <span class="image-card-title">1.1 Tong quan chuoi Retail Sales (a10.csv)</span>
-                <span class="code-pill">EDA</span>
-            </div>
-            <p class="image-card-takeaway">Chuoi tang truong ro ret kem bien do mua vu 12 thang mo rong theo thoi gian -> Khong dung.</p>
-            <div class="image-card-footer">
-                <span>N=204</span><span>Mean=10.6944</span><span>Std=5.957</span>
-            </div>
-        </figcaption>
-
-    </figure>
-    </div><div style="margin-bottom: 1.5rem;">
-    <figure class="image-card">
-        <div class="image-card-img-wrap" onclick="openModal(this)">
-            <img src="../outputs/published/lab02/plots/01b_a10_distribution_boxplot.png" alt="1.2 Phan phoi Gia tri (Histogram + KDE) &amp; Boxplot (Train)" loading="lazy">
-            <span class="zoom-hint">Phong to [Zoom] &nearr;</span>
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr><th>Hạng Mục Kiểm Tra</th><th>Kết Quả Mong Đợi</th><th>Thực Tế Đo Đạc</th><th style="text-align: center;">Trạng Thái</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><strong>Giá trị thiếu (NaN / Null)</strong></td><td>0 mẫu</td><td>0 mẫu (100% nguyên vẹn)</td><td style="text-align: center;"><span class="badge badge-success">PASSED</span></td></tr>
+                    <tr><td><strong>Chronological Split (Anti-Leakage)</strong></td><td>80/20 theo đề Lab 2, không shuffle (waiver 70/15/15)</td><td>Train 1991-07-01..2005-01-01 (163) | Test 2005-02-01..2008-06-01 (41)</td><td style="text-align: center;"><span class="badge badge-success">PASSED</span></td></tr>
+                    <tr><td><strong>Kiểm tra Outlier IQR trên Train</strong></td><td>Phát hiện và ghi rõ cách xử lý</td><td>1 điểm (2005-01-01, giá trị [20.7787]) -&gt; kept_raw</td><td style="text-align: center;"><span class="badge badge-success">PASSED</span></td></tr>
+                    <tr><td><strong>Kiểm định chéo ADF + KPSS (d=1, D=1, s=12)</strong></td><td>ADF p &lt; 0.05 &amp; KPSS p &gt;= 0.05</td><td>ADF p=0.0 | KPSS p=0.1</td><td style="text-align: center;"><span class="badge badge-success">PASSED</span></td></tr>
+                </tbody>
+            </table>
         </div>
-        <figcaption class="image-card-caption">
-            <div class="image-card-header">
-                <span class="image-card-title">1.2 Phan phoi Gia tri (Histogram + KDE) &amp; Boxplot (Train)</span>
-                <span class="code-pill">DISTRIBUTION</span>
-            </div>
-            <p class="image-card-takeaway">Phan phoi lech phai; kiem tra IQR phat hien 1 diem ngoai lai (2005-01-01) tai dinh mua vu cuoi chuoi Train.</p>
-            <div class="image-card-footer">
-                <span>Train=163</span><span>docs/eda.md</span>
-            </div>
-        </figcaption>
-
-    </figure>
-    </div><div style="margin-bottom: 1.5rem;">
-    <figure class="image-card">
-        <div class="image-card-img-wrap" onclick="openModal(this)">
-            <img src="../outputs/published/lab02/plots/01c_a10_seasonal_heatmap.png" alt="1.3 Seasonal Plot &amp; Heatmap (Thang x Nam)" loading="lazy">
-            <span class="zoom-hint">Phong to [Zoom] &nearr;</span>
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr><th>Phân Vùng Dữ Liệu</th><th>Số Lượng Mẫu</th><th>Kích Thước / Shape</th><th>Loại Dữ Liệu</th><th>Ghi Chú</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><strong>Train (80%)</strong></td><td>163</td><td>(163,)</td><td>float64</td><td>Dùng cho EDA, ADF/KPSS, ACF/PACF và Fit mô hình</td></tr>
+                    <tr><td><strong>Test (20%)</strong></td><td>41</td><td>(41,)</td><td>float64</td><td>Hold-out độc lập cuối chuỗi, đánh giá MAE/RMSE/MAPE</td></tr>
+                </tbody>
+            </table>
         </div>
-        <figcaption class="image-card-caption">
-            <div class="image-card-header">
-                <span class="image-card-title">1.3 Seasonal Plot &amp; Heatmap (Thang x Nam)</span>
-                <span class="code-pill">SEASONALITY</span>
-            </div>
-            <p class="image-card-takeaway">Dinh mua vu roi vao thang 12-1, day vao thang 2 qua tat ca cac nam.</p>
-            <div class="image-card-footer">
-                <span>Chu ky s=12</span>
-            </div>
-        </figcaption>
+        <details class="code-tab-drawer">
+            <summary class="code-tab-summary">
+                <div class="code-summary-left"><span class="code-pill">PYTHON</span><span>Mã nguồn kiểm toán tính toàn vẹn &amp; ranh giới split</span></div>
+                <span class="code-badge">Nhấn để mở code &dtrif;</span>
+            </summary>
+            <pre><code class="language-python">assert train.index.max() &lt; test.index.min()</code></pre>
+        </details>
 
-    </figure>
-    </div><div style="margin-bottom: 1.5rem;">
-    <figure class="image-card">
-        <div class="image-card-img-wrap" onclick="openModal(this)">
-            <img src="../outputs/published/lab02/plots/01d_a10_decomposition_stl.png" alt="1.4 Phan ra STL (Observed, Trend, Seasonal, Residual)" loading="lazy">
-            <span class="zoom-hint">Phong to [Zoom] &nearr;</span>
+        <div class="subsection-title">
+            <span>So Sánh Phân Rã Chuỗi Thời Gian (STL vs Classical trên Train)</span>
+            <span class="badge badge-info">DECOMPOSITION</span>
         </div>
-        <figcaption class="image-card-caption">
-            <div class="image-card-header">
-                <span class="image-card-title">1.4 Phan ra STL (Observed, Trend, Seasonal, Residual)</span>
-                <span class="code-pill">STL</span>
-            </div>
-            <p class="image-card-takeaway">Tach bach ro thanh phan Trend tang va Seasonal 12 thang.</p>
-            <div class="image-card-footer">
-                <span>period=12</span><span>robust=True</span>
-            </div>
-        </figcaption>
-
-    </figure>
-    </div><div style="margin-bottom: 1.5rem;">
-    <figure class="image-card">
-        <div class="image-card-img-wrap" onclick="openModal(this)">
-            <img src="../outputs/published/lab02/plots/01e_a10_lag_scatter.png" alt="1.5 Bieu do Lag Scatter (Lag 1 &amp; Lag 12)" loading="lazy">
-            <span class="zoom-hint">Phong to [Zoom] &nearr;</span>
+        <div class="table-responsive" id="table-decomposition">
+            <table>
+                <thead><tr><th>Phương pháp Phân rã</th><th>Residual Std</th><th>Residual MAE</th><th>Residual ACF(1)</th><th>Residual ACF(12)</th></tr></thead>
+                <tbody>
+                    <tr><td>STL (robust=True)</td><td>0.402</td><td>0.234</td><td>-0.0798</td><td>0.1686</td></tr>
+                    <tr><td>Classical Multiplicative</td><td>0.4152</td><td>0.2947</td><td>-0.1676</td><td>0.3677</td></tr>
+                    <tr><td>Classical Additive</td><td>0.5464</td><td>0.4178</td><td>-0.1315</td><td>0.5759</td></tr>
+                </tbody>
+            </table>
         </div>
-        <figcaption class="image-card-caption">
-            <div class="image-card-header">
-                <span class="image-card-title">1.5 Bieu do Lag Scatter (Lag 1 &amp; Lag 12)</span>
-                <span class="code-pill">AUTOCORR</span>
-            </div>
-            <p class="image-card-takeaway">Tuong quan tuyen tinh rat manh tai ca Lag 1 va Lag 12.</p>
-            <div class="image-card-footer">
-                <span>docs/time_series.md</span>
-            </div>
-        </figcaption>
 
-    </figure>
-    </div><div style="margin-bottom: 1.5rem;">
-    <figure class="image-card">
-        <div class="image-card-img-wrap" onclick="openModal(this)">
-            <img src="../outputs/published/lab02/plots/01f_a10_stl_vs_classical.png" alt="1.6 So sanh STL vs Classical Multiplicative (Train)" loading="lazy">
-            <span class="zoom-hint">Phong to [Zoom] &nearr;</span>
+        <div style="margin-top: 1.5rem;">
+            <!-- Ảnh 1/16 -->
+            <figure class="image-card">
+                <div class="image-card-img-wrap" onclick="openModal(this)">
+                    <img src="../outputs/published/lab02/plots/01_a10_overview.png" alt="1.1 Tổng quan chuỗi Retail Sales (a10.csv)">
+                    <span class="zoom-hint">Phóng to [Zoom] &nearr;</span>
+                </div>
+                <figcaption class="image-card-caption">
+                    <div class="image-card-header"><span class="image-card-title">1.1 Tổng quan chuỗi Retail Sales (a10.csv)</span><span class="code-pill">EDA</span></div>
+                    <p class="image-card-takeaway">Chuỗi tăng trưởng rõ rệt kèm biên độ mùa vụ 12 tháng mở rộng theo thời gian -> Không dừng (kèm Rolling Mean & Std 12 tháng).</p>
+                    <div class="image-card-footer"><span>N=204</span><span>Mean=10.6944</span><span>Std=5.957</span><span>Rolling 12M</span></div>
+                </figcaption>
+            </figure>
+            <!-- Ảnh 2/16 -->
+            <figure class="image-card">
+                <div class="image-card-img-wrap" onclick="openModal(this)">
+                    <img src="../outputs/published/lab02/plots/01b_a10_distribution_boxplot.png" alt="1.2 Phân phối Giá trị (Histogram + KDE) &amp; Boxplot (Train)">
+                    <span class="zoom-hint">Phóng to [Zoom] &nearr;</span>
+                </div>
+                <figcaption class="image-card-caption">
+                    <div class="image-card-header"><span class="image-card-title">1.2 Phân phối Giá trị (Histogram + KDE) &amp; Boxplot (Train)</span><span class="code-pill">DISTRIBUTION</span></div>
+                    <p class="image-card-takeaway">Phân phối lệch phải; kiểm tra IQR phát hiện 1 điểm ngoại lai (2005-01-01) tại đỉnh mùa vụ cuối chuỗi Train.</p>
+                    <div class="image-card-footer"><span>Train=163</span><span>docs/eda.md</span></div>
+                </figcaption>
+            </figure>
+            <!-- Ảnh 3/16 -->
+            <figure class="image-card">
+                <div class="image-card-img-wrap" onclick="openModal(this)">
+                    <img src="../outputs/published/lab02/plots/01c_a10_seasonal_heatmap.png" alt="1.3 Seasonal Plot &amp; Heatmap (Tháng x Năm)">
+                    <span class="zoom-hint">Phóng to [Zoom] &nearr;</span>
+                </div>
+                <figcaption class="image-card-caption">
+                    <div class="image-card-header"><span class="image-card-title">1.3 Seasonal Plot &amp; Heatmap (Tháng x Năm)</span><span class="code-pill">SEASONALITY</span></div>
+                    <p class="image-card-takeaway">Đỉnh mùa vụ rơi vào tháng 12-1, đáy vào tháng 2 qua tất cả các năm.</p>
+                    <div class="image-card-footer"><span>Chu kỳ s=12</span></div>
+                </figcaption>
+            </figure>
+            <!-- Ảnh 4/16 -->
+            <figure class="image-card">
+                <div class="image-card-img-wrap" onclick="openModal(this)">
+                    <img src="../outputs/published/lab02/plots/01d_a10_decomposition_stl.png" alt="1.4 Phân rã STL (Observed, Trend, Seasonal, Residual)">
+                    <span class="zoom-hint">Phóng to [Zoom] &nearr;</span>
+                </div>
+                <figcaption class="image-card-caption">
+                    <div class="image-card-header"><span class="image-card-title">1.4 Phân rã STL (Observed, Trend, Seasonal, Residual)</span><span class="code-pill">STL</span></div>
+                    <p class="image-card-takeaway">Tách bạch rõ thành phần Trend tăng và Seasonal 12 tháng.</p>
+                    <div class="image-card-footer"><span>period=12</span><span>robust=True</span></div>
+                </figcaption>
+            </figure>
+            <!-- Ảnh 5/16 -->
+            <figure class="image-card">
+                <div class="image-card-img-wrap" onclick="openModal(this)">
+                    <img src="../outputs/published/lab02/plots/01e_a10_lag_scatter.png" alt="1.5 Biểu đồ Lag Scatter (Lag 1 &amp; Lag 12)">
+                    <span class="zoom-hint">Phóng to [Zoom] &nearr;</span>
+                </div>
+                <figcaption class="image-card-caption">
+                    <div class="image-card-header"><span class="image-card-title">1.5 Biểu đồ Lag Scatter (Lag 1 &amp; Lag 12)</span><span class="code-pill">AUTOCORR</span></div>
+                    <p class="image-card-takeaway">Tương quan tuyến tính rất mạnh tại cả Lag 1 và Lag 12.</p>
+                    <div class="image-card-footer"><span>docs/time_series.md</span></div>
+                </figcaption>
+            </figure>
+            <!-- Ảnh 6/16 -->
+            <figure class="image-card">
+                <div class="image-card-img-wrap" onclick="openModal(this)">
+                    <img src="../outputs/published/lab02/plots/01f_a10_stl_vs_classical.png" alt="1.6 So sánh STL vs Classical Multiplicative (Train)">
+                    <span class="zoom-hint">Phóng to [Zoom] &nearr;</span>
+                </div>
+                <figcaption class="image-card-caption">
+                    <div class="image-card-header"><span class="image-card-title">1.6 So sánh STL vs Classical Multiplicative (Train)</span><span class="code-pill">DECOMPOSITION</span></div>
+                    <p class="image-card-takeaway">STL resid std=0.402 thấp hơn Classical (0.4152); ACF12=0.1686 vs 0.3677.</p>
+                    <div class="image-card-footer"><span>period=12</span><span>docs/time_series.md</span></div>
+                </figcaption>
+            </figure>
+            <!-- Ảnh 7/16 -->
+            <figure class="image-card">
+                <div class="image-card-img-wrap" onclick="openModal(this)">
+                    <img src="../outputs/published/lab02/plots/01g_a10_monthly_boxplot.png" alt="1.7 Hiệu ứng Lịch theo Tháng (Monthly Boxplot - Train)">
+                    <span class="zoom-hint">Phóng to [Zoom] &nearr;</span>
+                </div>
+                <figcaption class="image-card-caption">
+                    <div class="image-card-header"><span class="image-card-title">1.7 Hiệu ứng Lịch theo Tháng (Monthly Boxplot - Train)</span><span class="code-pill">CALENDAR EFFECT</span></div>
+                    <p class="image-card-takeaway">Phân phối doanh số theo từng tháng (T1..T12) xác nhận hiệu ứng mùa vụ rõ rệt: trung vị đạt đỉnh ở T12-T1 và chạm đáy ở T2.</p>
+                    <div class="image-card-footer"><span>12 tháng</span><span>docs/time_series.md</span></div>
+                </figcaption>
+            </figure>
         </div>
-        <figcaption class="image-card-caption">
-            <div class="image-card-header">
-                <span class="image-card-title">1.6 So sanh STL vs Classical Multiplicative (Train)</span>
-                <span class="code-pill">DECOMPOSITION</span>
-            </div>
-            <p class="image-card-takeaway">STL resid std=0.402 thap hon Classical (0.4152); ACF12=0.1686 vs 0.3677.</p>
-            <div class="image-card-footer">
-                <span>period=12</span><span>docs/time_series.md</span>
-            </div>
-        </figcaption>
-
-    </figure>
-    </div></div>
     </div>
 
     <div class="card" id="section-features">
         <div class="card-header">
-            <h3 class="card-title">2. Feature Engineering: Sai Phan, Log Transform & ACF/PACF (docs/feature.md)</h3>
+            <h3 class="card-title">2. Feature Engineering: Kiểm Toán Dữ Liệu, Sai Phân, Log Transform &amp; ACF/PACF</h3>
             <span class="badge badge-info">STAGE 2</span>
         </div>
-        <div style="margin-bottom: 1.5rem;">
-    <figure class="image-card">
-        <div class="image-card-img-wrap" onclick="openModal(this)">
-            <img src="../outputs/published/lab02/plots/02_a10_diff1_adf.png" alt="2.1 Chuoi goc vs Sai phan bac 1 (d=1)" loading="lazy">
-            <span class="zoom-hint">Phong to [Zoom] &nearr;</span>
+        <div class="subsection-title">
+            <span>Kiểm Toán Quy Trình Feature Engineering (docs/time_series.md Phần II)</span>
+            <span class="badge badge-info">ANTI-LEAKAGE</span>
         </div>
-        <figcaption class="image-card-caption">
-            <div class="image-card-header">
-                <span class="image-card-title">2.1 Chuoi goc vs Sai phan bac 1 (d=1)</span>
-                <span class="code-pill">DIFF d=1</span>
-            </div>
-            <p class="image-card-takeaway">Chuoi goc ADF=2.2309 (p=0.998907); sau d=1 ADF=-1.7061 (p=0.427986) van con mua vu s=12.</p>
-            <div class="image-card-footer">
-                <span>ADF</span><span>KPSS</span>
-            </div>
-        </figcaption>
-
-    </figure>
-    </div><div style="margin-bottom: 1.5rem;">
-    <figure class="image-card">
-        <div class="image-card-img-wrap" onclick="openModal(this)">
-            <img src="../outputs/published/lab02/plots/02b_a10_diff_seasonal_adf.png" alt="2.2 Sai phan d=1 vs Sai phan thuong + mua vu (d=1, D=1, s=12)" loading="lazy">
-            <span class="zoom-hint">Phong to [Zoom] &nearr;</span>
+        <div class="table-responsive" id="table-fe-protocol">
+            <table>
+                <thead><tr><th>Bước docs/time_series.md (Phần II)</th><th>Trạng thái ở Lab 2</th><th>Chi tiết áp dụng / Lý do phạm vi</th></tr></thead>
+                <tbody>
+                    <tr><td>Bước 1. Xử lý Missing Values (ffill/bfill)</td><td>Đã kiểm toán (0 missing)</td><td>a10.csv có 204/204 quan sát liên tục (missing_count = 0), không cần nội suy.</td></tr>
+                    <tr><td>Bước 2. Outliers IQR &amp; Anti-Data Leakage</td><td>Áp dụng đầy đủ</td><td>Kiểm tra IQR chỉ trên Train: 1 điểm (2005-01-01 = [20.7787]) -&gt; kept_raw; khóa ranh giới train_end &lt; test_start.</td></tr>
+                    <tr><td>Bước 3. Cyclical Sin/Cos Encoding</td><td>N/A (Đơn biến)</td><td>ARIMA/SARIMA mô hình hóa trực tiếp chuỗi đơn biến theo tháng, không dùng đặc trưng ngoại sinh.</td></tr>
+                    <tr><td>Bước 4. Log Transform &amp; Train-Only Scaling</td><td>Áp dụng Log; Scaling N/A</td><td>Đã kiểm chứng Log Transform ln(y) ổn định phương sai; ARIMA/SARIMA không phụ thuộc thang đo.</td></tr>
+                    <tr><td>Bước 5. Tạo Đặc trưng Lag/Rolling/Chỉ báo</td><td>N/A (Nội tại AR/MA)</td><td>Thành phần AR(p), MA(q) và mùa vụ (P,D,Q,12) thay thế bảng đặc trưng lag/rolling thủ công.</td></tr>
+                    <tr><td>Bước 6. Feature Selection &amp; 3D Windowing</td><td>N/A (Thống kê cổ điển)</td><td>Không sử dụng PyTorch LSTM/CNN 3D tensor trong phạm vi Lab 2.</td></tr>
+                </tbody>
+            </table>
         </div>
-        <figcaption class="image-card-caption">
-            <div class="image-card-header">
-                <span class="image-card-title">2.2 Sai phan d=1 vs Sai phan thuong + mua vu (d=1, D=1, s=12)</span>
-                <span class="code-pill">SEASONAL DIFF</span>
-            </div>
-            <p class="image-card-takeaway">Khi them D=1 (s=12), ADF=-8.7879 (p=0.0), KPSS p=0.1 -> Dat dung.</p>
-            <div class="image-card-footer">
-                <span>d=1</span><span>D=1</span><span>s=12</span>
-            </div>
-        </figcaption>
 
-    </figure>
-    </div><div style="margin-bottom: 1.5rem;">
-    <figure class="image-card">
-        <div class="image-card-img-wrap" onclick="openModal(this)">
-            <img src="../outputs/published/lab02/plots/02c_a10_log_stabilization.png" alt="2.3 Bien doi Log ln(y) on dinh phuong sai &amp; Diff(ln(y))" loading="lazy">
-            <span class="zoom-hint">Phong to [Zoom] &nearr;</span>
+        <div class="subsection-title">
+            <span>Tổng Hợp Kiểm Định Chéo Tính Dừng (ADF + KPSS trên Train)</span>
+            <span class="badge badge-info">STATIONARITY</span>
         </div>
-        <figcaption class="image-card-caption">
-            <div class="image-card-header">
-                <span class="image-card-title">2.3 Bien doi Log ln(y) on dinh phuong sai &amp; Diff(ln(y))</span>
-                <span class="code-pill">LOG TRANSFORM</span>
-            </div>
-            <p class="image-card-takeaway">Log transform giup thu hep bien do mua vu mo rong truoc khi sai phan (ADF=-3.6595).</p>
-            <div class="image-card-footer">
-                <span>docs/feature.md</span>
-            </div>
-        </figcaption>
-
-    </figure>
-    </div><div style="margin-bottom: 1.5rem;">
-    <figure class="image-card">
-        <div class="image-card-img-wrap" onclick="openModal(this)">
-            <img src="../outputs/published/lab02/plots/03_a10_acf_pacf_diff1.png" alt="2.4 ACF &amp; PACF sau sai phan d=1" loading="lazy">
-            <span class="zoom-hint">Phong to [Zoom] &nearr;</span>
+        <div class="table-responsive" id="table-adf-kpss">
+            <table>
+                <thead><tr><th>Chuỗi kiểm định (Train)</th><th>ADF Stat</th><th>ADF p-value</th><th>ADF Kết luận</th><th>KPSS Stat</th><th>KPSS p-value</th><th>KPSS Kết luận</th></tr></thead>
+                <tbody>
+                    <tr><td>train_raw</td><td>2.2309</td><td>0.998907</td><td>Không dừng</td><td>1.8801</td><td>0.01</td><td>Không dừng</td></tr>
+                    <tr><td>train_diff1</td><td>-1.7061</td><td>0.427986</td><td>Không dừng</td><td>0.2847</td><td>0.1</td><td>Dừng</td></tr>
+                    <tr><td>log_diff1</td><td>-3.6595</td><td>0.00472</td><td>Dừng</td><td>0.1102</td><td>0.1</td><td>Dừng</td></tr>
+                    <tr><td>train_diff1_seasonal12</td><td>-8.7879</td><td>0.0</td><td>Dừng</td><td>0.0384</td><td>0.1</td><td>Dừng</td></tr>
+                </tbody>
+            </table>
         </div>
-        <figcaption class="image-card-caption">
-            <div class="image-card-header">
-                <span class="image-card-title">2.4 ACF &amp; PACF sau sai phan d=1</span>
-                <span class="code-pill">ACF/PACF</span>
-            </div>
-            <p class="image-card-takeaway">Gai vuot nguong tai lag 1 va boi so 12 (12, 24, 36). Dai phang dung kiem dinh White Noise; dai Bartlett (pheu) dung de xac dinh q cua MA(q).</p>
-            <div class="image-card-footer">
-                <span>nlags=36</span><span>Bartlett + flat band</span>
-            </div>
-        </figcaption>
 
-    </figure>
-    </div><div style="margin-bottom: 1.5rem;">
-    <figure class="image-card">
-        <div class="image-card-img-wrap" onclick="openModal(this)">
-            <img src="../outputs/published/lab02/plots/04_a10_acf_pacf_seasonal.png" alt="2.5 ACF &amp; PACF sau sai phan d=1, D=1, s=12" loading="lazy">
-            <span class="zoom-hint">Phong to [Zoom] &nearr;</span>
-        </div>
-        <figcaption class="image-card-caption">
-            <div class="image-card-header">
-                <span class="image-card-title">2.5 ACF &amp; PACF sau sai phan d=1, D=1, s=12</span>
-                <span class="code-pill">STATIONARY</span>
+        <!-- Ảnh 8/16 -->
+        <figure class="image-card">
+            <div class="image-card-img-wrap" onclick="openModal(this)">
+                <img src="../outputs/published/lab02/plots/02_a10_diff1_adf.png" alt="2.1 Chuỗi gốc vs Sai phân bậc 1 (d=1)">
+                <span class="zoom-hint">Phóng to [Zoom] &nearr;</span>
             </div>
-            <p class="image-card-takeaway">ADF/KPSS da dat dung; ACF van con gai tai mot so lag (flat: [1, 3, 4, 7, 23, 24, 26, 27]).</p>
-            <div class="image-card-footer">
-                <span>d=1</span><span>D=1</span><span>s=12</span>
+            <figcaption class="image-card-caption">
+                <div class="image-card-header"><span class="image-card-title">2.1 Chuỗi gốc vs Sai phân bậc 1 (d=1)</span><span class="code-pill">DIFF d=1</span></div>
+                <p class="image-card-takeaway">Chuỗi gốc ADF=2.2309 (p=0.998907); sau d=1 ADF=-1.7061 (p=0.427986) vẫn còn mùa vụ s=12.</p>
+                <div class="image-card-footer"><span>ADF</span><span>KPSS</span></div>
+            </figcaption>
+        </figure>
+        <!-- Ảnh 9/16 -->
+        <figure class="image-card">
+            <div class="image-card-img-wrap" onclick="openModal(this)">
+                <img src="../outputs/published/lab02/plots/02b_a10_diff_seasonal_adf.png" alt="2.2 Sai phân d=1 vs Sai phân thường + mùa vụ (d=1, D=1, s=12)">
+                <span class="zoom-hint">Phóng to [Zoom] &nearr;</span>
             </div>
-        </figcaption>
-
-    </figure>
-    </div>
+            <figcaption class="image-card-caption">
+                <div class="image-card-header"><span class="image-card-title">2.2 Sai phân d=1 vs Sai phân thường + mùa vụ (d=1, D=1, s=12)</span><span class="code-pill">SEASONAL DIFF</span></div>
+                <p class="image-card-takeaway">Khi thêm D=1 (s=12), ADF=-8.7879 (p=0.0), KPSS p=0.1 -> Đạt dừng.</p>
+                <div class="image-card-footer"><span>d=1</span><span>D=1</span><span>s=12</span></div>
+            </figcaption>
+        </figure>
+        <!-- Ảnh 10/16 -->
+        <figure class="image-card">
+            <div class="image-card-img-wrap" onclick="openModal(this)">
+                <img src="../outputs/published/lab02/plots/02c_a10_log_stabilization.png" alt="2.3 Biến đổi Log ln(y) ổn định phương sai &amp; Diff(ln(y))">
+                <span class="zoom-hint">Phóng to [Zoom] &nearr;</span>
+            </div>
+            <figcaption class="image-card-caption">
+                <div class="image-card-header"><span class="image-card-title">2.3 Biến đổi Log ln(y) ổn định phương sai &amp; Diff(ln(y))</span><span class="code-pill">LOG TRANSFORM</span></div>
+                <p class="image-card-takeaway">Log transform giúp thu hẹp biên độ mùa vụ mở rộng trước khi sai phân (ADF=-3.6595).</p>
+                <div class="image-card-footer"><span>docs/feature.md</span></div>
+            </figcaption>
+        </figure>
+        <!-- Ảnh 11/16 -->
+        <figure class="image-card">
+            <div class="image-card-img-wrap" onclick="openModal(this)">
+                <img src="../outputs/published/lab02/plots/03_a10_acf_pacf_diff1.png" alt="2.4 ACF &amp; PACF sau sai phân d=1">
+                <span class="zoom-hint">Phóng to [Zoom] &nearr;</span>
+            </div>
+            <figcaption class="image-card-caption">
+                <div class="image-card-header"><span class="image-card-title">2.4 ACF &amp; PACF sau sai phân d=1</span><span class="code-pill">ACF/PACF</span></div>
+                <p class="image-card-takeaway">Gai vượt ngưỡng tại lag 1 và bội số 12 (12, 24, 36). Dải phẳng dùng kiểm định White Noise; dải Bartlett (phễu) dùng để xác định q của MA(q).</p>
+                <div class="image-card-footer"><span>nlags=36</span><span>Bartlett + flat band</span></div>
+            </figcaption>
+        </figure>
+        <!-- Ảnh 12/16 -->
+        <figure class="image-card">
+            <div class="image-card-img-wrap" onclick="openModal(this)">
+                <img src="../outputs/published/lab02/plots/04_a10_acf_pacf_seasonal.png" alt="2.5 ACF &amp; PACF sau sai phân d=1, D=1, s=12">
+                <span class="zoom-hint">Phóng to [Zoom] &nearr;</span>
+            </div>
+            <figcaption class="image-card-caption">
+                <div class="image-card-header"><span class="image-card-title">2.5 ACF &amp; PACF sau sai phân d=1, D=1, s=12</span><span class="code-pill">STATIONARY</span></div>
+                <p class="image-card-takeaway">ADF/KPSS đã đạt dừng; ACF vẫn còn gai tại một số lag (flat: [1, 3, 4, 7, 23, 24, 26, 27]).</p>
+                <div class="image-card-footer"><span>d=1</span><span>D=1</span><span>s=12</span></div>
+            </figcaption>
+        </figure>
     </div>
 
     <div class="card" id="section-models">
         <div class="card-header">
-            <h3 class="card-title">3. Modeling ARIMA / SARIMA & Chan Doan Phan Du (docs/time_series.md)</h3>
+            <h3 class="card-title">3. Modeling ARIMA / SARIMA &amp; Chẩn Đoán Phần Dư (docs/time_series.md)</h3>
             <span class="badge badge-info">STAGE 3</span>
         </div>
-        <div style="margin-bottom: 1.5rem;">
-    <figure class="image-card">
-        <div class="image-card-img-wrap" onclick="openModal(this)">
-            <img src="../outputs/published/lab02/plots/05_a10_arima_residuals.png" alt="3.1 Chan doan phan du ARIMA(1,1,1)" loading="lazy">
-            <span class="zoom-hint">Phong to [Zoom] &nearr;</span>
-        </div>
-        <figcaption class="image-card-caption">
-            <div class="image-card-header">
-                <span class="image-card-title">3.1 Chan doan phan du ARIMA(1,1,1)</span>
-                <span class="code-pill">RESIDUALS</span>
+        <!-- Ảnh 13/16 -->
+        <figure class="image-card">
+            <div class="image-card-img-wrap" onclick="openModal(this)">
+                <img src="../outputs/published/lab02/plots/05_a10_arima_residuals.png" alt="3.1 Chẩn đoán phần dư ARIMA(1,1,1) (Time, ACF, Histogram &amp; Q-Q Plot)">
+                <span class="zoom-hint">Phóng to [Zoom] &nearr;</span>
             </div>
-            <p class="image-card-takeaway">Mean=0.3181, Ljung-Box lag 20 p=0.0 -> Van con tu tuong quan mua vu.</p>
-            <div class="image-card-footer">
-                <span>ARIMA(1,1,1)</span>
+            <figcaption class="image-card-caption">
+                <div class="image-card-header"><span class="image-card-title">3.1 Chẩn đoán phần dư ARIMA(1,1,1) (Time, ACF, Histogram &amp; Q-Q Plot)</span><span class="code-pill">RESIDUALS</span></div>
+                <p class="image-card-takeaway">Mean=0.3181, Ljung-Box lag 20 p=0.0 -> Vẫn còn tự tương quan mùa vụ; Q-Q Plot kiểm tra độ lệch đuôi.</p>
+                <div class="image-card-footer"><span>ARIMA(1,1,1)</span><span>probplot</span></div>
+            </figcaption>
+        </figure>
+        <!-- Ảnh 14/16 -->
+        <figure class="image-card">
+            <div class="image-card-img-wrap" onclick="openModal(this)">
+                <img src="../outputs/published/lab02/plots/05b_a10_sarima_residuals.png" alt="3.2 Chẩn đoán phần dư SARIMA(1,1,1)x(1,1,1,12) (Time, ACF, Histogram &amp; Q-Q Plot)">
+                <span class="zoom-hint">Phóng to [Zoom] &nearr;</span>
             </div>
-        </figcaption>
-
-    </figure>
-    </div><div style="margin-bottom: 1.5rem;">
-    <figure class="image-card">
-        <div class="image-card-img-wrap" onclick="openModal(this)">
-            <img src="../outputs/published/lab02/plots/05b_a10_sarima_residuals.png" alt="3.2 Chan doan phan du SARIMA(1,1,1)x(1,1,1,12)" loading="lazy">
-            <span class="zoom-hint">Phong to [Zoom] &nearr;</span>
-        </div>
-        <figcaption class="image-card-caption">
-            <div class="image-card-header">
-                <span class="image-card-title">3.2 Chan doan phan du SARIMA(1,1,1)x(1,1,1,12)</span>
-                <span class="code-pill">WHITE NOISE</span>
+            <figcaption class="image-card-caption">
+                <div class="image-card-header"><span class="image-card-title">3.2 Chẩn đoán phần dư SARIMA(1,1,1)x(1,1,1,12) (Time, ACF, Histogram &amp; Q-Q Plot)</span><span class="code-pill">WHITE NOISE</span></div>
+                <p class="image-card-takeaway">Mean=0.0556 gần 0, Ljung-Box lag 20 p=0.4924 > 0.05 -> Đạt White Noise, Q-Q Plot bám sát đường chuẩn.</p>
+                <div class="image-card-footer"><span>SARIMA(s=12)</span><span>probplot</span></div>
+            </figcaption>
+        </figure>
+        <!-- Ảnh 15/16 -->
+        <figure class="image-card">
+            <div class="image-card-img-wrap" onclick="openModal(this)">
+                <img src="../outputs/published/lab02/plots/06_a10_forecasts_compare.png" alt="3.3 Đồ thị Train, Test thực tế &amp; Forecast 3 mô hình">
+                <span class="zoom-hint">Phóng to [Zoom] &nearr;</span>
             </div>
-            <p class="image-card-takeaway">Mean=0.0556 gan 0, Ljung-Box lag 20 p=0.4924 > 0.05 -> Dat White Noise.</p>
-            <div class="image-card-footer">
-                <span>SARIMA(s=12)</span>
+            <figcaption class="image-card-caption">
+                <div class="image-card-header"><span class="image-card-title">3.3 Đồ thị Train, Test thực tế &amp; Forecast 3 mô hình</span><span class="code-pill">FORECAST</span></div>
+                <p class="image-card-takeaway">SARIMA bám sát đỉnh/đáy mùa vụ (RMSE=1.9453, MAPE=8.6948%).</p>
+                <div class="image-card-footer"><span>80/20 Split</span></div>
+            </figcaption>
+        </figure>
+        <!-- Ảnh 16/16 -->
+        <figure class="image-card">
+            <div class="image-card-img-wrap" onclick="openModal(this)">
+                <img src="../outputs/published/lab02/plots/06b_a10_model_metrics_compare.png" alt="3.4 So sánh AIC, BIC, MAE &amp; RMSE giữa 3 Mô hình">
+                <span class="zoom-hint">Phóng to [Zoom] &nearr;</span>
             </div>
-        </figcaption>
-
-    </figure>
-    </div><div style="margin-bottom: 1.5rem;">
-    <figure class="image-card">
-        <div class="image-card-img-wrap" onclick="openModal(this)">
-            <img src="../outputs/published/lab02/plots/06_a10_forecasts_compare.png" alt="3.3 Do thi Train, Test thuc te &amp; Forecast 3 mo hinh" loading="lazy">
-            <span class="zoom-hint">Phong to [Zoom] &nearr;</span>
-        </div>
-        <figcaption class="image-card-caption">
-            <div class="image-card-header">
-                <span class="image-card-title">3.3 Do thi Train, Test thuc te &amp; Forecast 3 mo hinh</span>
-                <span class="code-pill">FORECAST</span>
-            </div>
-            <p class="image-card-takeaway">SARIMA bam sat dinh/day mua vu (RMSE=1.9453, MAPE=8.6948%).</p>
-            <div class="image-card-footer">
-                <span>80/20 Split</span>
-            </div>
-        </figcaption>
-
-    </figure>
-    </div><div style="margin-bottom: 1.5rem;">
-    <figure class="image-card">
-        <div class="image-card-img-wrap" onclick="openModal(this)">
-            <img src="../outputs/published/lab02/plots/06b_a10_model_metrics_compare.png" alt="3.4 So sanh AIC, BIC, MAE &amp; RMSE giua 3 Mo hinh" loading="lazy">
-            <span class="zoom-hint">Phong to [Zoom] &nearr;</span>
-        </div>
-        <figcaption class="image-card-caption">
-            <div class="image-card-header">
-                <span class="image-card-title">3.4 So sanh AIC, BIC, MAE &amp; RMSE giua 3 Mo hinh</span>
-                <span class="code-pill">METRICS</span>
-            </div>
-            <p class="image-card-takeaway">SARIMA giam RMSE tu 4.6243 xuong 1.9453 va AIC tu 582.47 xuong 231.11; AIC khac bac sai phan nen khong so truc tiep, uu tien MAE/RMSE/MAPE tren Test.</p>
-            <div class="image-card-footer">
-                <span>AIC/BIC/RMSE</span>
-            </div>
-        </figcaption>
-
-    </figure>
-    </div>
+            <figcaption class="image-card-caption">
+                <div class="image-card-header"><span class="image-card-title">3.4 So sánh AIC, BIC, MAE &amp; RMSE giữa 3 Mô hình</span><span class="code-pill">METRICS</span></div>
+                <p class="image-card-takeaway">SARIMA giảm RMSE từ 4.6243 xuống 1.9453 và AIC từ 582.47 xuống 231.11; AIC khác bậc sai phân nên không so trực tiếp, ưu tiên MAE/RMSE/MAPE trên Test.</p>
+                <div class="image-card-footer"><span>AIC/BIC/RMSE</span></div>
+            </figcaption>
+        </figure>
     </div>
 
     <div class="card" id="section-evaluation">
         <div class="card-header">
-            <h3 class="card-title">4. Bang Tong Hop Ket Qua Thuc Nghiem Tren Test 20%</h3>
+            <h3 class="card-title">4. Bảng Tổng Hợp Kết Quả Thực Nghiệm Trên Test 20%</h3>
             <span class="badge badge-success">EVALUATED</span>
         </div>
-        
-    <div class="table-responsive" id="">
-        <table>
-            <thead><tr><th>Mo hinh</th><th>AIC</th><th>BIC</th><th>MAE</th><th>RMSE</th><th>MAPE (%)</th><th>Ljung-Box p (10 / 20)</th><th>White Noise</th></tr></thead>
-            <tbody><tr><td>ARIMA(1, 1, 1)</td><td>582.47</td><td>591.73</td><td>3.6667</td><td>4.6243</td><td>18.0387%</td><td>0.3857 / 0.0</td><td>Yes</td></tr>
-<tr><td>ARIMA(2, 1, 1)</td><td>584.46</td><td>596.81</td><td>3.6702</td><td>4.6285</td><td>18.0551%</td><td>0.3833 / 0.0</td><td>Yes</td></tr>
-<tr><td>SARIMA(1, 1, 1)x(1, 1, 1, 12)</td><td>231.11</td><td>245.67</td><td>1.5024</td><td>1.9453</td><td>8.6948%</td><td>0.0712 / 0.4924</td><td>Yes</td></tr></tbody>
-        </table>
-    </div>
-    
+        <div class="table-responsive">
+            <table>
+                <thead><tr><th>Mô hình</th><th>AIC</th><th>BIC</th><th>MAE</th><th>RMSE</th><th>MAPE (%)</th><th>Ljung-Box p (10 / 20)</th><th>White Noise</th></tr></thead>
+                <tbody>
+                    <tr><td>ARIMA(1, 1, 1)</td><td>582.47</td><td>591.73</td><td>3.6667</td><td>4.6243</td><td>18.0387%</td><td>0.3857 / 0.0</td><td>No</td></tr>
+                    <tr><td>ARIMA(2, 1, 1)</td><td>584.46</td><td>596.81</td><td>3.6702</td><td>4.6285</td><td>18.0551%</td><td>0.3833 / 0.0</td><td>No</td></tr>
+                    <tr><td>SARIMA(1, 1, 1)x(1, 1, 1, 12)</td><td>231.11</td><td>245.67</td><td>1.5024</td><td>1.9453</td><td>8.6948%</td><td>0.0712 / 0.4924</td><td>Yes</td></tr>
+                </tbody>
+            </table>
+        </div>
     </div>
 
     <div class="card" id="section-qa">
         <div class="card-header">
-            <h3 class="card-title">5. Tra Loi 9 Cau Hoi Bai 5 & Kiem Chung PyTest</h3>
+            <h3 class="card-title">5. Trả Lời 9 Câu Hỏi Bài 5 &amp; Đối Chiếu Chuẩn docs/time_series.md</h3>
             <span class="badge badge-success">QA VERIFIED</span>
         </div>
-        <ol style="padding-left: 1.4rem; line-height: 1.8; color: var(--slate-700);">
-            <li><strong>Khong shuffle & Vai tro Test set:</strong> Shuffle lam vo cau truc chuoi thoi gian va gay ro ri tuong lai; Test set (20% cuoi) do nang luc du bao tren du lieu moi.</li>
-            <li><strong>Y nghia p, d, q:</strong> p (bac AR), d (so lan sai phan de dung), q (bac MA).</li>
-            <li><strong>Hoi tu:</strong> Ca 3 mo hinh deu hoi tu (<code>converged = True</code>).</li>
-            <li><strong>Residuals co phai White Noise?</strong> ARIMA(1,1,1) con tu tuong quan mua vu (Ljung-Box lag 20 p=0.0); SARIMA dat White Noise (p=0.4924).</li>
-            <li><strong>Neu residuals con tu tuong quan:</strong> Tang p/q hoac bo sung thanh phan mua vu (P, D, Q, s).</li>
-            <li><strong>Bam sat xu huong khong?</strong> ARIMA chi bam trend tuyen tinh; SARIMA bam sat ca trend lan mua vu.</li>
-            <li><strong>Sai lech lon nhat:</strong> ARIMA sai lech 12.1266 tai 2008-01-01; SARIMA giam xuong 4.0543.</li>
-            <li><strong>Chi so nhay outlier nhat:</strong> <strong>RMSE</strong> do binh phuong sai so truoc khi lay trung binh.</li>
-            <li><strong>Y nghia RMSE:</strong> RMSE cang nho chung to mo hinh du bao cang sat va it lech cuc doan.</li>
+        <ol style="padding-left: 1.4rem; line-height: 1.8; color: var(--secondary); margin-bottom: 1.75rem;">
+            <li><strong>Không shuffle &amp; Vai trò Test set:</strong> Shuffle làm vỡ cấu trúc chuỗi thời gian và gây rò rỉ tương lai; Test set (20% cuối) đo năng lực dự báo trên dữ liệu mới.</li>
+            <li><strong>Ý nghĩa p, d, q:</strong> p (bậc AR), d (số lần sai phân để dừng), q (bậc MA).</li>
+            <li><strong>Hội tụ:</strong> Cả 3 mô hình đều hội tụ (<code>converged = True</code>).</li>
+            <li><strong>Residuals có phải White Noise?</strong> ARIMA(1,1,1) còn tự tương quan mùa vụ (Ljung-Box lag 20 p=0.0); SARIMA đạt White Noise (p=0.4924).</li>
+            <li><strong>Nếu residuals còn tự tương quan:</strong> Tăng p/q hoặc bổ sung thành phần mùa vụ (P, D, Q, s).</li>
+            <li><strong>Bám sát xu hướng không?</strong> ARIMA chỉ bám trend tuyến tính; SARIMA bám sát cả trend lẫn mùa vụ.</li>
+            <li><strong>Sai lệch lớn nhất:</strong> ARIMA sai lệch 12.1266 tại 2008-01-01; SARIMA giảm xuống 4.0543.</li>
+            <li><strong>Chỉ số nhạy outlier nhất:</strong> <strong>RMSE</strong> do bình phương sai số trước khi lấy trung bình.</li>
+            <li><strong>Ý nghĩa RMSE:</strong> RMSE càng nhỏ chứng tỏ mô hình dự báo càng sát và ít lệch cực đoan.</li>
         </ol>
+        <div class="subsection-title">
+            <span>Bảng Đối Chiếu Quy Trình docs/time_series.md (Phần I, Phần II &amp; Modeling)</span>
+            <span class="badge badge-success">SCOPE AUDITED</span>
+        </div>
+        <div class="table-responsive" id="table-ts-checklist">
+            <table>
+                <thead><tr><th>Giai đoạn (docs/time_series.md)</th><th>Hạng mục kiểm tra</th><th>Trạng thái</th><th>Minh chứng trong Lab 2</th></tr></thead>
+                <tbody>
+                    <tr><td>Phần I - Bước 1</td><td>DatetimeIndex, sort_index, Time-Based Split &amp; Lock Boundaries</td><td>PASSED (Waiver 80/20)</td><td>Train 1991-07-01..2005-01-01 | Test 2005-02-01..2008-06-01</td></tr>
+                    <tr><td>Phần I - Bước 2</td><td>Rolling Mean/Std (12M), ADF + KPSS, Log &amp; Differencing (d=1, D=1)</td><td>PASSED</td><td>01_a10_overview.png, 02/02b/02c, Bảng ADF+KPSS</td></tr>
+                    <tr><td>Phần I - Bước 3</td><td>STL vs Classical, ACF/PACF, Monthly Boxplot &amp; Q-Q Plot; weekday và volatility clustering</td><td>PASSED; weekday/ARCH-GARCH N/A</td><td>01d/01f/01g, 03/04, 05/05b; dữ liệu theo tháng không có hiệu ứng thứ trong tuần, chuỗi bán lẻ tháng không thuộc phạm vi ARCH/GARCH</td></tr>
+                    <tr><td>Phần II - Bước 1..2</td><td>Missing Values = 0, IQR Outlier (Train-only), Anti-Leakage</td><td>PASSED</td><td>Bảng Data Integrity &amp; Bước 1-2 Feature Engineering</td></tr>
+                    <tr><td>Phần II - Bước 3..6</td><td>Sin/Cos, Train-Only Scaling, Lag Table, 3D Windowing</td><td>N/A (Đúng phạm vi)</td><td>Waiver ghi nhận trong DEFINE.md cho mô hình ARIMA/SARIMA đơn biến</td></tr>
+                    <tr><td>Modeling - Bước 5..6</td><td>Linear/DL cùng cohort, walk-forward CV, inverse scaling, R²/DA và metric từng horizon</td><td>N/A theo hợp đồng Lab 2</td><td>DEFINE.md giới hạn mô hình ARIMA/SARIMA trên holdout 80/20; chuỗi được dự báo trên thang gốc, nghiệm thu MAE/RMSE/MAPE</td></tr>
+                </tbody>
+            </table>
+        </div>
     </div>
-    
 
     <footer>
         <p>Lab 2: Monthly Retail Sales (a10.csv) Technical Report</p>
-        <p style="margin-top: 0.3rem; font-size: 0.8rem;">Bao cao duoc sinh tu dong tu artifacts da kiem chung trong outputs/published/</p>
+        <p style="margin-top: 0.3rem; font-size: 0.8rem;">Báo cáo được sinh tự động từ artifacts đã kiểm chứng trong outputs/published/</p>
     </footer>
 </div>
 
@@ -547,7 +481,7 @@
         const img = imgWrap.querySelector('img');
         if (!img) return;
         modalImg.src = img.src;
-        modalCaption.textContent = img.alt || 'Chi tiet artifact';
+        modalCaption.textContent = img.alt || 'Chi tiết artifact';
         modal.classList.add('active');
         document.body.style.overflow = 'hidden';
     }

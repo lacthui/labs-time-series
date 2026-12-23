@@ -115,6 +115,7 @@ def test_pipeline_end_to_end_with_config_split_ratio(tmp_path: Path, monkeypatch
     run_dir = Path(result["run_dir"])
     assert (run_dir / "metrics" / "summary.json").exists()
     assert (run_dir / "plots" / "01f_a10_stl_vs_classical.png").exists()
+    assert (run_dir / "plots" / "01g_a10_monthly_boxplot.png").exists()
     saved = json.loads((run_dir / "metrics" / "summary.json").read_text(encoding="utf-8"))
     assert saved["run_id"] == "test_run"
 

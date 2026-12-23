@@ -1,5 +1,5 @@
 {
-  "run_id": "lab02_v5",
+  "run_id": "lab02_v6",
   "dataset": "Monthly Retail Sales (a10.csv)",
   "split_policy": {
     "ratio": "80/20",
