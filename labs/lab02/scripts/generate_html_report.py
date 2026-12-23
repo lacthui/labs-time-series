@@ -434,6 +434,7 @@ def build_html_report(output_path: Path, sections_html: str, config: Optional[Di
         stepper_html="\n".join(stepper_cards),
         sections_html=sections_html,
     )
+    full_html = "\n".join(line.rstrip() for line in full_html.splitlines()) + "\n"
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text(full_html, encoding="utf-8")
     return output_path
@@ -513,13 +514,17 @@ if __name__ == "__main__":
         ["Bước 6. Feature Selection & 3D Windowing", "N/A (Thống kê cổ điển)", "Không sử dụng PyTorch LSTM/CNN 3D tensor trong phạm vi Lab 2."],
     ]
 
-    ts_checklist_headers = ["Giai đoạn (docs/time_series.md)", "Hạng mục kiểm tra", "Trạng thái", "Minh chứng trong Lab 2"]
+    ts_checklist_headers = ["Bước trong docs/time_series.md", "Nội dung cần kiểm tra", "Trạng thái Lab 2", "Minh chứng / lý do N/A"]
     ts_checklist_rows = [
-        ["Phần I - Bước 1", "DatetimeIndex, sort_index, Time-Based Split & Lock Boundaries", "PASSED (Waiver 80/20)", f"Train {s['split']['train_start']}..{s['split']['train_end']} | Test {s['split']['test_start']}..{s['split']['test_end']}"],
-        ["Phần I - Bước 2", "Rolling Mean/Std (12M), ADF + KPSS, Log & Differencing (d=1, D=1)", "PASSED", "01_a10_overview.png, 02/02b/02c, Bảng ADF+KPSS"],
-        ["Phần I - Bước 3", "STL vs Classical, ACF/PACF, Monthly Boxplot & Q-Q Plot", "PASSED", "01d/01f/01g, 03/04, 05/05b (4 ô kèm probplot)"],
-        ["Phần II - Bước 1..2", "Missing Values = 0, IQR Outlier (Train-only), Anti-Leakage", "PASSED", "Bảng Data Integrity & Bước 1-2 Feature Engineering"],
-        ["Phần II - Bước 3..6", "Sin/Cos, Train-Only Scaling, Lag Table, 3D Windowing", "N/A (Đúng phạm vi)", "Waiver ghi nhận trong DEFINE.md cho mô hình ARIMA/SARIMA đơn biến"],
+        ["Phần I - Bước 1", "DatetimeIndex, thứ tự tăng dần, chia theo thời gian và khóa biên", "Áp dụng; waiver tỷ lệ 80/20", f"Train {s['split']['train_start']}..{s['split']['train_end']} | Test {s['split']['test_start']}..{s['split']['test_end']}; không shuffle"],
+        ["Phần I - Bước 2", "Rolling Mean/Std, ADF/KPSS, log và sai phân", "Áp dụng trên Train", "01 overview; chuỗi raw, diff1, log_diff1, diff1_seasonal12 trong bảng ADF/KPSS"],
+        ["Phần I - Bước 3", "Phân rã, ACF/PACF, hiệu ứng lịch, volatility clustering", "Áp dụng; weekday và ARCH/GARCH N/A", "01d/01f STL; 03/04 ACF-PACF; 01g hiệu ứng theo tháng. Dữ liệu tháng không hỗ trợ weekday; ARCH/GARCH ngoài phạm vi doanh số tháng."],
+        ["Phần II - Bước 1", "Kiểm tra và xử lý missing theo thời gian", "Đã kiểm toán; không cần điền", "a10.csv có 204/204 quan sát liên tục, missing_count = 0."],
+        ["Phần II - Bước 2", "Outlier và chống rò rỉ dữ liệu", f"Áp dụng trên Train; {out_iqr['treatment']}", f"IQR phát hiện {out_iqr['count']} điểm ({out_dates} = {out_iqr['values']}); giữ điểm mùa vụ thật, không xóa dòng; train_end < test_start."],
+        ["Phần II - Bước 3", "Mã hóa chu kỳ Sin/Cos", "N/A theo DEFINE.md", "Mô hình ARIMA/SARIMA đơn biến, không dùng biến lịch ngoại sinh."],
+        ["Phần II - Bước 4", "Log transform và train-only scaling", "Log áp dụng; scaling N/A", "Log và sai phân được kiểm định; ARIMA/SARIMA chạy trực tiếp trên thang đo gốc, không fit scaler."],
+        ["Phần II - Bước 5", "Lag, rolling và chỉ báo chuyên ngành", "N/A theo DEFINE.md", "Cấu trúc AR/MA và thành phần mùa vụ thay cho bảng lag/rolling thủ công."],
+        ["Phần II - Bước 6", "Feature selection và cửa sổ tensor 3D", "N/A theo DEFINE.md", "Lab 2 dùng ARIMA/SARIMA cổ điển; không tạo tensor LSTM/CNN hoặc multi-step windows."],
     ]
 
     model_cards = "".join([
@@ -545,6 +550,15 @@ if __name__ == "__main__":
     ]
 
     sections_html = f"""
+    <div class="card" id="section-timeseries-audit">
+        <div class="card-header">
+            <h3 class="card-title">Đối Chiếu Đủ 9 Bước trong docs/time_series.md</h3>
+            <span class="badge badge-info">3 BƯỚC EDA + 6 BƯỚC FEATURE ENGINEERING</span>
+        </div>
+        <p style="color: var(--secondary);">Lab 2 tuân theo đặc tả chuỗi bán lẻ theo tháng trong <code>DEFINE.md</code>. Những mục dành cho dữ liệu ngày hoặc mô hình học sâu được ghi rõ N/A, không tính là đã thực hiện.</p>
+        {render_metrics_table(ts_checklist_headers, ts_checklist_rows, table_id="table-ts-checklist")}
+    </div>
+
     <div class="card" id="section-eda">
         <div class="card-header">
             <h3 class="card-title">1. Kiểm Toán &amp; Khám Phá Dữ Liệu (EDA - docs/eda.md &amp; docs/time_series.md)</h3>
@@ -579,7 +593,7 @@ if __name__ == "__main__":
 
     <div class="card" id="section-models">
         <div class="card-header">
-            <h3 class="card-title">3. Modeling ARIMA / SARIMA &amp; Chẩn Đoán Phần Dư (docs/time_series.md)</h3>
+            <h3 class="card-title">3. Modeling ARIMA / SARIMA &amp; Chẩn Đoán Phần Dư</h3>
             <span class="badge badge-info">STAGE 3</span>
         </div>
         {model_cards}
@@ -609,11 +623,7 @@ if __name__ == "__main__":
             <li><strong>Chỉ số nhạy outlier nhất:</strong> <strong>RMSE</strong> do bình phương sai số trước khi lấy trung bình.</li>
             <li><strong>Ý nghĩa RMSE:</strong> RMSE càng nhỏ chứng tỏ mô hình dự báo càng sát và ít lệch cực đoan.</li>
         </ol>
-        <div class="subsection-title">
-            <span>Bảng Đối Chiếu Đầy Đủ Quy Trình docs/time_series.md (Phần I &amp; Phần II)</span>
-            <span class="badge badge-success">100% AUDITED</span>
-        </div>
-        {render_metrics_table(ts_checklist_headers, ts_checklist_rows, table_id="table-ts-checklist")}
+        <p><a href="#section-timeseries-audit">Quay lại bảng đối chiếu đủ 9 bước của docs/time_series.md</a></p>
     </div>
     """
 
