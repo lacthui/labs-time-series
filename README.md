@@ -165,10 +165,10 @@ flowchart TB
 
 | Lab | Chủ đề & Dataset | Mô hình / Kỹ thuật lõi | Trạng thái hiện tại | Tài liệu Lab |
 |---|---|---|---|---|
-| **Lab 1** | EDA, ACF/PACF, White Noise, Decomposition & Chất lượng Dữ liệu (`AirPassengers`, Synthetic White Noise) | ACF/PACF 40 lags, STL/Classical, `ffill`/`interpolate`, Z-score/IQR, Heatmap `month x year` | **Spec & Scaffold hoàn tất** (9/9 test khung pass); chưa code nghiệp vụ | [DEFINE](labs/lab01/DEFINE.md) · [DESIGN](labs/lab01/DESIGN.md) · [walkthrough](labs/lab01/walkthrough.md) |
-| **Lab 2** | Kiểm định ADF & ARIMA/SARIMA (`a10.csv`, `airline-passengers.csv`) | ADF Test, sai phân `(d=1, D=1)`, `ARIMA`, `SARIMA(s=12)`, Residual Diagnostics, MAE/RMSE/MAPE | **Spec & Scaffold hoàn tất** (9/9 test khung pass); chưa code nghiệp vụ | [DEFINE](labs/lab02/DEFINE.md) · [DESIGN](labs/lab02/DESIGN.md) · [walkthrough](labs/lab02/walkthrough.md) |
-| **Lab 3** | Dự báo đơn biến bằng ML (`AEP_hourly.csv`) | Lag features, Rolling mean/std nhân quả, Linear Regression, Random Forest, XGBoost, `TimeSeriesSplit`, Multi-step | **Spec & Scaffold hoàn tất** (9/9 test khung pass); chưa code nghiệp vụ | [DEFINE](labs/lab03/DEFINE.md) · [DESIGN](labs/lab03/DESIGN.md) · [walkthrough](labs/lab03/walkthrough.md) |
-| **Lab 4** | Dự báo đa biến (`Electricity Load + Weather`, nâng cao `METR-LA`/`PEMS-BAY`) | Chronological `70/15/15`, `StandardScaler` fit-on-train, `VAR` vs `XGBoost` vs `LSTM(64->32->1)`, Walk-forward | **Spec & Scaffold hoàn tất** (9/9 test khung pass); chưa code nghiệp vụ | [DEFINE](labs/lab04/DEFINE.md) · [DESIGN](labs/lab04/DESIGN.md) · [walkthrough](labs/lab04/walkthrough.md) |
+| **Lab 1** | EDA, ACF/PACF, White Noise, Decomposition & Chất lượng Dữ liệu (`AirPassengers`, Synthetic White Noise) | ACF/PACF 40 lags, STL/Classical, `ffill`/`interpolate`, Z-score/IQR, Heatmap `month x year` | **Spec & Scaffold hoàn tất** (9/9 test khung pass); chưa code nghiệp vụ | [DEFINE](labs/lab01/docs/DEFINE.md) · [DESIGN](labs/lab01/docs/DESIGN.md) · [walkthrough](labs/lab01/docs/walkthrough.md) |
+| **Lab 2** | Kiểm định ADF & ARIMA/SARIMA (`a10.csv`, `airline-passengers.csv`) | ADF Test, sai phân `(d=1, D=1)`, `ARIMA`, `SARIMA(s=12)`, Residual Diagnostics, MAE/RMSE/MAPE | **Spec & Scaffold hoàn tất** (9/9 test khung pass); chưa code nghiệp vụ | [DEFINE](labs/lab02/docs/DEFINE.md) · [DESIGN](labs/lab02/docs/DESIGN.md) · [walkthrough](labs/lab02/docs/walkthrough.md) |
+| **Lab 3** | Dự báo đơn biến bằng ML (`AEP_hourly.csv`) | Lag features, Rolling mean/std nhân quả, Linear Regression, Random Forest, XGBoost, `TimeSeriesSplit`, Multi-step | **Spec & Scaffold hoàn tất** (9/9 test khung pass); chưa code nghiệp vụ | [DEFINE](labs/lab03/docs/DEFINE.md) · [DESIGN](labs/lab03/docs/DESIGN.md) · [walkthrough](labs/lab03/docs/walkthrough.md) |
+| **Lab 4** | Dự báo đa biến (`Electricity Load + Weather`, nâng cao `METR-LA`/`PEMS-BAY`) | Chronological `70/15/15`, `StandardScaler` fit-on-train, `VAR` vs `XGBoost` vs `LSTM(64->32->1)`, Walk-forward | **Spec & Scaffold hoàn tất** (9/9 test khung pass); chưa code nghiệp vụ | [DEFINE](labs/lab04/docs/DEFINE.md) · [DESIGN](labs/lab04/docs/DESIGN.md) · [walkthrough](labs/lab04/docs/walkthrough.md) |
 
 <a id="installation"></a>
 ## 09 · Cài đặt môi trường
@@ -230,7 +230,7 @@ pytest labs/lab04/tests/ -q
 - **Playbook Time-Series chuẩn:** [`docs/time_series.md`](docs/time_series.md)
 - **Hiến pháp & 29 Skills:** [`.agents/AGENTS.md`](.agents/AGENTS.md) · [`.agents/skills/INDEX.md`](.agents/skills/INDEX.md)
 - **Tài liệu từng Lab:**
-  - Lab 1: [`DESCRIPTION.md`](labs/lab01/DESCRIPTION.md) · [`DEFINE.md`](labs/lab01/DEFINE.md) · [`DESIGN.md`](labs/lab01/DESIGN.md) · [`walkthrough.md`](labs/lab01/walkthrough.md)
-  - Lab 2: [`DESCRIPTION.md`](labs/lab02/DESCRIPTION.md) · [`DEFINE.md`](labs/lab02/DEFINE.md) · [`DESIGN.md`](labs/lab02/DESIGN.md) · [`walkthrough.md`](labs/lab02/walkthrough.md)
-  - Lab 3: [`DESCRIPTION.md`](labs/lab03/DESCRIPTION.md) · [`DEFINE.md`](labs/lab03/DEFINE.md) · [`DESIGN.md`](labs/lab03/DESIGN.md) · [`walkthrough.md`](labs/lab03/walkthrough.md)
-  - Lab 4: [`DESCRIPTION.md`](labs/lab04/DESCRIPTION.md) · [`DEFINE.md`](labs/lab04/DEFINE.md) · [`DESIGN.md`](labs/lab04/DESIGN.md) · [`walkthrough.md`](labs/lab04/walkthrough.md)
+  - Lab 1: [`DESCRIPTION.md`](labs/lab01/docs/DESCRIPTION.md) · [`DEFINE.md`](labs/lab01/docs/DEFINE.md) · [`DESIGN.md`](labs/lab01/docs/DESIGN.md) · [`walkthrough.md`](labs/lab01/docs/walkthrough.md)
+  - Lab 2: [`DESCRIPTION.md`](labs/lab02/docs/DESCRIPTION.md) · [`DEFINE.md`](labs/lab02/docs/DEFINE.md) · [`DESIGN.md`](labs/lab02/docs/DESIGN.md) · [`walkthrough.md`](labs/lab02/docs/walkthrough.md)
+  - Lab 3: [`DESCRIPTION.md`](labs/lab03/docs/DESCRIPTION.md) · [`DEFINE.md`](labs/lab03/docs/DEFINE.md) · [`DESIGN.md`](labs/lab03/docs/DESIGN.md) · [`walkthrough.md`](labs/lab03/docs/walkthrough.md)
+  - Lab 4: [`DESCRIPTION.md`](labs/lab04/docs/DESCRIPTION.md) · [`DEFINE.md`](labs/lab04/docs/DEFINE.md) · [`DESIGN.md`](labs/lab04/docs/DESIGN.md) · [`walkthrough.md`](labs/lab04/docs/walkthrough.md)

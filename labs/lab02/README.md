@@ -14,15 +14,17 @@
 lab02/
 |-- config/
 |-- docs/
+|   |-- DEFINE.md
+|   |-- DESIGN.md
+|   |-- DESCRIPTION.md
+|   |-- CONSTRAINTS.md
+|   |-- walkthrough.md
+|   |-- plan-progress.status.md
+|   |-- viva_qa.md
 |-- outputs/published/
 |-- scripts/
 |-- src/
 |-- tests/
-|-- DEFINE.md
-|-- DESIGN.md
-|-- DESCRIPTION.md
-|-- CONSTRAINTS.md
-|-- walkthrough.md
 +-- requirements.txt
 ```
 
@@ -43,7 +45,7 @@ flowchart TD
 
 ## 3. Xem Kết quả Ngay sau khi Clone
 
-- Đọc báo cáo kỹ thuật sống tại [walkthrough.md](walkthrough.md) và đặc tả tại [DEFINE.md](DEFINE.md) / [DESIGN.md](DESIGN.md).
+- Đọc báo cáo kỹ thuật sống tại [walkthrough.md](docs/walkthrough.md) và đặc tả tại [DEFINE.md](docs/DEFINE.md) / [DESIGN.md](docs/DESIGN.md).
 - Mở báo cáo trực quan (nếu có) tại `report/index.html` hoặc notebook ở chế độ `MODE="view"`.
 - Mọi bằng chứng nhẹ phục vụ đọc báo cáo đã có sẵn trong `outputs/published/`.
 
@@ -65,7 +67,7 @@ pytest tests/ -q
 
 ## 5. Kết quả Chính Thực đo
 
-*(Tóm tắt ngắn bảng kết quả trích trực tiếp từ artifact trong `outputs/published/`; chi tiết đầy đủ xem tại [walkthrough.md](walkthrough.md).)*
+*(Tóm tắt ngắn bảng kết quả trích trực tiếp từ artifact trong `outputs/published/`; chi tiết đầy đủ xem tại [walkthrough.md](docs/walkthrough.md).)*
 
 ---
 

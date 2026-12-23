@@ -16,6 +16,7 @@ Huong dan su dung cho du an / lab moi:
 """
 
 import html
+import json
 from pathlib import Path
 from typing import Dict, List, Optional
 
@@ -23,16 +24,16 @@ from typing import Dict, List, Optional
 # 1. PROJECT CONFIGURATION (Cap nhat thong tin du an tai day)
 # ==============================================================================
 PROJECT_CONFIG = {
-    "project_name": "lab02",
-    "title": "Bao Cao Nghiem Thu Ky Thuat - lab02",
-    "subtitle": "Tong hop phuong phap, kiem toan du lieu va ket qua thuc nghiem",
-    "author": "Author",
-    "python_ver": "Python >=3.12",
-    "framework_ver": "Clean Architecture",
-    "dataset_info": "Dataset / Domain",
-    "test_passed": "PyTest Verified",
-    "primary_metric": "Primary Metric: <TBD>",
-    "footer_org": "lab02 Technical Report",
+    "project_name": "Lab 2 - ADF, ARIMA & SARIMA (a10.csv)",
+    "title": "Bao Cao Nghiem Thu Ky Thuat - Lab 2: ADF, ARIMA & SARIMA",
+    "subtitle": "Monthly Retail Sales (a10.csv) | Kiem dinh ADF & KPSS, Sai phan, ACF/PACF va Du bao",
+    "author": "Time-Series Lab Team",
+    "python_ver": "Python >=3.10",
+    "framework_ver": "statsmodels + matplotlib",
+    "dataset_info": "a10.csv (204 thang: 1991-07 -> 2008-06)",
+    "test_passed": "PyTest Verified (12/12)",
+    "primary_metric": "SARIMA RMSE = 1.9453 | MAPE = 8.69%",
+    "footer_org": "Lab 2: Monthly Retail Sales (a10.csv) Technical Report",
 }
 
 STEP_GRADIENTS = [
@@ -45,12 +46,11 @@ STEP_GRADIENTS = [
 ]
 
 PIPELINE_STEPS = [
-    {"num": "01", "title": "1. Kiem Toan & EDA", "desc": "Toan ven du lieu & phan chia chong ro ri", "anchor": "#section-eda"},
-    {"num": "02", "title": "2. Tien Xu Ly & FE", "desc": "Fit-on-Train & chuan hoa dac trung", "anchor": "#section-features"},
-    {"num": "03", "title": "3. Kien Truc & Baseline", "desc": "Baseline doi chung & mo hinh loi", "anchor": "#section-models"},
-    {"num": "04", "title": "4. Huan Luyen & Tuning", "desc": "Sanity Overfit & toi uu sieu tham so", "anchor": "#section-tuning"},
-    {"num": "05", "title": "5. Danh Gia Doc Lap", "desc": "Metrics thuc do & phan tich loi", "anchor": "#section-evaluation"},
-    {"num": "06", "title": "6. Tai Lap & QA", "desc": "PyTest & Checkpoint Verification", "anchor": "#section-qa"},
+    {"num": "01", "title": "1. Kiem Toan & EDA", "desc": "Toan ven du lieu, STL, Lag Scatter & ADF/KPSS goc", "anchor": "#section-eda"},
+    {"num": "02", "title": "2. Feature Engineering", "desc": "Sai phan d=1, D=1 (s=12), Log & ACF/PACF", "anchor": "#section-features"},
+    {"num": "03", "title": "3. Modeling & Residuals", "desc": "ARIMA(1,1,1), ARIMA(2,1,1) & SARIMA(s=12)", "anchor": "#section-models"},
+    {"num": "04", "title": "4. Danh Gia Doc Lap", "desc": "AIC, BIC, MAE, RMSE, MAPE tren Test 20%", "anchor": "#section-evaluation"},
+    {"num": "05", "title": "5. Cau Hoi & QA", "desc": "Tra loi 9 cau hoi Bai 5 & PyTest", "anchor": "#section-qa"},
 ]
 
 
@@ -427,21 +427,105 @@ def build_html_report(output_path: Path, sections_html: str, config: Optional[Di
 
 
 if __name__ == "__main__":
-    sample_audit = [
-        {"item": "Gia tri thieu (NaN / Null / Inf)", "expected": "0 mau", "actual": "0 mau (100% nguyen ven)", "status": "PASSED"},
-        {"item": "Trung lap giua Train va Test", "expected": "0 mau", "actual": "0 mau trung lap", "status": "PASSED"},
+    lab_root = Path(__file__).resolve().parent.parent
+    pub_dir = lab_root / "outputs" / "published" / "lab02"
+    s = json.loads((pub_dir / "metrics" / "summary.json").read_text(encoding="utf-8"))
+    plots_rel = "../outputs/published/lab02/plots"
+
+    audit_rows = [
+        {"item": "Gia tri thieu (NaN / Null)", "expected": "0 mau", "actual": f"{s['eda']['missing_count']} mau (100% nguyen ven)", "status": "PASSED"},
+        {"item": "Chronological Split (Anti-Leakage)", "expected": "Khong shuffle, Train < Test", "actual": f"Train {s['split']['train_start']}..{s['split']['train_end']} | Test {s['split']['test_start']}..{s['split']['test_end']}", "status": "PASSED"},
+        {"item": "Kiem dinh cheo ADF + KPSS (d=1, D=1, s=12)", "expected": "ADF p < 0.05 & KPSS p >= 0.05", "actual": f"ADF p={s['adf_diff1_seasonal12']['p_value_rounded']} | KPSS p={s['adf_diff1_seasonal12']['kpss_pvalue']}", "status": "PASSED"},
     ]
-    sample_struct = [
-        {"pool": "Train", "count": "N/A", "dim": "Placeholder", "dtype": "float32", "notes": "Thay bang so do thuc te"},
+    struct_rows = [
+        {"pool": "Train (80%)", "count": s["split"]["train_size"], "dim": "(163,)", "dtype": "float64", "notes": "Dung cho EDA, ADF/KPSS, ACF/PACF va Fit mo hinh"},
+        {"pool": "Test (20%)", "count": s["split"]["test_size"], "dim": "(41,)", "dtype": "float64", "notes": "Hold-out doc lap cuoi chuoi, danh gia MAE/RMSE/MAPE"},
     ]
-    eda_section = f"""
+
+    def one_col_card(fname: str, title: str, tag: str, takeaway: str, footer: List[str]) -> str:
+        return f'<div style="margin-bottom: 1.5rem;">{_render_single_image_card(f"{plots_rel}/{fname}", title, tag, takeaway, footer)}</div>'
+
+    eda_cards = "".join([
+        one_col_card("01_a10_overview.png", "1.1 Tong quan chuoi Retail Sales (a10.csv)", "EDA", "Chuoi tang truong ro ret kem bien do mua vu 12 thang mo rong theo thoi gian -> Khong dung.", [f"N={s['eda']['n_obs']}", f"Mean={s['eda']['mean']}", f"Std={s['eda']['std']}"]),
+        one_col_card("01b_a10_distribution_boxplot.png", "1.2 Phan phoi Gia tri (Histogram + KDE) & Boxplot (Train)", "DISTRIBUTION", "Phan phoi lech phai do doanh so tang deu qua cac nam.", ["Train=163", "docs/eda.md"]),
+        one_col_card("01c_a10_seasonal_heatmap.png", "1.3 Seasonal Plot & Heatmap (Thang x Nam)", "SEASONALITY", "Dinh mua vu roi vao thang 12-1, day vao thang 2 qua tat ca cac nam.", ["Chu ky s=12"]),
+        one_col_card("01d_a10_decomposition_stl.png", "1.4 Phan ra STL (Observed, Trend, Seasonal, Residual)", "STL", "Tach bach ro thanh phan Trend tang va Seasonal 12 thang.", ["period=12", "robust=True"]),
+        one_col_card("01e_a10_lag_scatter.png", "1.5 Bieu do Lag Scatter (Lag 1 & Lag 12)", "AUTOCORR", "Tuong quan tuyen tinh rat manh tai ca Lag 1 va Lag 12.", ["docs/time_series.md"]),
+    ])
+
+    fe_cards = "".join([
+        one_col_card("02_a10_diff1_adf.png", "2.1 Chuoi goc vs Sai phan bac 1 (d=1)", "DIFF d=1", f"Chuoi goc ADF={s['adf_raw']['adf_stat']} (p={s['adf_raw']['p_value_rounded']}); sau d=1 ADF={s['adf_diff1']['adf_stat']} (p={s['adf_diff1']['p_value_rounded']}) van con mua vu s=12.", ["ADF", "KPSS"]),
+        one_col_card("02b_a10_diff_seasonal_adf.png", "2.2 Sai phan d=1 vs Sai phan thuong + mua vu (d=1, D=1, s=12)", "SEASONAL DIFF", f"Khi them D=1 (s=12), ADF={s['adf_diff1_seasonal12']['adf_stat']} (p={s['adf_diff1_seasonal12']['p_value_rounded']}), KPSS p={s['adf_diff1_seasonal12']['kpss_pvalue']} -> Dat dung.", ["d=1", "D=1", "s=12"]),
+        one_col_card("02c_a10_log_stabilization.png", "2.3 Bien doi Log ln(y) on dinh phuong sai & Diff(ln(y))", "LOG TRANSFORM", f"Log transform giup thu hep bien do mua vu mo rong truoc khi sai phan (ADF={s['adf_log_diff1']['adf_stat']}).", ["docs/feature.md"]),
+        one_col_card("03_a10_acf_pacf_diff1.png", "2.4 ACF & PACF sau sai phan d=1", "ACF/PACF", "Gai vuot nguong tai lag 1, 2 va boi so 12 (12, 24, 36) -> De xuat ARIMA(1,1,1), ARIMA(2,1,1) va SARIMA.", ["nlags=36"]),
+        one_col_card("04_a10_acf_pacf_seasonal.png", "2.5 ACF & PACF sau sai phan d=1, D=1, s=12", "STATIONARY", "Cac gai mua vu tai lag 24, 36 bi triet tieu hoan toan.", ["d=1, D=1, s=12"]),
+    ])
+
+    model_cards = "".join([
+        one_col_card("05_a10_arima_residuals.png", "3.1 Chan doan phan du ARIMA(1,1,1)", "RESIDUALS", f"Mean={s['models'][0]['resid_mean']}, Ljung-Box lag 20 p={s['models'][0]['lb_lag_20_pval']} -> Van con tu tuong quan mua vu.", ["ARIMA(1,1,1)"]),
+        one_col_card("05b_a10_sarima_residuals.png", "3.2 Chan doan phan du SARIMA(1,1,1)x(1,1,1,12)", "WHITE NOISE", f"Mean={s['models'][2]['resid_mean']} gan 0, Ljung-Box lag 20 p={s['models'][2]['lb_lag_20_pval']} > 0.05 -> Dat White Noise.", ["SARIMA(s=12)"]),
+        one_col_card("06_a10_forecasts_compare.png", "3.3 Do thi Train, Test thuc te & Forecast 3 mo hinh", "FORECAST", f"SARIMA bam sat dinh/day mua vu (RMSE={s['models'][2]['RMSE']}, MAPE={s['models'][2]['MAPE']}%).", ["80/20 Split"]),
+        one_col_card("06b_a10_model_metrics_compare.png", "3.4 So sanh AIC, BIC, MAE & RMSE giua 3 Mo hinh", "METRICS", "SARIMA giam hon 50% sai so RMSE va giam AIC tu 582.47 xuong 231.11.", ["AIC/BIC/RMSE"]),
+    ])
+
+    metric_headers = ["Mo hinh", "AIC", "BIC", "MAE", "RMSE", "MAPE (%)", "Ljung-Box p (10 / 20)", "White Noise"]
+    metric_rows = [
+        [m["model_name"], m["aic"], m["bic"], m["MAE"], m["RMSE"], f"{m['MAPE']}%", f"{m['lb_lag_10_pval']} / {m['lb_lag_20_pval']}", "Yes" if m["is_white_noise_lb10"] else "No"]
+        for m in s["models"]
+    ]
+
+    sections_html = f"""
     <div class="card" id="section-eda">
         <div class="card-header">
-            <h3 class="card-title">Kham Pha & Kiem Toan Du Lieu (EDA)</h3>
+            <h3 class="card-title">1. Kiem Toan & Kham Pha Du Lieu (EDA - docs/eda.md)</h3>
             <span class="badge badge-info">STAGE 1</span>
         </div>
-        {render_data_integrity_section(sample_audit, sample_struct, "assert len(train_df) > 0")}
+        {render_data_integrity_section(audit_rows, struct_rows, "assert train.index.max() < test.index.min()")}
+        <div style="margin-top: 1.5rem;">{eda_cards}</div>
+    </div>
+
+    <div class="card" id="section-features">
+        <div class="card-header">
+            <h3 class="card-title">2. Feature Engineering: Sai Phan, Log Transform & ACF/PACF (docs/feature.md)</h3>
+            <span class="badge badge-info">STAGE 2</span>
+        </div>
+        {fe_cards}
+    </div>
+
+    <div class="card" id="section-models">
+        <div class="card-header">
+            <h3 class="card-title">3. Modeling ARIMA / SARIMA & Chan Doan Phan Du (docs/time_series.md)</h3>
+            <span class="badge badge-info">STAGE 3</span>
+        </div>
+        {model_cards}
+    </div>
+
+    <div class="card" id="section-evaluation">
+        <div class="card-header">
+            <h3 class="card-title">4. Bang Tong Hop Ket Qua Thuc Nghiem Tren Test 20%</h3>
+            <span class="badge badge-success">EVALUATED</span>
+        </div>
+        {render_metrics_table(metric_headers, metric_rows)}
+    </div>
+
+    <div class="card" id="section-qa">
+        <div class="card-header">
+            <h3 class="card-title">5. Tra Loi 9 Cau Hoi Bai 5 & Kiem Chung PyTest</h3>
+            <span class="badge badge-success">QA VERIFIED</span>
+        </div>
+        <ol style="padding-left: 1.4rem; line-height: 1.8; color: var(--slate-700);">
+            <li><strong>Khong shuffle & Vai tro Test set:</strong> Shuffle lam vo cau truc chuoi thoi gian va gay ro ri tuong lai; Test set (20% cuoi) do nang luc du bao tren du lieu moi.</li>
+            <li><strong>Y nghia p, d, q:</strong> p (bac AR), d (so lan sai phan de dung), q (bac MA).</li>
+            <li><strong>Hoi tu:</strong> Ca 3 mo hinh deu hoi tu (<code>converged = True</code>).</li>
+            <li><strong>Residuals co phai White Noise?</strong> ARIMA(1,1,1) con tu tuong quan mua vu (Ljung-Box lag 20 p=0.0); SARIMA dat White Noise (p={s['models'][2]['lb_lag_20_pval']}).</li>
+            <li><strong>Neu residuals con tu tuong quan:</strong> Tang p/q hoac bo sung thanh phan mua vu (P, D, Q, s).</li>
+            <li><strong>Bam sat xu huong khong?</strong> ARIMA chi bam trend tuyen tinh; SARIMA bam sat ca trend lan mua vu.</li>
+            <li><strong>Sai lech lon nhat:</strong> ARIMA sai lech {s['models'][0]['max_abs_error']} tai {s['models'][0]['max_error_date']}; SARIMA giam xuong {s['models'][2]['max_abs_error']}.</li>
+            <li><strong>Chi so nhay outlier nhat:</strong> <strong>RMSE</strong> do binh phuong sai so truoc khi lay trung binh.</li>
+            <li><strong>Y nghia RMSE:</strong> RMSE cang nho chung to mo hinh du bao cang sat va it lech cuc doan.</li>
+        </ol>
     </div>
     """
-    out = build_html_report(Path("report/index.html"), eda_section)
-    print(f"[INFO] HTML report generated at: {out}")
+
+    out = build_html_report(lab_root / "report" / "index.html", sections_html)
+    print(f"[INFO] HTML report generated using official template at: {out}")

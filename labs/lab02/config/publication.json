@@ -1,6 +1,8 @@
 {
   "selection_policy": "explicit_run_ids_only",
-  "selected_runs": {},
+  "selected_runs": {
+    "lab02": "lab02_v4"
+  },
   "published_subdir": "outputs/published",
   "sanitize_local_paths": true
 }

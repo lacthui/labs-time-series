@@ -1,0 +1,40 @@
+project:
+  name: lab02
+  domain: time-series
+  mode: monorepo
+data:
+  raw_dir: data/raw
+  processed_dir: data/processed
+  target_col: value
+  train_ratio: 0.7
+  val_ratio: 0.1
+  test_ratio: 0.2
+  split_strategy: chronological
+training:
+  seed: 42
+  deterministic: true
+  batch_size: 32
+  epochs: 50
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  early_stopping_patience: 10
+  device: auto
+outputs:
+  runs_dir: outputs/runs
+  published_dir: outputs/published
+  models_dir: models
+domain_params:
+  lab_train_ratio: 0.8
+  lab_test_ratio: 0.2
+  seasonal_period: 12
+  adf_alpha: 0.05
+  arima_d: 1
+  sarima_D: 1
+models:
+  arima_candidates:
+  - - 1
+    - 1
+    - 1
+  - - 2
+    - 1
+    - 1
