@@ -1,0 +1,135 @@
+{
+  "dataset": {
+    "name": "AirPassengers",
+    "n_obs": 144,
+    "start_date": "1949-01-01",
+    "end_date": "1960-12-01",
+    "index_type": "DatetimeIndex",
+    "dtype": "float64",
+    "non_null_count": 144,
+    "min": 104.0,
+    "max": 622.0,
+    "mean": 280.2986111111111,
+    "std": 119.9663169429432,
+    "head": [
+      {
+        "Month": "1949-01-01",
+        "Passengers": 112.0
+      },
+      {
+        "Month": "1949-02-01",
+        "Passengers": 118.0
+      },
+      {
+        "Month": "1949-03-01",
+        "Passengers": 132.0
+      },
+      {
+        "Month": "1949-04-01",
+        "Passengers": 129.0
+      },
+      {
+        "Month": "1949-05-01",
+        "Passengers": 121.0
+      },
+      {
+        "Month": "1949-06-01",
+        "Passengers": 135.0
+      }
+    ]
+  },
+  "autocorrelation": {
+    "nlags": 40,
+    "confidence_bound_95": 0.16333333333333333,
+    "significant_acf_count": 40,
+    "significant_pacf_lags": [
+      1,
+      2,
+      9,
+      10,
+      11,
+      13
+    ],
+    "strongest_acf_lag": 1,
+    "strongest_pacf_lag": 1,
+    "lag1_acf": 0.9480473407524915,
+    "lag12_acf": 0.7603950422625556
+  },
+  "white_noise": {
+    "n_obs": 1000,
+    "mean": -0.028891550995946837,
+    "std": 0.9892170876543358,
+    "confidence_bound_95": 0.061980642139300234,
+    "exceed_lags": [
+      1
+    ],
+    "exceed_count": 1,
+    "exceed_ratio": 0.025
+  },
+  "decomposition": {
+    "stl": {
+      "period": 12,
+      "trend_start": 122.55173778889524,
+      "trend_end": 500.7108125585105,
+      "seasonal_amplitude": 250.85761946609466,
+      "residual_mean": 0.27414228540366903,
+      "residual_std": 6.9164016563446244,
+      "residual_acf_exceed_ratio": 0.16666666666666666
+    },
+    "classical_multiplicative": {
+      "period": 12,
+      "residual_mean": 1.0003871177268413,
+      "residual_std": 0.03536583360118681,
+      "residual_acf_exceed_ratio": 0.625
+    }
+  },
+  "data_quality": {
+    "injected_missing": 8,
+    "missing_after_ffill": 0,
+    "missing_after_interpolate": 0,
+    "injected_outliers": 3,
+    "iqr_detected_count": 3,
+    "injected_missing_timestamps": [
+      "1950-01-01 00:00:00",
+      "1950-03-01 00:00:00",
+      "1951-06-01 00:00:00",
+      "1954-01-01 00:00:00",
+      "1956-06-01 00:00:00",
+      "1957-09-01 00:00:00",
+      "1958-12-01 00:00:00",
+      "1960-06-01 00:00:00"
+    ],
+    "injected_outlier_timestamps": [
+      "1955-05-01 00:00:00",
+      "1957-03-01 00:00:00",
+      "1960-08-01 00:00:00"
+    ]
+  },
+  "forecast_suitability": {
+    "is_suitable": true,
+    "reasons": [
+      "Strong trend and annual seasonality (period=12) verified via ACF/PACF and STL.",
+      "Non-white-noise structure with high autocorrelation at lag 1 and lag 12.",
+      "Clean 144 monthly observations; variance grows with level (multiplicative/log transform recommended)."
+    ]
+  },
+  "figures": {
+    "dist_summary": "00_dataset_distribution_summary.png",
+    "overview": "01_airpassengers_overview.png",
+    "acf_pacf": "02_acf_pacf_airpassengers.png",
+    "lag_scatter": "02b_lag_scatter_plot.png",
+    "white_noise_series": "03a_white_noise_series.png",
+    "white_noise_cmp": "03_white_noise_vs_airpassengers_acf.png",
+    "decomp_stl": "04_decomposition_stl.png",
+    "decomp_classical": "04b_decomposition_classical.png",
+    "residual_acf_cmp": "04c_residual_acf_comparison.png",
+    "missing_injected": "05a_missing_injected_check.png",
+    "imputation_cmp": "05b_missing_imputation_compare.png",
+    "outlier_methods": "05c_outlier_detection_methods.png",
+    "data_quality": "05_data_quality_missing_outliers.png",
+    "rolling_stats": "06_rolling_mean_std.png",
+    "seasonal_monthly": "07_seasonal_monthly_plot.png",
+    "heatmap": "08_seasonality_heatmap.png"
+  },
+  "run_id": "run_20261215T132728Z"
+}

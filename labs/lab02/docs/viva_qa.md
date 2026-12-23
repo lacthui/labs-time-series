@@ -10,7 +10,7 @@
 - **Trả lời chuẩn:**
   - $H_0$ (Null Hypothesis): Chuỗi thời gian có nghiệm đơn vị (unit root) -> **Không dừng**.
   - $H_1$ (Alternative): Chuỗi **dừng**.
-  - Nếu `p-value < 0.05` (hoặc `ADF Statistic < Critical Value 5%`), ta bác bỏ $H_0$ và kết luận chuỗi dừng. Trên tập Train `a10.csv`, chuỗi gốc có `ADF = 2.2309`, `p-value = 0.9989 > 0.05` -> Không dừng.
+  - Nếu `p-value < 0.05` (hoặc `ADF Statistic < Critical Value 5%`), ta bác bỏ $H_0$ và kết luận chuỗi dừng. Trên tập Train `a10.csv`, chuỗi gốc có `ADF = 2.2309`, `p-value = 0.9989 > 0.05` -> Không dừng; kiểm định chéo KPSS cho `stat = 1.8801`, `p = 0.01 < 0.05` -> cũng bác bỏ giả thuyết dừng.
 - [ ] **Tiêu chí tick `[x]`:** Nêu đúng $H_0$ là *có unit root (không dừng)* và ngưỡng bác bỏ `p-value < 0.05`.
 
 ---
@@ -18,7 +18,8 @@
 ### Câu 2. Tại sao sau khi sai phân bậc 1 (`d=1`) trên `a10.csv`, kiểm định ADF vẫn báo `p-value = 0.428` (chưa dừng)? Khi nào mới dừng?
 - **Trả lời chuẩn:**
   - Sai phân bậc 1 ($y_t - y_{t-1}$) chỉ loại bỏ được **xu hướng (trend)** tăng dần, nhưng chưa loại bỏ được **tính mùa vụ chu kỳ 12 tháng** rất mạnh của `a10.csv` (vẫn thấy gai ACF rõ ở lag 12, 24, 36).
-  - Khi kết hợp thêm sai phân mùa vụ `D = 1, s = 12` ($y'_t - y'_{t-12}$), ADF tụt mạnh xuống `-8.7879` (`p-value = 2.28e-14 < 0.05`) -> chuỗi đạt tính dừng hoàn toàn.
+  - Khi kết hợp thêm sai phân mùa vụ `D = 1, s = 12` ($y'_t - y'_{t-12}$), ADF tụt mạnh xuống `-8.7879` (`p-value = 2.28e-14 < 0.05`) và KPSS `stat = 0.0384`, `p = 0.10 >= 0.05` -> chuỗi đạt tính dừng hoàn toàn.
+  - Nếu log transform trước khi sai phân bậc 1 (`log_diff1`), ADF `-3.6595` (`p = 0.00472`) và KPSS `p = 0.10` cũng cho thấy chuỗi dừng, nhưng mô hình cuối vẫn dùng `SARIMA` với `D = 1, s = 12` để bắt mùa vụ.
 - [ ] **Tiêu chí tick `[x]`:** Giải thích được `d=1` chỉ khử trend, còn mùa vụ `s=12` vẫn làm chuỗi không dừng cho tới khi thêm `D=1`.
 
 ---
@@ -82,3 +83,22 @@
   - **Vì sao `a10.csv` không dùng `d = 2`:** Trên `a10.csv`, `d = 1` chưa dừng là do còn **tính mùa vụ chu kỳ 12 tháng**, nên giải pháp đúng là giữ `d = 1` và thêm **sai phân mùa vụ `D = 1, s = 12`**.
   - **Rủi ro quá sai phân (Over-differencing):** Nếu ép dùng `d = 2` không cần thiết sẽ làm tăng phương sai phần dư, xuất hiện tự tương quan âm giả ở lag 1 (`ACF(1) ~ -0.5`) và giảm độ chính xác dự báo.
 - [ ] **Tiêu chí tick `[x]`:** Nêu đúng điều kiện dùng `d = 2` (xu hướng bậc hai / gia tốc) và cảnh báo tác hại của *over-differencing*.
+
+---
+
+### Câu 10. KPSS khác ADF thế nào và vì sao cần chạy cả hai? Kết quả trên `a10.csv` ra sao?
+- **Trả lời chuẩn:**
+  - **ADF:** $H_0$ là chuỗi có nghiệm đơn vị (không dừng); bác bỏ khi `p < 0.05` để kết luận dừng.
+  - **KPSS:** $H_0$ là chuỗi dừng; bác bỏ khi `p < 0.05` để kết luận không dừng. Hai kiểm định có giả thuyết không đối lập nên dùng chéo để tránh kết luận phiến diện.
+  - Trên `a10.csv` (Train): `train_raw` ADF `p = 0.998907`, KPSS `p = 0.01` -> không dừng; `d=1` ADF `p = 0.427986`, KPSS `p = 0.10` -> ADF chưa dừng do còn mùa vụ; `d=1, D=1, s=12` ADF `p = 2.28e-14`, KPSS `p = 0.10` -> dừng mạnh.
+- [ ] **Tiêu chí tick `[x]`:** Nêu đúng hai chiều giả thuyết $H_0$ và đối chiếu được 4 dòng ADF/KPSS trên Train.
+
+---
+
+### Câu 11. Vì sao chọn STL thay vì Classical Decomposition, và xử lý outlier IQR trên Train thế nào?
+- **Trả lời chuẩn:**
+  - Trên Train `a10.csv`, `STL (robust=True)` có `resid_std = 0.4020`, `resid_mae = 0.2340`, `resid_acf12 = 0.1686`; `Classical Multiplicative` có `resid_std = 0.4152`, `resid_mae = 0.2947`, `resid_acf12 = 0.3677`; `Classical Additive` kém hơn (`resid_std = 0.5464`, `resid_acf12 = 0.5759`). STL lọc mùa vụ tốt hơn vì cho phép thành phần mùa vụ thích ứng theo thời gian.
+  - Quy tắc IQR trên Train (`k = 1.5`): `Q1 = 5.2596`, `Q3 = 11.1471`, `IQR = 5.8875`, biên trên `19.9783`; phát hiện `1` điểm `2005-01-01` (`20.7787`).
+  - Xử lý `kept_raw`: điểm này là đỉnh mùa vụ thật ở cuối chuỗi Train; cắt biên hoặc `ffill` sẽ làm lệch mức cuối chuỗi mà ARIMA/SARIMA dùng để dự báo.
+  - Lưu ý khi chọn mô hình: `AIC` của ARIMA và SARIMA khác bậc sai phân/số mẫu nên không so trực tiếp; ưu tiên MAE/RMSE/MAPE trên cùng tập Test và chẩn đoán phần dư.
+- [ ] **Tiêu chí tick `[x]`:** Nêu được số liệu STL vs Classical, ngưỡng IQR, quyết định `kept_raw` và lưu ý AIC.

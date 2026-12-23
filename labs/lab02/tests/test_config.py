@@ -13,6 +13,9 @@ def test_load_default_config() -> None:
     cfg = load_config(cfg_path)
     assert isinstance(cfg, AppConfig)
     assert round(cfg.data.train_ratio + cfg.data.val_ratio + cfg.data.test_ratio, 6) == 1.0
+    assert cfg.data.train_ratio == 0.8
+    assert cfg.data.val_ratio == 0.0
+    assert cfg.data.test_ratio == 0.2
     assert cfg.training.seed >= 0
 
 

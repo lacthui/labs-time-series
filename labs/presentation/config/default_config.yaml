@@ -1,0 +1,49 @@
+project:
+  name: lab04
+  domain: time-series
+  mode: monorepo
+data:
+  raw_dir: data/raw
+  processed_dir: data/processed
+  target_col: load
+  train_ratio: 0.70
+  val_ratio: 0.15
+  test_ratio: 0.15
+  split_strategy: chronological
+training:
+  seed: 42
+  deterministic: true
+  batch_size: 32
+  epochs: 50
+  learning_rate: 0.001
+  early_stopping_patience: 10
+  device: auto
+outputs:
+  runs_dir: outputs/runs
+  published_dir: outputs/published
+  models_dir: models
+domain_params:
+  feature_cols:
+    - load
+    - temperature
+    - humidity
+    - wind_speed
+  lookback: 24
+  horizon: 1
+  rolling_mean_window: 6
+  rolling_std_window: 24
+  traffic_horizons_steps: [3, 6, 12]
+models:
+  var:
+    maxlags: 24
+    ic: aic
+  xgboost:
+    n_estimators: 300
+    max_depth: 5
+    learning_rate: 0.05
+    early_stopping_rounds: 20
+  lstm:
+    hidden_sizes: [64, 32]
+    output_size: 1
+    loss: mse
+    optimizer: adam

@@ -10,14 +10,11 @@ PyYAML>=6.0
 pytest>=8.0
 packaging>=24.0
 
-# Data & ML / DL (Bo sung pin cu the theo domain du an)
-# numpy>=2.0
-# pandas>=2.2
-# scikit-learn>=1.5
-# torch>=2.0
-# optuna>=3.6
-# matplotlib>=3.8
-# seaborn>=0.13
+# Data & ML / DL (Lab 2: statsmodels + matplotlib)
+numpy>=2.0
+pandas>=2.2
+statsmodels>=0.14
+matplotlib>=3.8
 
 # Web / API / UI (Neu la SWE hoac Demo App)
 # fastapi>=0.115

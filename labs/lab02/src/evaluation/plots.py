@@ -72,23 +72,31 @@ def plot_acf_pacf_stationary(
     title_prefix: str,
     out_path: Path,
 ) -> None:
-    """Plot ACF and PACF stems with 95% confidence band."""
+    """Plot ACF/PACF stems: flat White Noise band and Bartlett funnel band for ACF."""
     acf_vals = acf_pacf_info["acf"]
     pacf_vals = acf_pacf_info["pacf"]
     bound = float(acf_pacf_info["conf_bound"])
+    bartlett_lower = acf_pacf_info.get("bartlett_lower")
+    bartlett_upper = acf_pacf_info.get("bartlett_upper")
     lags = np.arange(len(acf_vals))
 
-    fig, axes = plt.subplots(1, 2, figsize=(13, 4.8), dpi=150)
+    fig, axes = plt.subplots(1, 2, figsize=(13, 5.0), dpi=150)
     for ax, vals, name in [
         (axes[0], acf_vals, f"{title_prefix}: Hàm Tự tương quan (ACF)"),
         (axes[1], pacf_vals, f"{title_prefix}: Hàm Tự tương quan Riêng phần (PACF)"),
     ]:
         ax.stem(lags, vals, linefmt="#0F4C5C", markerfmt="o", basefmt=" ")
         ax.axhline(0.0, color="#1C1917", linewidth=1.0)
-        ax.axhspan(-bound, bound, color="#0F4C5C", alpha=0.14, label=f"Dải tin cậy 95% (+/-{bound})")
+        ax.axhspan(-bound, bound, color="#0F4C5C", alpha=0.14, label=f"Dải phẳng White Noise 95% (+/-{bound})")
+        if ax is axes[0] and bartlett_lower is not None and bartlett_upper is not None:
+            bl = np.asarray(bartlett_lower, dtype="float64")
+            bu = np.asarray(bartlett_upper, dtype="float64")
+            ax.fill_between(lags, bl, bu, color="#D95D39", alpha=0.10, label="Dải Bartlett 95% (dải phễu)")
+            ax.plot(lags, bu, color="#D95D39", linestyle="--", linewidth=1.1)
+            ax.plot(lags, bl, color="#D95D39", linestyle="--", linewidth=1.1)
         _style_ax(ax, name, "Độ trễ (Lag)", "Hệ số tương quan")
         ax.set_ylim(-1.05, 1.05)
-        ax.legend(loc="upper right", fontsize=9)
+        ax.legend(loc="upper right", fontsize=8)
 
     plt.tight_layout()
     plt.savefig(out_path, dpi=150)
@@ -234,6 +242,33 @@ def plot_stl_decomposition(train: pd.Series, out_path: Path) -> None:
         ax.set_title(title, fontsize=11, fontweight="bold", loc="left")
         ax.grid(True, linestyle="--", alpha=0.35)
     axes[-1].set_xlabel("Thời gian", fontsize=11)
+    plt.tight_layout()
+    plt.savefig(out_path, dpi=150)
+    plt.close(fig)
+
+
+def plot_stl_vs_classical(comparison: Dict[str, object], out_path: Path) -> None:
+    """Plot STL vs Classical multiplicative decomposition on Train."""
+    series = comparison["series"]
+    stl_stats = comparison["stl"]
+    cl_stats = comparison["classical_multiplicative"]
+    stl_seas = pd.Series(series["stl_seasonal"])
+    cl_seas = pd.Series(series["classical_seasonal"])
+    stl_res = pd.Series(series["stl_resid"])
+    cl_res = pd.Series(series["classical_mul_resid"])
+
+    fig, axes = plt.subplots(2, 1, figsize=(13, 7.5), dpi=150)
+    axes[0].plot(stl_seas.index, stl_seas.values, color="#0F4C5C", linewidth=1.5, label="STL Seasonal (robust=True)")
+    axes[0].plot(cl_seas.index, cl_seas.values, color="#D95D39", linewidth=1.2, linestyle="--", label="Classical Multiplicative Seasonal")
+    _style_ax(axes[0], "So sánh Thành phần Mùa vụ: STL vs Classical Multiplicative", "Thời gian", "Thành phần mùa vụ")
+    axes[0].legend(loc="upper left", fontsize=9)
+
+    axes[1].plot(stl_res.index, stl_res.values, color="#0F4C5C", linewidth=1.3, label=f"STL Residual (Std={stl_stats['resid_std']}, ACF12={stl_stats['resid_acf12']})")
+    axes[1].plot(cl_res.index, cl_res.values, color="#D95D39", linewidth=1.1, alpha=0.85, label=f"Classical Multiplicative Residual (Std={cl_stats['resid_std']}, ACF12={cl_stats['resid_acf12']})")
+    axes[1].axhline(0.0, color="#1C1917", linestyle="--", linewidth=1.0)
+    _style_ax(axes[1], "So sánh Phần dư (đơn vị gốc): STL lọc sạch mùa vụ tốt hơn", "Thời gian", "Phần dư")
+    axes[1].legend(loc="upper left", fontsize=8)
+
     plt.tight_layout()
     plt.savefig(out_path, dpi=150)
     plt.close(fig)

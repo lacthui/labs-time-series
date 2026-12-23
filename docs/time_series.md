@@ -65,9 +65,13 @@ Mỗi bước đều tích hợp đầy đủ **Nội dung chi tiết** và **Ph
 *   **Phân tích tự tương quan (ACF & PACF):**
     *   **Hàm tự tương quan toàn phần (ACF):** Đo lường mức độ tương quan tuyến tính giữa $y_t$ và $y_{t-k}$ qua tất cả các bước trung gian.
     *   **Hàm tự tương quan riêng phần (PACF):** Đo lường mối liên hệ trực tiếp giữa $y_t$ và $y_{t-k}$ sau khi đã loại trừ ảnh hưởng của các bước trễ ở giữa.
-*   **Phân tích hiệu ứng lịch (Calendar Effects) qua Biểu đồ hộp (Boxplots):**
+*   **Phân tích hiệu ứng lịch (Calendar Effects) qua Biểu đồ hộp (Boxplots), Seasonal Plot & Heatmap:**
     *   **Day-of-Week Effect:** Khảo sát phân phối lợi suất từ Thứ 2 đến Thứ 6 để kiểm tra hiệu ứng đầu tuần/cuối tuần.
-    *   **Monthly Effect:** Khảo sát phân phối lợi suất từ Tháng 1 đến Tháng 12 để kiểm tra hiệu ứng tháng Giêng hoặc mùa công bố báo cáo kết quả kinh doanh.
+    *   **Monthly Effect & Seasonality Heatmap:** Dùng **Seasonal Plot theo tháng** (xếp chồng các năm theo trục tháng 1..12) và **Heatmap Mùa vụ (`Tháng x Năm`)** có hiển thị giá trị từng ô để nhận diện nhanh đỉnh/đáy mùa vụ ổn định (ví dụ tháng 7–8 cao nhất) và xu hướng tăng dần qua các năm.
+*   **Chuẩn hóa kiểm định ACF (Dải phẳng White Noise vs Dải phễu Bartlett) & So sánh STL vs Classical:**
+    *   **Dải phẳng White Noise (`bartlett_confint=False`, $\pm 1.96/\sqrt{N}$):** Dùng để kiểm định giả thuyết White Noise trên chuỗi gốc hoặc trên `Residual` sau phân rã/dự báo.
+    *   **Dải phễu Bartlett (`bartlett_confint=True`):** Cộng dồn bình phương ACF các lag trước ($\pm 1.96\sqrt{(1+2\sum_{i=1}^{k-1}\hat{\rho}_i^2)/N}$), dùng khi xác định bậc cắt cụt $q$ của mô hình `MA(q)`.
+    *   **STL vs Classical Multiplicative:** Khi biên độ mùa vụ phình to theo Trend, `STL (robust=True)` cho phép sóng mùa vụ thích ứng theo thời gian nên lọc sạch `Residual` tốt hơn `Classical` (vốn ép 12 hệ số mùa vụ cố định mọi năm).
 *   **Phân tích cụm biến động (Volatility Clustering) & Phần dư:** Hiện tượng các phiên biến động mạnh thường tụ tập thành cụm theo thời gian (đặc tính ARCH/GARCH).
 
 ### Phân tích 5W1H:
@@ -108,6 +112,7 @@ Mỗi bước đều tích hợp đầy đủ **Nội dung chi tiết** và **Ph
 *   **Nhận diện ngoại lệ tài chính:** Phân biệt giữa các cú sốc thị trường thực tế (Black Swan, công bố kết quả kinh doanh) và lỗi nhập liệu (giá âm, $Low > High$).
 *   **Phương pháp giới hạn biên (Winsorization/Capping):** Giới hạn biên trên/dưới dựa trên phân vị $99\%$ và $1\%$ của riêng tập Train để tránh làm mất mát tính liên tục của chuỗi thời gian.
 *   **Biến đổi nén phân phối (Log Transformation):** Sử dụng Log Return để nén tự nhiên các bước nhảy giá lớn, đưa phân phối về gần dạng đối xứng.
+*   **Thứ tự chuẩn khi vừa có Outliers vừa có Missing (IQR-First Protocol):** Khi chuỗi thô chứa đồng thời giá trị thiếu (`NaN`) và điểm ngoại lai (`Outliers`), cần **phát hiện outlier bằng IQR (`[Q1 - 1.5*IQR, Q3 + 1.5*IQR]`) TRƯỚC** (tính trên tập không null `.dropna()`), đưa các điểm ngoại lai về `NaN` rồi mới thực hiện `ffill` hoặc `interpolate`. Làm ngược lại sẽ khiến `ffill` nhân bản giá trị ngoại lai hoặc `interpolate` kéo lệch đường nội suy theo điểm gai.
 *   **QUY TẮC SỐNG CÒN: Anti-Data Leakage Protocol (Phòng chống Rò rỉ Dữ liệu):**
     *   **Bắt buộc dùng `shift(1)`:** Mọi phép tính Rolling Window hoặc Lag tại thời điểm $t$ phải được dịch chuyển về quá khứ tối thiểu 1 bước, đảm bảo giá trị tại ngày $t$ hoàn toàn không tham gia vào quá trình tính đặc trưng của ngày $t$:
         ```python

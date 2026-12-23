@@ -1,0 +1,6 @@
+{
+  "selection_policy": "explicit_run_ids_only",
+  "selected_runs": {},
+  "published_subdir": "outputs/published",
+  "sanitize_local_paths": true
+}

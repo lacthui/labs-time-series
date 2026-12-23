@@ -1,0 +1,36 @@
+project:
+  name: lab01
+  domain: time-series
+  mode: monorepo
+data:
+  raw_dir: data/raw
+  processed_dir: data/processed
+  target_col: Passengers
+  train_ratio: 0.7
+  val_ratio: 0.15
+  test_ratio: 0.15
+  split_strategy: chronological
+training:
+  seed: 42
+  deterministic: true
+  batch_size: 32
+  epochs: 50
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  early_stopping_patience: 10
+  device: auto
+outputs:
+  runs_dir: outputs/runs
+  published_dir: outputs/published
+  models_dir: models
+domain_params:
+  max_lags: 40
+  rolling_window: 12
+  seasonal_period: 12
+  white_noise_n: 1000
+  confidence_alpha: 0.05
+  zscore_threshold: 3.0
+  iqr_multiplier: 1.5
+  missing_inject_count: 8
+  outlier_inject_count: 3
+models: {}

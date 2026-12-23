@@ -66,8 +66,8 @@ def validate_config(cfg: AppConfig) -> None:
         raise ConfigError(f"project.mode must be 'single' or 'monorepo', got {cfg.project.mode!r}")
 
     d = cfg.data
-    if d.train_ratio <= 0 or d.val_ratio <= 0 or d.test_ratio <= 0:
-        raise ConfigError("Split ratios (train, val, test) must all be strictly positive.")
+    if d.train_ratio <= 0 or d.val_ratio < 0 or d.test_ratio <= 0:
+        raise ConfigError("Split ratios must have train > 0, val >= 0, test > 0.")
     total_ratio = round(d.train_ratio + d.val_ratio + d.test_ratio, 6)
     if total_ratio != 1.0:
         raise ConfigError(f"Split ratios must sum to 1.0, got {total_ratio}")

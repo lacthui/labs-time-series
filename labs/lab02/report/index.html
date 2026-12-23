@@ -88,8 +88,8 @@
             <span class="badge">Python &gt;=3.10</span>
             <span class="badge">statsmodels + matplotlib</span>
             <span class="badge">a10.csv (204 thang: 1991-07 -&gt; 2008-06)</span>
-            <span class="badge badge-success">PyTest Verified (12/12)</span>
-            <span class="badge badge-info">SARIMA RMSE = 1.9453 | MAPE = 8.69%</span>
+            <span class="badge badge-success">PyTest Verified (15/15)</span>
+            <span class="badge badge-info">SARIMA(1, 1, 1)x(1, 1, 1, 12) RMSE = 1.9453 | MAPE = 8.6948%</span>
         </div>
     </header>
 
@@ -136,8 +136,15 @@
         
         <tr>
             <td><strong>Chronological Split (Anti-Leakage)</strong></td>
-            <td>Khong shuffle, Train &lt; Test</td>
-            <td>Train 1991-07-01..2005-01-01 | Test 2005-02-01..2008-06-01</td>
+            <td>80/20 theo de Lab 2, khong shuffle (waiver 70/15/15)</td>
+            <td>Train 1991-07-01..2005-01-01 (163) | Test 2005-02-01..2008-06-01 (41)</td>
+            <td style="text-align: center;"><span class="badge badge-success">PASSED</span></td>
+        </tr>
+        
+        <tr>
+            <td><strong>Kiem tra Outlier IQR tren Train</strong></td>
+            <td>Phat hien va ghi ro cach xu ly</td>
+            <td>1 diem (2005-01-01, gia tri [20.7787]) -&gt; kept_raw</td>
             <td style="text-align: center;"><span class="badge badge-success">PASSED</span></td>
         </tr>
         
@@ -222,7 +229,7 @@
                 <span class="image-card-title">1.2 Phan phoi Gia tri (Histogram + KDE) &amp; Boxplot (Train)</span>
                 <span class="code-pill">DISTRIBUTION</span>
             </div>
-            <p class="image-card-takeaway">Phan phoi lech phai do doanh so tang deu qua cac nam.</p>
+            <p class="image-card-takeaway">Phan phoi lech phai; kiem tra IQR phat hien 1 diem ngoai lai (2005-01-01) tai dinh mua vu cuoi chuoi Train.</p>
             <div class="image-card-footer">
                 <span>Train=163</span><span>docs/eda.md</span>
             </div>
@@ -279,6 +286,24 @@
             <p class="image-card-takeaway">Tuong quan tuyen tinh rat manh tai ca Lag 1 va Lag 12.</p>
             <div class="image-card-footer">
                 <span>docs/time_series.md</span>
+            </div>
+        </figcaption>
+
+    </figure>
+    </div><div style="margin-bottom: 1.5rem;">
+    <figure class="image-card">
+        <div class="image-card-img-wrap" onclick="openModal(this)">
+            <img src="../outputs/published/lab02/plots/01f_a10_stl_vs_classical.png" alt="1.6 So sanh STL vs Classical Multiplicative (Train)" loading="lazy">
+            <span class="zoom-hint">Phong to [Zoom] &nearr;</span>
+        </div>
+        <figcaption class="image-card-caption">
+            <div class="image-card-header">
+                <span class="image-card-title">1.6 So sanh STL vs Classical Multiplicative (Train)</span>
+                <span class="code-pill">DECOMPOSITION</span>
+            </div>
+            <p class="image-card-takeaway">STL resid std=0.402 thap hon Classical (0.4152); ACF12=0.1686 vs 0.3677.</p>
+            <div class="image-card-footer">
+                <span>period=12</span><span>docs/time_series.md</span>
             </div>
         </figcaption>
 
@@ -356,9 +381,9 @@
                 <span class="image-card-title">2.4 ACF &amp; PACF sau sai phan d=1</span>
                 <span class="code-pill">ACF/PACF</span>
             </div>
-            <p class="image-card-takeaway">Gai vuot nguong tai lag 1, 2 va boi so 12 (12, 24, 36) -> De xuat ARIMA(1,1,1), ARIMA(2,1,1) va SARIMA.</p>
+            <p class="image-card-takeaway">Gai vuot nguong tai lag 1 va boi so 12 (12, 24, 36). Dai phang dung kiem dinh White Noise; dai Bartlett (pheu) dung de xac dinh q cua MA(q).</p>
             <div class="image-card-footer">
-                <span>nlags=36</span>
+                <span>nlags=36</span><span>Bartlett + flat band</span>
             </div>
         </figcaption>
 
@@ -374,9 +399,9 @@
                 <span class="image-card-title">2.5 ACF &amp; PACF sau sai phan d=1, D=1, s=12</span>
                 <span class="code-pill">STATIONARY</span>
             </div>
-            <p class="image-card-takeaway">Cac gai mua vu tai lag 24, 36 bi triet tieu hoan toan.</p>
+            <p class="image-card-takeaway">ADF/KPSS da dat dung; ACF van con gai tai mot so lag (flat: [1, 3, 4, 7, 23, 24, 26, 27]).</p>
             <div class="image-card-footer">
-                <span>d=1, D=1, s=12</span>
+                <span>d=1</span><span>D=1</span><span>s=12</span>
             </div>
         </figcaption>
 
@@ -454,7 +479,7 @@
                 <span class="image-card-title">3.4 So sanh AIC, BIC, MAE &amp; RMSE giua 3 Mo hinh</span>
                 <span class="code-pill">METRICS</span>
             </div>
-            <p class="image-card-takeaway">SARIMA giam hon 50% sai so RMSE va giam AIC tu 582.47 xuong 231.11.</p>
+            <p class="image-card-takeaway">SARIMA giam RMSE tu 4.6243 xuong 1.9453 va AIC tu 582.47 xuong 231.11; AIC khac bac sai phan nen khong so truc tiep, uu tien MAE/RMSE/MAPE tren Test.</p>
             <div class="image-card-footer">
                 <span>AIC/BIC/RMSE</span>
             </div>
