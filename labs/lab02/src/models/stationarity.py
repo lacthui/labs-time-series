@@ -65,15 +65,30 @@ def apply_differencing(
     return out.dropna()
 
 
-def compute_acf_pacf_values(series: pd.Series, nlags: int = 36) -> Dict[str, object]:
-    """Compute ACF, PACF, 95% confidence bound, and significant lag indices."""
+def compute_acf_pacf_values(series: pd.Series, nlags: int = 36, alpha: float = 0.05) -> Dict[str, object]:
+    """Compute ACF/PACF with flat White Noise band and Bartlett funnel band for ACF."""
     clean = series.dropna().astype("float64")
     max_lags = min(nlags, max(1, len(clean) // 2 - 1))
-    acf_vals = acf(clean, nlags=max_lags, fft=False)
+    acf_result = acf(clean, nlags=max_lags, fft=False, alpha=alpha, bartlett_confint=True)
+    if isinstance(acf_result, tuple):
+        acf_vals, bartlett_ci = acf_result[0], np.asarray(acf_result[1], dtype="float64")
+    else:
+        acf_vals = acf_result
+        bartlett_ci = None
     pacf_vals = pacf(clean, nlags=max_lags, method="ywm")
     conf_bound = float(1.96 / np.sqrt(len(clean)))
 
+    if bartlett_ci is None or len(bartlett_ci) != len(acf_vals):
+        bartlett_lower = np.full(len(acf_vals), -conf_bound)
+        bartlett_upper = np.full(len(acf_vals), conf_bound)
+    else:
+        bartlett_lower = bartlett_ci[:, 0]
+        bartlett_upper = bartlett_ci[:, 1]
+
     sig_acf = [int(i) for i in range(1, len(acf_vals)) if abs(acf_vals[i]) > conf_bound]
+    sig_acf_bartlett = [
+        int(i) for i in range(1, len(acf_vals)) if abs(acf_vals[i]) > float(bartlett_upper[i])
+    ]
     sig_pacf = [int(i) for i in range(1, len(pacf_vals)) if abs(pacf_vals[i]) > conf_bound]
 
     return {
@@ -81,6 +96,9 @@ def compute_acf_pacf_values(series: pd.Series, nlags: int = 36) -> Dict[str, obj
         "conf_bound": round(conf_bound, 4),
         "acf": acf_vals,
         "pacf": pacf_vals,
+        "bartlett_lower": bartlett_lower,
+        "bartlett_upper": bartlett_upper,
         "sig_acf_lags": sig_acf,
+        "sig_acf_bartlett_lags": sig_acf_bartlett,
         "sig_pacf_lags": sig_pacf,
     }

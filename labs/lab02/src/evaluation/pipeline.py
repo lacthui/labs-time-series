@@ -6,6 +6,7 @@ from typing import Any, Dict
 
 from src.datasets.loader import (
     chronological_train_test_split,
+    detect_iqr_outliers,
     inspect_series_summary,
     load_retail_sales_a10,
 )
@@ -21,9 +22,11 @@ from src.evaluation.plots import (
     plot_seasonal_and_heatmap,
     plot_seasonal_diff_comparison,
     plot_stl_decomposition,
+    plot_stl_vs_classical,
     plot_train_test_forecasts,
 )
 from src.models.arima_sarima import fit_evaluate_arima, fit_evaluate_sarima
+from src.models.decomposition import compare_stl_vs_classical
 from src.models.stationarity import (
     apply_differencing,
     apply_log_transform,
@@ -47,11 +50,36 @@ def run_lab02_pipeline(lab_root: Path, run_id: str = "") -> Dict[str, Any]:
     plots_dir = ctx.plots_dir
     metrics_dir = ctx.metrics_dir
 
-    # 1. Load data & Chronological split 80/20
+    # 1. Load data & Chronological split ratio from config (80/20 for Lab 2 brief)
     cache_csv = lab_root / "outputs" / "cache" / "a10.csv"
     series = load_retail_sales_a10(cache_path=cache_csv)
     eda_summary = inspect_series_summary(series)
-    train, test, split_meta = chronological_train_test_split(series, train_ratio=0.8)
+    train_ratio = float(cfg.data.train_ratio)
+    test_ratio = float(cfg.data.test_ratio)
+    seasonal_period = int(cfg.domain_params.get("seasonal_period", 12))
+    iqr_multiplier = float(cfg.domain_params.get("iqr_multiplier", 1.5))
+    train, test, split_meta = chronological_train_test_split(series, train_ratio=train_ratio)
+    split_meta = {
+        **split_meta,
+        "train_ratio_config": train_ratio,
+        "val_ratio_config": float(cfg.data.val_ratio),
+        "test_ratio_config": test_ratio,
+    }
+
+    # 1b. IQR outlier check on Train (docs/time_series.md Step 2)
+    outlier_info = detect_iqr_outliers(train, multiplier=iqr_multiplier)
+    if outlier_info["count"] == 0:
+        outlier_info["treatment"] = "none"
+        outlier_info["reason"] = "No IQR outliers detected on Train."
+    else:
+        outlier_info["treatment"] = "kept_raw"
+        outlier_info["reason"] = (
+            "Outlier point(s) on Train are legitimate seasonal peak(s) at the end of the series; "
+            "capping/ffill would bias the latest level used by ARIMA/SARIMA, so no rows are dropped or modified."
+        )
+
+    # 1c. STL vs Classical decomposition comparison on Train (docs/time_series.md Step 3)
+    decomposition_comparison = compare_stl_vs_classical(train, period=seasonal_period)
 
     # 2. ADF & KPSS on raw train series + Differencing d=1 + Log transform
     adf_raw = {**run_adf_test(train, name="train_raw"), **run_kpss_test(train, name="train_raw")}
@@ -63,13 +91,13 @@ def run_lab02_pipeline(lab_root: Path, run_id: str = "") -> Dict[str, Any]:
     adf_log_diff1 = {**run_adf_test(log_diff1, name="log_diff1"), **run_kpss_test(log_diff1, name="log_diff1")}
 
     # 3. Seasonal + regular differencing (d=1, D=1, s=12) for SARIMA insight
-    train_diff_seasonal = apply_differencing(train, d=1, D=1, s=12)
+    train_diff_seasonal = apply_differencing(train, d=1, D=1, s=seasonal_period)
     adf_diff_seasonal = {
         **run_adf_test(train_diff_seasonal, name="train_diff1_seasonal12"),
         **run_kpss_test(train_diff_seasonal, name="train_diff1_seasonal12"),
     }
 
-    # 4. ACF & PACF on stationary differenced train series
+    # 4. ACF & PACF on stationary differenced train series (flat + Bartlett bands)
     acf_pacf_diff1 = compute_acf_pacf_values(train_diff1, nlags=36)
     acf_pacf_seas = compute_acf_pacf_values(train_diff_seasonal, nlags=36)
 
@@ -88,6 +116,7 @@ def run_lab02_pipeline(lab_root: Path, run_id: str = "") -> Dict[str, Any]:
     plot_seasonal_and_heatmap(train, plots_dir / "01c_a10_seasonal_heatmap.png")
     plot_stl_decomposition(train, plots_dir / "01d_a10_decomposition_stl.png")
     plot_lag_scatter(train, plots_dir / "01e_a10_lag_scatter.png")
+    plot_stl_vs_classical(decomposition_comparison, plots_dir / "01f_a10_stl_vs_classical.png")
     plot_differencing_and_adf(train, train_diff1, adf_raw, adf_diff1, plots_dir / "02_a10_diff1_adf.png")
     plot_seasonal_diff_comparison(
         train_diff1, train_diff_seasonal, adf_diff1, adf_diff_seasonal, plots_dir / "02b_a10_diff_seasonal_adf.png"
@@ -123,11 +152,23 @@ def run_lab02_pipeline(lab_root: Path, run_id: str = "") -> Dict[str, Any]:
     ]
     plot_model_metrics_comparison(model_rows, plots_dir / "06b_a10_model_metrics_compare.png")
 
+    decomposition_summary = {
+        key: value
+        for key, value in decomposition_comparison.items()
+        if key != "series"
+    }
+
     summary = {
         "run_id": actual_run_id,
         "dataset": "Monthly Retail Sales (a10.csv)",
+        "split_policy": {
+            "ratio": f"{int(round(train_ratio * 100))}/{int(round(test_ratio * 100))}",
+            "waiver": "Lab 2 brief requires 80/20; docs/time_series.md default 70/15/15 is waived in DEFINE.md.",
+        },
         "eda": eda_summary,
         "split": split_meta,
+        "outliers_iqr_train": outlier_info,
+        "decomposition_comparison": decomposition_summary,
         "adf_raw": adf_raw,
         "adf_diff1": adf_diff1,
         "adf_log_diff1": adf_log_diff1,
@@ -135,7 +176,18 @@ def run_lab02_pipeline(lab_root: Path, run_id: str = "") -> Dict[str, Any]:
         "acf_pacf_diff1_summary": {
             "conf_bound": acf_pacf_diff1["conf_bound"],
             "sig_acf_lags": acf_pacf_diff1["sig_acf_lags"][:12],
+            "sig_acf_bartlett_lags": acf_pacf_diff1["sig_acf_bartlett_lags"][:12],
             "sig_pacf_lags": acf_pacf_diff1["sig_pacf_lags"][:12],
+            "bartlett_ci_lag12": [
+                round(float(acf_pacf_diff1["bartlett_lower"][12]), 4),
+                round(float(acf_pacf_diff1["bartlett_upper"][12]), 4),
+            ],
+        },
+        "acf_pacf_seasonal_summary": {
+            "conf_bound": acf_pacf_seas["conf_bound"],
+            "sig_acf_lags": acf_pacf_seas["sig_acf_lags"][:12],
+            "sig_acf_bartlett_lags": acf_pacf_seas["sig_acf_bartlett_lags"][:12],
+            "sig_pacf_lags": acf_pacf_seas["sig_pacf_lags"][:12],
         },
         "models": model_rows,
     }

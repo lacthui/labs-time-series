@@ -1,24 +1,24 @@
 {
-  "timestamp_utc": "2026-12-18T13:42:17.619767+00:00",
-  "python_version": "3.13.15 (tags/v3.13.15:4061bc4, Aug  5 2026, 13:05:39) [MSC v.1944 64 bit (AMD64)]",
+  "timestamp_utc": "2026-12-23T03:39:01.368813+00:00",
+  "python_version": "3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]",
   "platform": "Windows-11-10.0.26300-SP0",
-  "processor": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+  "processor": "AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD",
   "os_name": "nt",
   "gpu": {
     "cuda_available": false
   },
   "packages": {
     "yaml": "6.0.3",
-    "pytest": "9.1.1",
-    "packaging": "26.3",
-    "numpy": "2.5.5",
-    "pandas": "3.0.5",
-    "sklearn": "1.9.1",
-    "torch": "2.14.0+cpu",
-    "optuna": "4.9.0",
-    "matplotlib": "3.11.2",
-    "fastapi": "not_installed",
-    "streamlit": "1.67.0"
+    "pytest": "9.0.3",
+    "packaging": "26.0",
+    "numpy": "2.4.4",
+    "pandas": "3.0.2",
+    "sklearn": "1.8.0",
+    "torch": "2.11.0+cpu",
+    "optuna": "not_installed",
+    "matplotlib": "3.10.8",
+    "fastapi": "0.135.3",
+    "streamlit": "1.57.0"
   },
-  "git_commit": "55a18193ea4e6adb01ebe1999bd253fdf64580f9"
+  "git_commit": "a3b59d285d2340d650b38924397d6474efc1fdc6ff126fb6c2d02f592b9fb1eb"
 }

@@ -1,118 +1,124 @@
 {
-  "generated_at_utc": "2026-12-18T13:42:22.753757+00:00",
+  "generated_at_utc": "2026-12-23T03:39:22.632525+00:00",
   "selection_policy": "explicit_run_ids_only",
   "selected_runs": {
-    "lab02": "lab02_v4"
+    "lab02": "lab02_v5"
   },
-  "file_count": 18,
+  "file_count": 19,
   "files": [
     {
       "alias": "lab02",
-      "run_id": "lab02_v4",
+      "run_id": "lab02_v5",
       "path": "outputs/published/lab02/config.yaml",
-      "sha256": "5ef6c56d2bd6a7bb434074ac89a56c3a89532758eccef5e559cad4c8070585ba"
+      "sha256": "a714b8ccf4c62971ee636b4f4fabf306bc9bcd45b8414d852f9bdfb2a17b6ee0"
     },
     {
       "alias": "lab02",
-      "run_id": "lab02_v4",
+      "run_id": "lab02_v5",
       "path": "outputs/published/lab02/environment_snapshot.json",
-      "sha256": "a20ff4e4306d17f3a1b1831e88d68787432ff93d9b87249883189fd47f5a9359"
+      "sha256": "12999f5d291022dddd0f0adb458e36214b4dcb58fcda038718ac3f46ae4b0967"
     },
     {
       "alias": "lab02",
-      "run_id": "lab02_v4",
+      "run_id": "lab02_v5",
       "path": "outputs/published/lab02/provenance.json",
-      "sha256": "c1629fbebff115a477b5d05a73eaaa874dba824ab0df25b34d2767903c1b7470"
+      "sha256": "af92cbeec54d3afbebccc853202946e5127ad7df8cd33149fde64dbaa466c796"
     },
     {
       "alias": "lab02",
-      "run_id": "lab02_v4",
+      "run_id": "lab02_v5",
       "path": "outputs/published/lab02/plots/01_a10_overview.png",
-      "sha256": "fccebc6e0b3958320859c087d1c66437becf82a1002ddf7cf44ed9607e794595"
+      "sha256": "43ed9cab4f4756ba9f82a6a3258eb2e166c02f0d67faefdbe54f4af18798cdf5"
     },
     {
       "alias": "lab02",
-      "run_id": "lab02_v4",
+      "run_id": "lab02_v5",
       "path": "outputs/published/lab02/plots/01b_a10_distribution_boxplot.png",
-      "sha256": "75a7fd44c246e895ea59367ae9348027f5b1732818ee37c0aaa55bcb1a0e32a2"
+      "sha256": "474d787f4f50550adf00c2a3e58574756f88c8d29875492c9d37b452f17b1dbb"
     },
     {
       "alias": "lab02",
-      "run_id": "lab02_v4",
+      "run_id": "lab02_v5",
       "path": "outputs/published/lab02/plots/01c_a10_seasonal_heatmap.png",
-      "sha256": "2e03f9f69276330c2205825ba52aee594e58f5c051c73969e7494a00715b76af"
+      "sha256": "e02f17c8c01081af6b2b0fc9339f3a234818a3c21758f07508caf26c1e90617d"
     },
     {
       "alias": "lab02",
-      "run_id": "lab02_v4",
+      "run_id": "lab02_v5",
       "path": "outputs/published/lab02/plots/01d_a10_decomposition_stl.png",
-      "sha256": "fbb46c47073fa45f43451ddcb89957be919bcaeffba7cfee85701e3a264d8f3a"
+      "sha256": "f5ed8ef339460969cc8e18f9ccddb755d43fde6065f2d7329cd9d1b683129d8b"
     },
     {
       "alias": "lab02",
-      "run_id": "lab02_v4",
+      "run_id": "lab02_v5",
       "path": "outputs/published/lab02/plots/01e_a10_lag_scatter.png",
-      "sha256": "f9ee382cf1690f2da9938aeca63c6bd3c06977ce433ee2d0138e9f891c53e501"
+      "sha256": "62526df0590f33e3a40997753dab6dc1113244ef2aee72149fdac3e21b9a37b7"
     },
     {
       "alias": "lab02",
-      "run_id": "lab02_v4",
+      "run_id": "lab02_v5",
+      "path": "outputs/published/lab02/plots/01f_a10_stl_vs_classical.png",
+      "sha256": "e6117fc80427c1de8e34a91ffc45d64188d152383099c44d991b7956e6b487e9"
+    },
+    {
+      "alias": "lab02",
+      "run_id": "lab02_v5",
       "path": "outputs/published/lab02/plots/02_a10_diff1_adf.png",
-      "sha256": "20b48a78274888c247c083cba8e607dd484a40bbc3147a4e55068bc15762aada"
+      "sha256": "91348aa15966582e4cda0f666bf15685532cce38359883eb0738028b02296004"
     },
     {
       "alias": "lab02",
-      "run_id": "lab02_v4",
+      "run_id": "lab02_v5",
       "path": "outputs/published/lab02/plots/02b_a10_diff_seasonal_adf.png",
-      "sha256": "bb6cd4a73428c1edb46dd7abd6381a124f2b4743f121bf243604a8df3153ec72"
+      "sha256": "8fcc5e29f306d56de74654bf642be4ffef5d0c9dcb95a679c8d6e3f39f838ca4"
     },
     {
       "alias": "lab02",
-      "run_id": "lab02_v4",
+      "run_id": "lab02_v5",
       "path": "outputs/published/lab02/plots/02c_a10_log_stabilization.png",
-      "sha256": "e45fdef144669d8792016c5f8db00ab86374832066b8f1979b156b241fde9ad5"
+      "sha256": "9d941664fc9112596b3d15d47d6963add8e1a84732fb1e6c32d47836a0845789"
     },
     {
       "alias": "lab02",
-      "run_id": "lab02_v4",
+      "run_id": "lab02_v5",
       "path": "outputs/published/lab02/plots/03_a10_acf_pacf_diff1.png",
-      "sha256": "05fdc3b8b322a8a6b5768b528a959b77b4db845ada82bd02c5bb095524bdb728"
+      "sha256": "210134f6781f6b95dc7b0a872c912e17c79055cf39745f03b07c6b8e74d098f5"
     },
     {
       "alias": "lab02",
-      "run_id": "lab02_v4",
+      "run_id": "lab02_v5",
       "path": "outputs/published/lab02/plots/04_a10_acf_pacf_seasonal.png",
-      "sha256": "f525be9c3c81d666145474f428a90fc1a03896fc33d18e97265a12b72e53aecb"
+      "sha256": "84190486d502c8c77fc1588ed4f062246857ca435d869ba8c7fe5e6b7ffd7b27"
     },
     {
       "alias": "lab02",
-      "run_id": "lab02_v4",
+      "run_id": "lab02_v5",
       "path": "outputs/published/lab02/plots/05_a10_arima_residuals.png",
-      "sha256": "137ff5f74ccb14e8122db8e5bd3912326aed11bb661cc8da5d9b9c78d6fa2ec4"
+      "sha256": "468dfe08555abed4db8fa6ce20740dd1c47e4c62c31d69d732e215e8d8f69bab"
     },
     {
       "alias": "lab02",
-      "run_id": "lab02_v4",
+      "run_id": "lab02_v5",
       "path": "outputs/published/lab02/plots/05b_a10_sarima_residuals.png",
-      "sha256": "3787c60dcce855f59b8933018e811db925611a61fb599f6723a8c61426efd760"
+      "sha256": "a3270027e0a1f8f26135c241714d6caad3d9ceed4dd6fc91446907c9c8846800"
     },
     {
       "alias": "lab02",
-      "run_id": "lab02_v4",
+      "run_id": "lab02_v5",
       "path": "outputs/published/lab02/plots/06_a10_forecasts_compare.png",
-      "sha256": "658bd72ba5c09c71f0f48bb577655fc1f0b4af2036ad8e9c1e4b4d6e9642c047"
+      "sha256": "41941f1436b8a4e3ea8efc14040feb3a3adfdf6386d8cb3c18782c71b0557552"
     },
     {
       "alias": "lab02",
-      "run_id": "lab02_v4",
+      "run_id": "lab02_v5",
       "path": "outputs/published/lab02/plots/06b_a10_model_metrics_compare.png",
-      "sha256": "ddde852386e6fe7c36485724edbc6ed934efd54d39582d8fd816789bb034b14c"
+      "sha256": "a9eda161bc0d72f5d072677d492d4291fafcc27be11fef30227d874c7cc39b49"
     },
     {
       "alias": "lab02",
-      "run_id": "lab02_v4",
+      "run_id": "lab02_v5",
       "path": "outputs/published/lab02/metrics/summary.json",
-      "sha256": "9da9e247f55517f4dbeabd7eed31890cfa4e3c634825d33135fd9bf1ca32d8a0"
+      "sha256": "ad73efc48bdd650922b76c43e761e827fee259dc9211d2b3997f200b0fc3d582"
     }
   ]
 }
