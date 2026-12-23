@@ -517,14 +517,14 @@ if __name__ == "__main__":
     ts_checklist_headers = ["Bước trong docs/time_series.md", "Nội dung cần kiểm tra", "Trạng thái Lab 2", "Minh chứng / lý do N/A"]
     ts_checklist_rows = [
         ["Phần I - Bước 1", "DatetimeIndex, thứ tự tăng dần, chia theo thời gian và khóa biên", "Áp dụng; waiver tỷ lệ 80/20", f"Train {s['split']['train_start']}..{s['split']['train_end']} | Test {s['split']['test_start']}..{s['split']['test_end']}; không shuffle"],
-        ["Phần I - Bước 2", "Rolling Mean/Std, ADF/KPSS, log và sai phân", "Áp dụng trên Train", "01 overview; chuỗi raw, diff1, log_diff1, diff1_seasonal12 trong bảng ADF/KPSS"],
+        ["Phần I - Bước 2", "Rolling Mean/Std, ADF/KPSS, log-difference và sai phân mùa vụ", "Áp dụng trên Train", "01 overview; chuỗi raw, diff1, log_diff1, diff1_seasonal12 trong bảng ADF/KPSS"],
         ["Phần I - Bước 3", "Phân rã, ACF/PACF, hiệu ứng lịch, volatility clustering", "Áp dụng; weekday và ARCH/GARCH N/A", "01d/01f STL; 03/04 ACF-PACF; 01g hiệu ứng theo tháng. Dữ liệu tháng không hỗ trợ weekday; ARCH/GARCH ngoài phạm vi doanh số tháng."],
         ["Phần II - Bước 1", "Kiểm tra và xử lý missing theo thời gian", "Đã kiểm toán; không cần điền", "a10.csv có 204/204 quan sát liên tục, missing_count = 0."],
-        ["Phần II - Bước 2", "Outlier và chống rò rỉ dữ liệu", f"Áp dụng trên Train; {out_iqr['treatment']}", f"IQR phát hiện {out_iqr['count']} điểm ({out_dates} = {out_iqr['values']}); giữ điểm mùa vụ thật, không xóa dòng; train_end < test_start."],
+        ["Phần II - Bước 2", "Outlier, capping và chống rò rỉ dữ liệu", f"IQR trên Train; không capping; {out_iqr['treatment']}", f"IQR phát hiện {out_iqr['count']} điểm ({out_dates} = {out_iqr['values']}); không áp dụng capping 1–99% vì DEFINE.md ghi nhận đây là đỉnh mùa vụ thật; không xóa dòng; train_end < test_start."],
         ["Phần II - Bước 3", "Mã hóa chu kỳ Sin/Cos", "N/A theo DEFINE.md", "Mô hình ARIMA/SARIMA đơn biến, không dùng biến lịch ngoại sinh."],
         ["Phần II - Bước 4", "Log transform và train-only scaling", "Log áp dụng; scaling N/A", "Log và sai phân được kiểm định; ARIMA/SARIMA chạy trực tiếp trên thang đo gốc, không fit scaler."],
-        ["Phần II - Bước 5", "Lag, rolling và chỉ báo chuyên ngành", "N/A theo DEFINE.md", "Cấu trúc AR/MA và thành phần mùa vụ thay cho bảng lag/rolling thủ công."],
-        ["Phần II - Bước 6", "Feature selection và cửa sổ tensor 3D", "N/A theo DEFINE.md", "Lab 2 dùng ARIMA/SARIMA cổ điển; không tạo tensor LSTM/CNN hoặc multi-step windows."],
+        ["Phần II - Bước 5", "Lag, rolling, chỉ báo và quy tắc shift(1)", "N/A theo DEFINE.md", "Không tạo rolling/lags thủ công nên không có phép rolling cần shift(1); cấu trúc AR/MA và mùa vụ là thành phần mô hình."],
+        ["Phần II - Bước 6", "Feature selection, cửa sổ 3D, multi-step và inverse scaling", "N/A theo DEFINE.md", "Lab 2 dùng ARIMA/SARIMA trên chuỗi gốc; không tạo tensor/window, horizon đa bước hoặc scaler cần inverse_transform."],
     ]
 
     model_cards = "".join([

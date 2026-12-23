@@ -117,14 +117,14 @@
         <table>
             <thead><tr><th>Bước trong docs/time_series.md</th><th>Nội dung cần kiểm tra</th><th>Trạng thái Lab 2</th><th>Minh chứng / lý do N/A</th></tr></thead>
             <tbody><tr><td>Phần I - Bước 1</td><td>DatetimeIndex, thứ tự tăng dần, chia theo thời gian và khóa biên</td><td>Áp dụng; waiver tỷ lệ 80/20</td><td>Train 1991-07-01..2005-01-01 | Test 2005-02-01..2008-06-01; không shuffle</td></tr>
-<tr><td>Phần I - Bước 2</td><td>Rolling Mean/Std, ADF/KPSS, log và sai phân</td><td>Áp dụng trên Train</td><td>01 overview; chuỗi raw, diff1, log_diff1, diff1_seasonal12 trong bảng ADF/KPSS</td></tr>
+<tr><td>Phần I - Bước 2</td><td>Rolling Mean/Std, ADF/KPSS, log-difference và sai phân mùa vụ</td><td>Áp dụng trên Train</td><td>01 overview; chuỗi raw, diff1, log_diff1, diff1_seasonal12 trong bảng ADF/KPSS</td></tr>
 <tr><td>Phần I - Bước 3</td><td>Phân rã, ACF/PACF, hiệu ứng lịch, volatility clustering</td><td>Áp dụng; weekday và ARCH/GARCH N/A</td><td>01d/01f STL; 03/04 ACF-PACF; 01g hiệu ứng theo tháng. Dữ liệu tháng không hỗ trợ weekday; ARCH/GARCH ngoài phạm vi doanh số tháng.</td></tr>
 <tr><td>Phần II - Bước 1</td><td>Kiểm tra và xử lý missing theo thời gian</td><td>Đã kiểm toán; không cần điền</td><td>a10.csv có 204/204 quan sát liên tục, missing_count = 0.</td></tr>
-<tr><td>Phần II - Bước 2</td><td>Outlier và chống rò rỉ dữ liệu</td><td>Áp dụng trên Train; kept_raw</td><td>IQR phát hiện 1 điểm (2005-01-01 = [20.7787]); giữ điểm mùa vụ thật, không xóa dòng; train_end &lt; test_start.</td></tr>
+<tr><td>Phần II - Bước 2</td><td>Outlier, capping và chống rò rỉ dữ liệu</td><td>IQR trên Train; không capping; kept_raw</td><td>IQR phát hiện 1 điểm (2005-01-01 = [20.7787]); không áp dụng capping 1–99% vì DEFINE.md ghi nhận đây là đỉnh mùa vụ thật; không xóa dòng; train_end &lt; test_start.</td></tr>
 <tr><td>Phần II - Bước 3</td><td>Mã hóa chu kỳ Sin/Cos</td><td>N/A theo DEFINE.md</td><td>Mô hình ARIMA/SARIMA đơn biến, không dùng biến lịch ngoại sinh.</td></tr>
 <tr><td>Phần II - Bước 4</td><td>Log transform và train-only scaling</td><td>Log áp dụng; scaling N/A</td><td>Log và sai phân được kiểm định; ARIMA/SARIMA chạy trực tiếp trên thang đo gốc, không fit scaler.</td></tr>
-<tr><td>Phần II - Bước 5</td><td>Lag, rolling và chỉ báo chuyên ngành</td><td>N/A theo DEFINE.md</td><td>Cấu trúc AR/MA và thành phần mùa vụ thay cho bảng lag/rolling thủ công.</td></tr>
-<tr><td>Phần II - Bước 6</td><td>Feature selection và cửa sổ tensor 3D</td><td>N/A theo DEFINE.md</td><td>Lab 2 dùng ARIMA/SARIMA cổ điển; không tạo tensor LSTM/CNN hoặc multi-step windows.</td></tr></tbody>
+<tr><td>Phần II - Bước 5</td><td>Lag, rolling, chỉ báo và quy tắc shift(1)</td><td>N/A theo DEFINE.md</td><td>Không tạo rolling/lags thủ công nên không có phép rolling cần shift(1); cấu trúc AR/MA và mùa vụ là thành phần mô hình.</td></tr>
+<tr><td>Phần II - Bước 6</td><td>Feature selection, cửa sổ 3D, multi-step và inverse scaling</td><td>N/A theo DEFINE.md</td><td>Lab 2 dùng ARIMA/SARIMA trên chuỗi gốc; không tạo tensor/window, horizon đa bước hoặc scaler cần inverse_transform.</td></tr></tbody>
         </table>
     </div>
 
