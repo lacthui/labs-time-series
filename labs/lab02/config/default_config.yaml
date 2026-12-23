@@ -6,8 +6,8 @@ data:
   raw_dir: data/raw
   processed_dir: data/processed
   target_col: value
-  train_ratio: 0.70
-  val_ratio: 0.10
+  train_ratio: 0.80
+  val_ratio: 0.0
   test_ratio: 0.20
   split_strategy: chronological
 training:
@@ -18,12 +18,11 @@ outputs:
   published_dir: outputs/published
   models_dir: models
 domain_params:
-  lab_train_ratio: 0.80
-  lab_test_ratio: 0.20
   seasonal_period: 12
   adf_alpha: 0.05
   arima_d: 1
   sarima_D: 1
+  iqr_multiplier: 1.5
 models:
   arima_candidates:
     - [1, 1, 1]

@@ -65,3 +65,26 @@ def chronological_train_test_split(
         "test_end": str(test.index.max().date()),
     }
     return train, test, meta
+
+
+def detect_iqr_outliers(series: pd.Series, multiplier: float = 1.5) -> Dict[str, object]:
+    """Detect outliers with the IQR rule [Q1 - k*IQR, Q3 + k*IQR] without modifying the series."""
+    clean = series.dropna().astype("float64")
+    q1 = float(clean.quantile(0.25))
+    q3 = float(clean.quantile(0.75))
+    iqr = q3 - q1
+    lower = q1 - multiplier * iqr
+    upper = q3 + multiplier * iqr
+    mask = (clean < lower) | (clean > upper)
+    outliers = clean[mask]
+    return {
+        "multiplier": float(multiplier),
+        "q1": round(q1, 4),
+        "q3": round(q3, 4),
+        "iqr": round(iqr, 4),
+        "lower_bound": round(lower, 4),
+        "upper_bound": round(upper, 4),
+        "count": int(len(outliers)),
+        "dates": [str(idx.date()) for idx in outliers.index],
+        "values": [round(float(val), 4) for val in outliers.values],
+    }

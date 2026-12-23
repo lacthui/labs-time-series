@@ -31,7 +31,7 @@ PROJECT_CONFIG = {
     "python_ver": "Python >=3.10",
     "framework_ver": "statsmodels + matplotlib",
     "dataset_info": "a10.csv (204 thang: 1991-07 -> 2008-06)",
-    "test_passed": "PyTest Verified (12/12)",
+    "test_passed": "PyTest Verified (15/15)",
     "primary_metric": "SARIMA RMSE = 1.9453 | MAPE = 8.69%",
     "footer_org": "Lab 2: Monthly Retail Sales (a10.csv) Technical Report",
 }
@@ -431,10 +431,16 @@ if __name__ == "__main__":
     pub_dir = lab_root / "outputs" / "published" / "lab02"
     s = json.loads((pub_dir / "metrics" / "summary.json").read_text(encoding="utf-8"))
     plots_rel = "../outputs/published/lab02/plots"
+    best_model = min(s["models"], key=lambda m: m["RMSE"])
+    PROJECT_CONFIG["primary_metric"] = f"{best_model['model_name']} RMSE = {best_model['RMSE']} | MAPE = {best_model['MAPE']}%"
+    out_iqr = s["outliers_iqr_train"]
+    out_dates = ", ".join(out_iqr["dates"]) if out_iqr["dates"] else "khong co"
+    decomp = s["decomposition_comparison"]
 
     audit_rows = [
         {"item": "Gia tri thieu (NaN / Null)", "expected": "0 mau", "actual": f"{s['eda']['missing_count']} mau (100% nguyen ven)", "status": "PASSED"},
-        {"item": "Chronological Split (Anti-Leakage)", "expected": "Khong shuffle, Train < Test", "actual": f"Train {s['split']['train_start']}..{s['split']['train_end']} | Test {s['split']['test_start']}..{s['split']['test_end']}", "status": "PASSED"},
+        {"item": "Chronological Split (Anti-Leakage)", "expected": "80/20 theo de Lab 2, khong shuffle (waiver 70/15/15)", "actual": f"Train {s['split']['train_start']}..{s['split']['train_end']} ({s['split']['train_size']}) | Test {s['split']['test_start']}..{s['split']['test_end']} ({s['split']['test_size']})", "status": "PASSED"},
+        {"item": "Kiem tra Outlier IQR tren Train", "expected": "Phat hien va ghi ro cach xu ly", "actual": f"{out_iqr['count']} diem ({out_dates}, gia tri {out_iqr['values']}) -> {out_iqr['treatment']}", "status": "PASSED"},
         {"item": "Kiem dinh cheo ADF + KPSS (d=1, D=1, s=12)", "expected": "ADF p < 0.05 & KPSS p >= 0.05", "actual": f"ADF p={s['adf_diff1_seasonal12']['p_value_rounded']} | KPSS p={s['adf_diff1_seasonal12']['kpss_pvalue']}", "status": "PASSED"},
     ]
     struct_rows = [
@@ -447,25 +453,26 @@ if __name__ == "__main__":
 
     eda_cards = "".join([
         one_col_card("01_a10_overview.png", "1.1 Tong quan chuoi Retail Sales (a10.csv)", "EDA", "Chuoi tang truong ro ret kem bien do mua vu 12 thang mo rong theo thoi gian -> Khong dung.", [f"N={s['eda']['n_obs']}", f"Mean={s['eda']['mean']}", f"Std={s['eda']['std']}"]),
-        one_col_card("01b_a10_distribution_boxplot.png", "1.2 Phan phoi Gia tri (Histogram + KDE) & Boxplot (Train)", "DISTRIBUTION", "Phan phoi lech phai do doanh so tang deu qua cac nam.", ["Train=163", "docs/eda.md"]),
+        one_col_card("01b_a10_distribution_boxplot.png", "1.2 Phan phoi Gia tri (Histogram + KDE) & Boxplot (Train)", "DISTRIBUTION", f"Phan phoi lech phai; kiem tra IQR phat hien {out_iqr['count']} diem ngoai lai ({out_dates}) tai dinh mua vu cuoi chuoi Train.", ["Train=163", "docs/eda.md"]),
         one_col_card("01c_a10_seasonal_heatmap.png", "1.3 Seasonal Plot & Heatmap (Thang x Nam)", "SEASONALITY", "Dinh mua vu roi vao thang 12-1, day vao thang 2 qua tat ca cac nam.", ["Chu ky s=12"]),
         one_col_card("01d_a10_decomposition_stl.png", "1.4 Phan ra STL (Observed, Trend, Seasonal, Residual)", "STL", "Tach bach ro thanh phan Trend tang va Seasonal 12 thang.", ["period=12", "robust=True"]),
         one_col_card("01e_a10_lag_scatter.png", "1.5 Bieu do Lag Scatter (Lag 1 & Lag 12)", "AUTOCORR", "Tuong quan tuyen tinh rat manh tai ca Lag 1 va Lag 12.", ["docs/time_series.md"]),
+        one_col_card("01f_a10_stl_vs_classical.png", "1.6 So sanh STL vs Classical Multiplicative (Train)", "DECOMPOSITION", f"STL resid std={decomp['stl']['resid_std']} thap hon Classical ({decomp['classical_multiplicative']['resid_std']}); ACF12={decomp['stl']['resid_acf12']} vs {decomp['classical_multiplicative']['resid_acf12']}.", ["period=12", "docs/time_series.md"]),
     ])
 
     fe_cards = "".join([
         one_col_card("02_a10_diff1_adf.png", "2.1 Chuoi goc vs Sai phan bac 1 (d=1)", "DIFF d=1", f"Chuoi goc ADF={s['adf_raw']['adf_stat']} (p={s['adf_raw']['p_value_rounded']}); sau d=1 ADF={s['adf_diff1']['adf_stat']} (p={s['adf_diff1']['p_value_rounded']}) van con mua vu s=12.", ["ADF", "KPSS"]),
         one_col_card("02b_a10_diff_seasonal_adf.png", "2.2 Sai phan d=1 vs Sai phan thuong + mua vu (d=1, D=1, s=12)", "SEASONAL DIFF", f"Khi them D=1 (s=12), ADF={s['adf_diff1_seasonal12']['adf_stat']} (p={s['adf_diff1_seasonal12']['p_value_rounded']}), KPSS p={s['adf_diff1_seasonal12']['kpss_pvalue']} -> Dat dung.", ["d=1", "D=1", "s=12"]),
         one_col_card("02c_a10_log_stabilization.png", "2.3 Bien doi Log ln(y) on dinh phuong sai & Diff(ln(y))", "LOG TRANSFORM", f"Log transform giup thu hep bien do mua vu mo rong truoc khi sai phan (ADF={s['adf_log_diff1']['adf_stat']}).", ["docs/feature.md"]),
-        one_col_card("03_a10_acf_pacf_diff1.png", "2.4 ACF & PACF sau sai phan d=1", "ACF/PACF", "Gai vuot nguong tai lag 1, 2 va boi so 12 (12, 24, 36) -> De xuat ARIMA(1,1,1), ARIMA(2,1,1) va SARIMA.", ["nlags=36"]),
-        one_col_card("04_a10_acf_pacf_seasonal.png", "2.5 ACF & PACF sau sai phan d=1, D=1, s=12", "STATIONARY", "Cac gai mua vu tai lag 24, 36 bi triet tieu hoan toan.", ["d=1, D=1, s=12"]),
+        one_col_card("03_a10_acf_pacf_diff1.png", "2.4 ACF & PACF sau sai phan d=1", "ACF/PACF", "Gai vuot nguong tai lag 1 va boi so 12 (12, 24, 36). Dai phang dung kiem dinh White Noise; dai Bartlett (pheu) dung de xac dinh q cua MA(q).", ["nlags=36", "Bartlett + flat band"]),
+        one_col_card("04_a10_acf_pacf_seasonal.png", "2.5 ACF & PACF sau sai phan d=1, D=1, s=12", "STATIONARY", f"ADF/KPSS da dat dung; ACF van con gai tai mot so lag (flat: {s['acf_pacf_seasonal_summary']['sig_acf_lags']}).", ["d=1", "D=1", "s=12"]),
     ])
 
     model_cards = "".join([
         one_col_card("05_a10_arima_residuals.png", "3.1 Chan doan phan du ARIMA(1,1,1)", "RESIDUALS", f"Mean={s['models'][0]['resid_mean']}, Ljung-Box lag 20 p={s['models'][0]['lb_lag_20_pval']} -> Van con tu tuong quan mua vu.", ["ARIMA(1,1,1)"]),
         one_col_card("05b_a10_sarima_residuals.png", "3.2 Chan doan phan du SARIMA(1,1,1)x(1,1,1,12)", "WHITE NOISE", f"Mean={s['models'][2]['resid_mean']} gan 0, Ljung-Box lag 20 p={s['models'][2]['lb_lag_20_pval']} > 0.05 -> Dat White Noise.", ["SARIMA(s=12)"]),
         one_col_card("06_a10_forecasts_compare.png", "3.3 Do thi Train, Test thuc te & Forecast 3 mo hinh", "FORECAST", f"SARIMA bam sat dinh/day mua vu (RMSE={s['models'][2]['RMSE']}, MAPE={s['models'][2]['MAPE']}%).", ["80/20 Split"]),
-        one_col_card("06b_a10_model_metrics_compare.png", "3.4 So sanh AIC, BIC, MAE & RMSE giua 3 Mo hinh", "METRICS", "SARIMA giam hon 50% sai so RMSE va giam AIC tu 582.47 xuong 231.11.", ["AIC/BIC/RMSE"]),
+        one_col_card("06b_a10_model_metrics_compare.png", "3.4 So sanh AIC, BIC, MAE & RMSE giua 3 Mo hinh", "METRICS", f"SARIMA giam RMSE tu {s['models'][0]['RMSE']} xuong {s['models'][2]['RMSE']} va AIC tu {s['models'][0]['aic']} xuong {s['models'][2]['aic']}; AIC khac bac sai phan nen khong so truc tiep, uu tien MAE/RMSE/MAPE tren Test.", ["AIC/BIC/RMSE"]),
     ])
 
     metric_headers = ["Mo hinh", "AIC", "BIC", "MAE", "RMSE", "MAPE (%)", "Ljung-Box p (10 / 20)", "White Noise"]
