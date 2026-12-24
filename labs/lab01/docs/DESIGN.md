@@ -33,7 +33,7 @@ flowchart TB
 2. **ACF/PACF & White Noise:** Tính `acf` & `pacf` (`nlags=40`) cho `AirPassengers` và `White Noise (N=1000)` -> tính ngưỡng $\pm 1.96/\sqrt{N}$ -> đếm số lag vượt ngưỡng.
 3. **Decomposition:** Chạy `STL(period=12)` và `seasonal_decompose(model="multiplicative", period=12)` -> trích xuất 4 thành phần -> kiểm tra xem `residual` có tính chất gần White Noise không.
 4. **Data Quality:** Tạo bản sao bị chèn `8` giá trị `NaN` (tránh index 0) và `3` điểm outlier -> kiểm tra `isna().sum()` -> điền khuyết bằng `ffill` và `interpolate` -> phát hiện outlier bằng Rolling mean/std, Z-score (`|z| > 3.0`) và IQR (`1.5 * IQR`).
-5. **Visualization & Report:** Sinh toàn bộ biểu đồ (Line, Rolling `window=12`, Seasonal monthly plot, Heatmap `month x year`) và tổng hợp vào `summary.json` + `walkthrough.md`.
+5. **Visualization & Report:** Sinh toàn bộ biểu đồ (Line, Rolling `window=12`, Seasonal monthly plot, Heatmap `month x year`) và tổng hợp vào `summary.json` + `docs/walkthrough.md`.
 
 ---
 
@@ -46,7 +46,7 @@ flowchart TB
 | **T3** | Bài 3 | `src/models/decomposition.py` | `tests/test_decomposition.py` | `STL` tái tạo đúng `observed ≈ trend + seasonal + residual`; `classical multiplicative` tái tạo đúng tích 3 thành phần. |
 | **T4** | Bài 4 | `src/datasets/quality.py`, `src/models/outliers.py` | `tests/test_quality.py` | Chèn đúng `8` NaN -> sau `ffill` và `interpolate` `isna().sum() == 0`; Z-score và IQR bắt được các outlier đã chèn. |
 | **T5** | Bài 5 | `src/predict/summary.py`, `src/evaluation/plots.py`, `src/evaluation/pipeline.py` | `tests/test_pipeline.py` | Chạy end-to-end tạo `summary.json` và đủ các file `.png` trong `outputs/runs/<run_id>/`. |
-| **T6** | Bài 6 | `notebooks/lab01_eda.ipynb`, `walkthrough.md` | Chạy notebook Dual-Mode + kiểm tra zero-emoji | Đầy đủ kết quả thực đo, hình ảnh và báo cáo 7 mục trong `walkthrough.md` (Section 2 & 3). |
+| **T6** | Bài 6 | `notebooks/lab01_eda.ipynb`, `docs/walkthrough.md` | Chạy notebook Dual-Mode + kiểm tra zero-emoji | Đầy đủ kết quả thực đo, hình ảnh và báo cáo 7 mục trong `docs/walkthrough.md` (Section 2 & 3). |
 
 ---
 

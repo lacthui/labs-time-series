@@ -9,7 +9,7 @@ Tài liệu này lưu trữ toàn bộ quyết định đã chốt (`Confirmed`)
 
 | ID | Quyết định | Trạng thái | Nguồn kiểm chứng |
 |---|---|---|---|
-| C01 | Khởi tạo Lab 1 theo Clean Architecture L0–L4 (`loader`, `quality`, `autocorr`, `decomposition`, `outliers`, `summary`, `plots`, `pipeline`) | Hoàn tất | `src/`, `DESIGN.md` |
+| C01 | Khởi tạo Lab 1 theo Clean Architecture L0–L4 (`loader`, `quality`, `autocorr`, `decomposition`, `outliers`, `summary`, `plots`, `pipeline`) | Hoàn tất | `src/`, `docs/DESIGN.md` |
 | C02 | Tham số chuẩn (`seed=42`, `max_lags=40`, `rolling_window=12`, `seasonal_period=12`, `white_noise_n=1000`, `zscore=3.0`, `iqr=1.5`) | Đã chốt & chạy | `config/default_config.yaml` |
 | C03 | Chuỗi `AirPassengers` có tần suất tháng (`freq="MS"`, 144 quan sát 1949–1960) -> `1 lag = 1 tháng`, `lag 12 = 12 tháng` | Đã xác minh | `summary.json` (`head`, `index_type`) |
 | C04 | Dùng `bartlett_confint=False` trong `plot_acf()` khi kiểm định White Noise / Residual để dải tin cậy phẳng (`+/-1.96/sqrt(N)`) khớp số liệu | Đã áp dụng | `src/evaluation/plots.py` |
@@ -33,7 +33,7 @@ Tài liệu này lưu trữ toàn bộ quyết định đã chốt (`Confirmed`)
    - `Residual` là phần sai số còn lại sau khi tách cấu trúc (`Observed - Trend - Seasonal`) hoặc sau dự báo (`y - y_hat`). `White Noise` là tiêu chuẩn đích để kiểm tra xem `Residual` đã sạch quy luật hay chưa.
    - `STL` (`robust=True`) tách sạch hơn `Classical Multiplicative` (`16.7%` vs `62.5%` lags ACF phần dư vượt ngưỡng 95%) vì thành phần mùa vụ của STL thích ứng được biên độ phình to theo Trend.
 5. **Chất lượng dữ liệu gốc & Thứ tự xử lý Bài 4:**
-   - Chuỗi gốc `AirPassengers` có `0` NaN và `0` outlier (`Max = 622 < ngưỡng trên IQR = 631.25`). Histogram có trục Y là số lượng tháng (trên tổng 144 tháng), ép về số nguyên (`MaxNLocator(integer=True)`).
+   - Chuỗi gốc `AirPassengers` có `0` NaN và `0` outlier (`Max = 622 < ngưỡng trên IQR chuỗi gốc = 631.25`). Sau khi chèn 3 outlier `> 850`, ngưỡng trên IQR của chuỗi đã chèn lỗi là `633.9`. Histogram có trục Y là số lượng tháng (trên tổng 144 tháng), ép về số nguyên (`MaxNLocator(integer=True)`).
    - Ở Bài 4, sau khi chèn `8` NaN và `3` outlier giả lập, ta **phát hiện outlier bằng IQR (1.5x) trước** (`detect_outliers_iqr(corrupted)` hoạt động trực tiếp trên chuỗi có `NaN` nhờ `.dropna()`), rồi mới điền khuyết bằng `ffill` và `interpolate` để không làm nhiễu hoặc lan truyền sai số từ các điểm khuyết/ngoại lai.
 
 ---
@@ -44,7 +44,7 @@ Tài liệu này lưu trữ toàn bộ quyết định đã chốt (`Confirmed`)
 - **Notebook Dual-Mode đã chạy có output:** `labs/lab01/notebooks/lab01_eda.ipynb`
 - **Số liệu JSON tổng hợp:** `labs/lab01/outputs/published/lab01/metrics/summary.json`
 - **Metadata tái lập:** `labs/lab01/outputs/published/lab01/{config.yaml, environment_snapshot.json, provenance.json}` & `outputs/published/manifest.json`
-- **14 Biểu đồ PNG trong `labs/lab01/outputs/published/lab01/plots/`:**
+- **16 Biểu đồ PNG trong `labs/lab01/outputs/published/lab01/plots/`:**
   1. `01_airpassengers_overview.png` — Bài 1: Line chart 144 tháng
   2. `02_acf_pacf_airpassengers.png` — Bài 1: ACF & PACF 40 lags
   3. `03a_white_noise_series.png` — Bài 2: Chuỗi White Noise 1000 điểm
@@ -66,8 +66,8 @@ Tài liệu này lưu trữ toàn bộ quyết định đã chốt (`Confirmed`)
 
 ## 5. Nhật ký Milestone (M0 – M4)
 
-- **Milestone M4 (IQR-First Ex4, Full Documentation & Artifacts Map) — 2026-12-15:** Đổi thứ tự Bài 4 sang phát hiện outlier bằng IQR trước rồi mới xử lý missing; phóng to 2 biểu đồ 4 thành phần; hoàn thiện `DESCRIPTION.md`, `plan-progress.status.md` và `walkthrough.md` kèm đầy đủ đường dẫn artifact để viết Report PDF.
+- **Milestone M4 (IQR-First Ex4, Full Documentation & Artifacts Map) — 2026-12-15:** Đổi thứ tự Bài 4 sang phát hiện outlier bằng IQR trước rồi mới xử lý missing; phóng to 2 biểu đồ 4 thành phần; hoàn thiện `docs/DESCRIPTION.md`, `docs/plan-progress.status.md` và `docs/walkthrough.md` kèm đầy đủ đường dẫn artifact để viết Report PDF.
 - **Milestone M3 (Ex1 Cleanup, White Noise Plot & Ex2/Ex3 Conclusions) — 2026-12-15:** Thêm `head(6)`, `info()`, 3 câu kết luận Bài 1, `bartlett_confint=False`, `03a_white_noise_series.png`, 5 dòng Bài 2, kết luận & ACF Residual Bài 3; đẩy biểu đồ mở rộng xuống Phụ lục.
 - **Milestone M2 (Full-Width HTML & 12 Q&A) — 2026-12-13:** Chuyển HTML sang 1 cột full-width Tiếng Việt có dấu, bổ sung 12 Q&A.
 - **Milestone M1 (Core L0–L4 Implementation) — 2026-12-13:** Hoàn thiện mã nguồn `src/`, 16/16 PyTest, Notebook Dual-Mode và HTML Report.
-- **Milestone M0 (Bootstrap & Spec) — 2026-12-13:** Hoàn thiện `DEFINE.md`, `DESIGN.md` và `walkthrough.md` Section 1 trên nhánh `lab1`.
+- **Milestone M0 (Bootstrap & Spec) — 2026-12-13:** Hoàn thiện `docs/DEFINE.md`, `docs/DESIGN.md` và `docs/walkthrough.md` Section 1 trên nhánh `lab1`.

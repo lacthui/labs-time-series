@@ -74,7 +74,7 @@
   - Evidence xuất bản tại `outputs/published/lab01/` (`metrics/summary.json`, `plots/*.png`, `config.yaml`, `environment_snapshot.json`, `provenance.json`).
   - Notebook Dual-Mode (`MODE="view" | "prepare"`): `notebooks/lab01_eda.ipynb`.
   - HTML Report Tiếng Việt có dấu, layout 1 cột full-width: `report/index.html`.
-  - Tài liệu báo cáo sống & tổng hợp viết Report PDF: `walkthrough.md` và `plan-progress.status.md`.
+  - Tài liệu báo cáo sống & tổng hợp viết Report PDF: `docs/walkthrough.md` và `docs/plan-progress.status.md`.
 
 ---
 

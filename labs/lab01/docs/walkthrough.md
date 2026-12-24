@@ -19,7 +19,7 @@
 
 ## Section 2 — Methods, Experiment Changelog & Artifacts Map
 
-### 2.1. Run Thực nghiệm Chuẩn (`run_20261215T125603Z`)
+### 2.1. Run Thực nghiệm Chuẩn (`run_20261217T010539Z`)
 - **Lệnh chạy tái lập:** `python -m src.evaluation.pipeline` (tại `labs/lab01/`)
 - **Artifacts đã xuất bản (`outputs/published/lab01/`):**
   - Số liệu tổng hợp: `outputs/published/lab01/metrics/summary.json`
@@ -63,7 +63,7 @@
   - *Chuỗi đã chọn:* Chuỗi **theo tháng** `AirPassengers` (`period = 12`).
   - *Xu hướng tăng/giảm?* **Tăng mạnh và liên tục** từ `122.55` (1949) lên `500.71` (1960).
   - *Mùa vụ mạnh hay yếu?* **Rất mạnh**, chu kỳ 12 tháng lặp lại ổn định qua mọi năm (`biên độ = 250.86` ở STL) và biên độ phình to theo Trend.
-  - *Residual có giống White Noise không?* Với **STL**, phần dư dao động quanh `0` (`mean = 0.2741`, `std = 6.9164`), chỉ `16.7%` lags ACF vượt dải phẳng 95% — tách sạch hơn hẳn **Classical Multiplicative** (`62.5%` lags vẫn còn sót sóng tự tương quan).
+  - *Residual có giống White Noise không?* Với **STL**, phần dư dao động quanh `0` (`mean = 0.2741`, `std = 6.9164`), `16.7%` lags ACF vượt dải phẳng 95% — tách sạch hơn **Classical Multiplicative** (`62.5%` lags vẫn còn sóng tự tương quan). *(Lưu ý: `STL` trong `statsmodels` mặc định là cộng tính; với `AirPassengers` có phương sai phình theo Trend, nếu muốn tách nhân tính chuẩn nên áp dụng `STL(np.log(y))` trước khi đánh giá phần dư).*
 
 #### Bài tập 4 — Kiểm tra & Xử lý Chất lượng Dữ liệu (IQR-First -> Missing Imputation)
 - **Artifacts:**
@@ -72,10 +72,10 @@
   - `outputs/published/lab01/plots/05b_missing_imputation_compare.png` (4.4: Loại outlier về NaN rồi xử lý Missing bằng `Forward-Fill` và `Interpolation`)
   - `outputs/published/lab01/plots/05_data_quality_missing_outliers.png` (4.5: Tổng hợp Trước [8 NaN + 3 gai >850] và Sau khi xử lý sạch [0 NaN, 0 gai])
 - **Phân tích:**
-  - Chuỗi gốc sạch (`0` NaN, `0` outlier vì `Max = 622 < 631.25`).
+  - Chuỗi gốc sạch (`0` NaN, `0` outlier vì `Max = 622 < 631.25`). Sau khi chèn 3 outlier `> 850`, ngưỡng trên IQR của chuỗi đã chèn lỗi là `633.9`.
   - Khi chèn có kiểm soát `8` điểm `NaN` (tránh index 0) và `3` điểm outlier (`1955-05-01`, `1957-03-01`, `1960-08-01`):
     1. Kiểm tra `isna().sum() = 8`.
-    2. **Phát hiện outlier bằng IQR trước:** `detect_outliers_iqr(corrupted, multiplier=1.5)` bắt chính xác **`3/3`** outlier ngay trên chuỗi chưa điền NaN.
+    2. **Phát hiện outlier bằng IQR trước:** `detect_outliers_iqr(corrupted, multiplier=1.5)` bắt chính xác **`3/3`** outlier ngay trên chuỗi chưa điền NaN *(chọn `IQR` theo lựa chọn `Z-score hoặc IQR` của đề bài vì ít nhạy với ngoại lai lớn)*.
     3. **Loại outlier & Xử lý missing sau:** Gán 3 điểm outlier về `NaN`, rồi dùng `ffill` (bậc thang ngang) và `time interpolate` (nội suy tuyến tính mượt) -> chuỗi sau xử lý sạch hoàn toàn (`0` NaN và không còn 3 gai `> 850`).
 
 #### Bài tập 5 — Trực quan hóa Xu hướng, Biến động & Mùa vụ

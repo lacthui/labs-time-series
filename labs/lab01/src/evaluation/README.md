@@ -1,17 +1,13 @@
-# Phân hệ Đo lường & Trực quan hóa L4 (`src/evaluation/`)
+# Phân hệ Đánh giá & Trực quan hóa L4 (`src/evaluation/`)
 
 ## 1. Thông tin chung
-- **Vị trí thư mục:** `src/evaluation/`
-- **Tầng kiến trúc:** `L4 Evaluation` (độc lập với L1-L3, chỉ nhận mảng/CSV dự đoán và thực tế).
+- **Vị trí thư mục:** `labs/lab01/src/evaluation/`
+- **Tầng kiến trúc:** `L4 Evaluation & Pipeline Orchestration`.
 
-## 2. Mục đích & Hợp đồng Giao tiếp
-- Tính toán đầy đủ bộ metric theo đúng loại bài toán (Classification: Loss, Accuracy, Macro F1, Precision/Recall(TPR)/F1/FPR theo lớp; Regression/Time-Series: RMSE, MAE, MAPE, R2, Directional Accuracy) và sinh biểu đồ chuẩn công bố.
-- **Input Contract:** Giá trị thực tế (`y_true`) và dự đoán (`y_pred`) đã đưa về đơn vị gốc.
-- **Output Contract:** Bảng metrics định dạng chuẩn và đối tượng Matplotlib `fig` (hỗ trợ cả lưu PNG lẫn `plt.show()` trong notebook).
+## 2. Module Thực tế
+- `plots.py`: Sinh 16 biểu đồ PNG chuẩn công bố bằng `matplotlib` (`Agg` backend an toàn trên headless/CI) và `seaborn`, gồm bộ biểu đồ Bài 1–5 và 2 biểu đồ phụ lục (`00_dataset_distribution_summary.png`, `02b_lag_scatter_plot.png`).
+- `pipeline.py`: `run_lab01_pipeline(config_path)` — điều phối toàn bộ luồng Lab 1 từ `load_airpassengers` đến xuất `metrics/summary.json`, `plots/*.png`, `config.yaml`, `environment_snapshot.json`, `provenance.json` vào `outputs/runs/<run_id>/`.
 
-## 3. Cấu trúc Thành phần Đề xuất
-- `metrics.py`, `plots.py`.
-
-## 4. Thảo luận Kỹ thuật & Quyết định Thiết kế
-- **Design Rationale:** Tách `evaluation` khỏi mô hình giúp đảm bảo mọi mô hình (Baseline và Deep Learning) đi qua cùng một công thức đo lường trung lập.
-- **Quy chuẩn Biểu đồ:** Trục có tên và đơn vị đo rõ ràng; hàm vẽ trả về `fig` thay vì ép `plt.close()` ngầm.
+## 3. Quy chuẩn Biểu đồ
+- Dùng `bartlett_confint=False` trong `plot_acf()` khi kiểm định White Noise / Residual để dải phẳng 95% ($\pm 1.96/\sqrt{N}$) khớp đúng số liệu thống kê.
+- Luôn gọi `plt.close(fig)` sau khi lưu PNG để tránh rò rỉ bộ nhớ.

@@ -1,6 +1,6 @@
 # Tài Liệu Vấn Đáp & Phản Biện Chuyên Sâu — Lab 1 (Chương 1 & Chương 2 Time-Series)
 
-Tài liệu tổng hợp câu trả lời chuẩn cho **12 câu hỏi ôn tập cuối Chương 2**, **23 câu hỏi phản biện chuyên sâu** (bám sát giáo trình `docs/Time Series/chapter1.pdf`, `chapter2.pdf` và thực nghiệm Lab 1 `run_20261215T125603Z`).
+Tài liệu tổng hợp câu trả lời chuẩn cho **12 câu hỏi ôn tập cuối Chương 2**, **23 câu hỏi phản biện chuyên sâu** (bám sát giáo trình `docs/Time Series/chapter1.pdf`, `chapter2.pdf` và thực nghiệm Lab 1 `run_20261217T010539Z`).
 
 > **Hướng dẫn tick ôn tập:**
 > - Với mỗi câu hỏi bên dưới, thử tự trả lời rồi đối chiếu với phần đáp án ngay dưới câu đó.
@@ -17,7 +17,7 @@ Tài liệu tổng hợp câu trả lời chuẩn cho **12 câu hỏi ôn tập 
 - [ ] **Câu 2:** Sự khác nhau giữa ACF và PACF? Lag quan trọng hiểu thế nào?
    - **ACF** đo tương quan *tổng hợp* (gồm cả ảnh hưởng gián tiếp qua các lag trung gian).
    - **PACF** đo tương quan *"thuần" / trực tiếp* giữa $y_t$ và $y_{t-k}$ sau khi đã loại bỏ ảnh hưởng của các lag trung gian $1, \dots, k-1$.
-   - **Lag quan trọng** là lag vượt ngoài dải tin cậy 95% và có độ lớn nổi bật. Trên `AirPassengers`: **Lag 1** (`ACF = 0.948`, PACF lớn nhất) và **Lag 12** (`ACF = 0.760`, `r = 0.991`).
+   - **Lag quan trọng** là lag vượt ngoài dải tin cậy 95% và có độ lớn nổi bật. Trên `AirPassengers`: **Lag 1** (`ACF = 0.948`, PACF lớn nhất) và **Lag 12** (`ACF = 0.760`; hệ số tương quan **Pearson trên Lag Scatter Plot** `y(t)` vs `y(t-12)` là `r = 0.991`).
 
 - [ ] **Câu 3:** Thế nào là White Noise? Làm sao biết một chuỗi có phải White Noise?
    - Là chuỗi ngẫu nhiên $y_t \sim \mathcal{N}(0, \sigma^2)$ có `Mean = 0`, `Variance = constant`, các quan sát hoàn toàn độc lập nhau (không có tự tương quan).
@@ -95,7 +95,7 @@ Tài liệu tổng hợp câu trả lời chuẩn cho **12 câu hỏi ôn tập 
 - **Trả lời:** `Residual` là **cái còn thừa lại** (`Observed - Trend - Seasonal` hoặc `y - y_hat`), còn `White Noise` là **tiêu chuẩn đích** để kiểm định `Residual`. Nếu `Residual` không giống White Noise (vẫn còn tự tương quan ở nhiều lag) -> phép phân rã/mô hình đang **bỏ sót quy luật ẩn (underfitting)**, dẫn đến dự báo bị lệch hệ thống và sai số cao hơn mức tối ưu.
 
 - [ ] **Câu 9: Tại sao cùng phân rã `AirPassengers`, `STL` lại có phần dư sạch hơn `Classical Multiplicative` (`16.7%` vs `62.5%` lags vượt ngưỡng)?**
-- **Trả lời:** `Classical Multiplicative` dùng trung bình trượt cố định và **ép 12 hệ số mùa vụ lặp lại y hệt nhau qua mọi năm**. Ngược lại, `STL (robust=True)` dùng hồi quy cục bộ Loess, **cho phép biên độ sóng mùa vụ thay đổi dần theo thời gian** và kháng outlier tốt hơn, nên lọc sạch quy luật mùa vụ khỏi `Residual` hơn hẳn.
+- **Trả lời:** `Classical Multiplicative` dùng trung bình trượt cố định và **ép 12 hệ số mùa vụ lặp lại y hệt nhau qua mọi năm**. Ngược lại, `STL (robust=True)` dùng hồi quy cục bộ Loess, **cho phép biên độ sóng mùa vụ thay đổi dần theo thời gian** và kháng outlier tốt hơn, nên lọc sạch quy luật mùa vụ khỏi `Residual` hơn hẳn. *(Lưu ý phản biện: `STL` của `statsmodels` mặc định là dạng **cộng tính**; vì `AirPassengers` có phương sai phình theo Trend, cách chuẩn nhân tính là chạy `STL(np.log(y))` — `Log-STL` để khử hiện tượng phình phương sai ở cuối chuỗi).*
 
 - [ ] **Câu 10: Nhược điểm nào xảy ra ở 2 đầu chuỗi khi dùng Moving Average trong Classical Decomposition hay Rolling Mean? (Edge Effects)**
 - **Trả lời:** Đó là **Hiệu ứng biên (Edge Effects)** được nêu ở Chương 2: khi tính rolling window (`w=12`) hoặc moving average đối xứng, vài điểm đầu và cuối chuỗi sẽ bị `NaN` (thiếu cửa sổ) hoặc ước lượng kém ổn định hơn vùng giữa. Trong Lab 1, `seasonal_decompose` dùng `extrapolate_trend="period"` để ngoại suy lấp đầy vùng biên, còn `rolling(12)` để khuyết 11 điểm đầu.
@@ -113,7 +113,7 @@ Tài liệu tổng hợp câu trả lời chuẩn cho **12 câu hỏi ôn tập 
   - Với `Irregular intervals`: Dùng **`Resampling`** (ví dụ `resample('1ME').mean()` hoặc `resample('1h').mean()`) hoặc **`reindex` theo timeline chuẩn** rồi mới áp dụng imputation.
 
 - [ ] **Câu 13: Tại sao chuỗi gốc `AirPassengers` sạch (`0` NaN, `0` outlier) mà Bài 4 vẫn có 8 NaN và 3 Outliers?**
-- **Trả lời:** Với `Q1 = 180`, `Q3 = 360.5`, ngưỡng trên IQR là `631.25 > Max = 622` nên dữ liệu gốc không có outlier và có đủ `144/144 non-null`. Để kiểm chứng quy trình làm sạch của Bài 4, pipeline chèn có kiểm soát `8` NaN (tránh index 0 để `ffill` hợp lệ) và `3` gai outlier (`> 850`).
+- **Trả lời:** Với `Q1 = 180`, `Q3 = 360.5`, ngưỡng trên IQR của **chuỗi gốc sạch** là `631.25 > Max = 622` nên dữ liệu gốc không có outlier và có đủ `144/144 non-null`. Để kiểm chứng quy trình làm sạch của Bài 4, pipeline chèn có kiểm soát `8` NaN (tránh index 0 để `ffill` hợp lệ) và `3` gai outlier (`> 850`; lúc này ngưỡng trên IQR của chuỗi đã chèn lỗi là `633.9`).
 
 - [ ] **Câu 14: Tại sao ở Bài 4 bạn phát hiện Outlier bằng `IQR` TRƯỚC rồi mới xử lý Missing bằng `ffill`/`interpolate`?**
 - **Trả lời:** Vì nếu điền missing trước khi lọc outlier (nhất là khi có điểm `NaN` đứng cạnh một outlier), `ffill` sẽ **sao chép giá trị outlier sang điểm bị thiếu**, còn `interpolate` sẽ kéo đường nội suy vọt lên bất thường. Phát hiện bằng **IQR (`1.5x`) trước** trên chuỗi có `NaN` (`detect_outliers_iqr` tự gọi `.dropna()`) giúp bắt sạch `3/3` outlier, đưa chúng về `NaN` rồi mới điền khuyết một lần.
@@ -171,5 +171,5 @@ Tài liệu tổng hợp câu trả lời chuẩn cho **12 câu hỏi ôn tập 
 | `White Noise` (`N=1000, seed=42`) | `Mean=-0.0289`, `Std=0.9892`, Ngưỡng 95% phẳng: `+/-0.0620`; `1/40` lag vượt ngưỡng (`2.5%` tại lag 1) |
 | `STL Decomposition` (`period=12`) | `Trend`: `122.55 -> 500.71`; `Seasonal amplitude`: `250.86`; `Residual`: `mean=0.2741`, `std=6.9164`, ACF vượt ngưỡng `16.7%` |
 | `Classical Multiplicative` | `Residual`: `mean=1.0004`, `std=0.0354`, ACF vượt ngưỡng `62.5%` |
-| `Data Quality` (Bài 4) | Chèn `8` NaN & `3` outliers (`>850`); IQR `1.5x` (ngưỡng trên `633.9`) bắt `3/3` outliers trước -> `ffill` & `interpolate` đưa NaN về `0` |
+| `Data Quality` (Bài 4) | Chèn `8` NaN & `3` outliers (`>850`); ngưỡng trên IQR chuỗi gốc là `631.25`, chuỗi đã chèn lỗi là `633.9`; bắt `3/3` outliers trước -> `ffill` & `interpolate` đưa NaN về `0` |
 | `Seasonality` (Bài 5) | Đỉnh mùa vụ ổn định vào **tháng 7–8** (`Max=622` vào 07/1960), đáy vào **tháng 11** |

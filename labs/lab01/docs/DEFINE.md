@@ -30,7 +30,7 @@ Cung cấp quy trình chuẩn để chẩn đoán cấu trúc chuỗi thời gia
 |---|---|---|
 | User Group | Sinh viên / Kỹ sư Data Science thực hành Lab 1 | Cần quy trình rõ ràng, tái lập được |
 | Goals | Trả lời đầy đủ 6 bài tập phân tích & đánh giá khả năng dự báo | Đầy đủ biểu đồ, thống kê định lượng và kết luận |
-| Interface | Python modules (`src/`) + Notebook Dual-Mode + `walkthrough.md` | 0 emoji, hình ảnh lưu trữ và đọc kiểm chứng được |
+| Interface | Python modules (`src/`) + Notebook Dual-Mode + `docs/walkthrough.md` | 0 emoji, hình ảnh lưu trữ và đọc kiểm chứng được |
 
 ---
 
@@ -68,7 +68,7 @@ Cung cấp quy trình chuẩn để chẩn đoán cấu trúc chuỗi thời gia
     6. `06_rolling_mean_std.png` (Rolling mean & rolling std `window=12`)
     7. `07_seasonal_monthly_plot.png` (Seasonal plot theo tháng)
     8. `08_seasonality_heatmap.png` (Heatmap `month x year`)
-- **Báo cáo tổng hợp (Bài tập 6):** Trình bày đầy đủ 7 mục trong `walkthrough.md` (Section 2 & 3).
+- **Báo cáo tổng hợp (Bài tập 6):** Trình bày đầy đủ 7 mục trong `docs/walkthrough.md` (Section 2 & 3).
 
 ---
 
@@ -77,8 +77,8 @@ Cung cấp quy trình chuẩn để chẩn đoán cấu trúc chuỗi thời gia
 1. **Data Loader & White Noise Generator (Bài 1.1, Bài 2.1):** Nạp `AirPassengers` với `DatetimeIndex` chuẩn tần suất tháng và sinh chuỗi White Noise 1000 điểm.
 2. **ACF/PACF & White Noise Analyzer (Bài 1.2–1.3, Bài 2.2–2.4):** Tính ACF/PACF đến 40 lags, ngưỡng tin cậy 95% ($\pm 1.96 / \sqrt{N}$), xác định các lag quan trọng nhất và đối chiếu định lượng White Noise vs AirPassengers.
 3. **Time-Series Decomposer (Bài 3):** Phân rã chuỗi bằng `STL` và `classical decomposition` (Observed, Trend, Seasonal, Residual), kiểm tra tính dừng/white noise của phần dư.
-4. **Data Quality Handler & Outlier Detector (Bài 4):** Kiểm tra `isna().sum()`, xử lý missing bằng `ffill` và `interpolate`, phát hiện outliers bằng Rolling mean/std, Z-score và IQR.
-5. **Seasonality Visualizer & Report Pipeline (Bài 5 & 6):** Sinh đầy đủ biểu đồ trực quan hóa và xuất báo cáo JSON + Markdown trong `walkthrough.md`.
+4. **Data Quality Handler & Outlier Detector (Bài 4):** Kiểm tra `isna().sum()`, xử lý missing bằng `ffill` và `interpolate`, phát hiện outliers bằng `IQR` (theo lựa chọn `Z-score hoặc IQR` của đề; `Z-score` và Rolling mean/std được cài đặt hỗ trợ đối chiếu).
+5. **Seasonality Visualizer & Report Pipeline (Bài 5 & 6):** Sinh đầy đủ biểu đồ trực quan hóa và xuất báo cáo JSON + Markdown trong `docs/walkthrough.md`.
 
 *(Ngoài phạm vi: Huấn luyện mô hình dự báo ARIMA/SARIMA, XGBoost, LSTM — thuộc Lab 2–4.)*
 

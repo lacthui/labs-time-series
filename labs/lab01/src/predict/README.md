@@ -1,17 +1,11 @@
-# Phân hệ Suy luận & Giao diện Dịch vụ L3 (`src/predict/`)
+# Phân hệ Tổng hợp Kết quả L3 (`src/predict/`)
 
 ## 1. Thông tin chung
-- **Vị trí thư mục:** `src/predict/`
-- **Tầng kiến trúc:** `L3 Serving / Inference` (phụ thuộc `src/utils/`, `src/datasets/`, `src/models/`, `src/training/`).
+- **Vị trí thư mục:** `labs/lab01/src/predict/`
+- **Tầng kiến trúc:** `L3 Summary` (Lab 1 là bài EDA/thống kê, chưa chạy suy luận mô hình dự báo).
 
-## 2. Mục đích & Hợp đồng Giao tiếp
-- Chạy suy luận từ checkpoint đã huấn luyện, thực hiện rollout/backtest chuẩn hóa trên cùng cohort và cung cấp dịch vụ FastAPI / hàm suy luận cho `app.py`.
-- **Input Contract:** Checkpoint hợp lệ, `ScalerState`/tokenizer từ Train, payload đầu vào đã validate schema.
-- **Output Contract:** Kết quả dự đoán đã nghịch đảo chuẩn hóa về đơn vị gốc (kèm thời gian suy luận `ms`).
+## 2. Module Thực tế
+- `summary.py`: `build_lab01_summary(...) -> dict` — hợp nhất toàn bộ số liệu định lượng của 6 bài tập (EDA, ACF/PACF, White Noise, STL/Classical, Data Quality, danh sách 16 biểu đồ và kết luận tính phù hợp dự báo) để xuất `summary.json`.
 
-## 3. Cấu trúc Thành phần Đề xuất
-- `forecaster.py`, `alignment.py` (`assert_common_cohort`), `api.py` (FastAPI `/health`, `/metadata`, `/predict`).
-
-## 4. Thảo luận Kỹ thuật & Quyết định Thiết kế
-- **Design Rationale:** Nạp trọng số một lần khi khởi tạo dịch vụ và gọi trực tiếp hàm tiền xử lý từ `src/datasets/` để loại bỏ train/serve skew.
-- **Ràng buộc:** Kiểm tra `torch.inference_mode()` khi chạy mô hình PyTorch.
+## 3. Ghi chú Mở rộng
+- Các thành phần suy luận mô hình / rollout sẽ được triển khai ở các lab sau (Lab 2–4).
