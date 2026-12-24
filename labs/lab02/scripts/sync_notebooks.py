@@ -34,6 +34,23 @@ NOTEBOOKS = {
 }
 
 
+def seasonal_difference_cells():
+    """Return the AirPassengers seasonal-difference figure and its explanation."""
+    return [
+        nb.v4.new_markdown_cell(
+            "## AirPassengers: ACF/PACF sau sai phân mùa vụ\n\n"
+            "Trên Train, `d=0, D=1, s=12` tương ứng với `y[t] - y[t-12]`. "
+            "Đối chiếu ACF/PACF với sai phân kết hợp ở biểu đồ trước. "
+            "Ảnh được tạo bởi `scripts/plot_airpassengers_diff12.py`."
+        ),
+        nb.v4.new_code_cell(
+            "from IPython.display import Image, display\n"
+            'display(Image(filename=str(LAB_ROOT / "notebooks" / "assets" / '
+            '"airpassengers_acf_pacf_diff12.png")))'
+        ),
+    ]
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--execute", action="store_true")
@@ -59,6 +76,8 @@ def main():
             nb.v4.new_code_cell(f"{view}(ART_DIR, summary)"),
             nb.v4.new_markdown_cell(note),
         ], metadata={"kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"}})
+        if filename == "02_feature_engineering.ipynb":
+            notebook.cells[-1:-1] = seasonal_difference_cells()
         if args.execute:
             from nbclient import NotebookClient
 

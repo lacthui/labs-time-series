@@ -13,10 +13,10 @@ def build_sections(summary, table, card, integrity):
     datasets = summary["datasets"]
     plots = "../outputs/published/lab02/plots"
 
-    def image(filename, title, tag, takeaway, footer=None):
+    def image(filename, title, tag, takeaway, footer=None, base=plots):
         return (
             '<!-- report-image-start --><div style="margin-bottom: 1.5rem;">'
-            + card(f"{plots}/{filename}", title, tag, html.escape(takeaway), footer or [summary["run_id"]])
+            + card(f"{base}/{filename}", title, tag, html.escape(takeaway), footer or [summary["run_id"]])
             + "</div><!-- report-image-end -->"
         )
 
@@ -114,6 +114,11 @@ def build_sections(summary, table, card, integrity):
         else:
             features.append(image("airpassengers_acf_pacf_seasonal.png", "AirPassengers · ACF/PACF sau d=1, D=1",
                                   "ACF/PACF", "Đối chiếu tương quan còn lại sau sai phân kết hợp."))
+            features.append(image(
+                "airpassengers_acf_pacf_diff12.png", "AirPassengers · ACF/PACF sau d=0, D=1",
+                "ACF/PACF", "Sai phân mùa vụ y[t] - y[t-12] trên Train. Đối chiếu với sai phân kết hợp ở trên.",
+                ["AirPassengers · Train", "d=0, D=1, s=12"], base="../notebooks/assets",
+            ))
         acf_rows = [[name, r["sig_acf_lags"], r["sig_acf_bartlett_lags"], r["sig_pacf_lags"]]
                     for name, r in data["acf_pacf"].items()]
         features.append(table(["Chuỗi", "ACF dải phẳng", "ACF Bartlett", "PACF"], acf_rows, f"table-acf-{key}"))

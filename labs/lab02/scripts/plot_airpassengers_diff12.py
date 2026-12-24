@@ -1,0 +1,33 @@
+"""Generate the notebook figure for seasonal differencing of AirPassengers."""
+
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from src.datasets.loader import chronological_train_test_split, load_air_passengers
+from src.evaluation.plots import plot_acf_pacf_stationary
+from src.models.stationarity import apply_differencing, compute_acf_pacf_values
+from src.utils.config import load_config
+
+
+def main() -> None:
+    cache = ROOT / "outputs" / "cache" / "airline-passengers.csv"
+    if not cache.is_file():
+        raise FileNotFoundError(f"AirPassengers cache is required: {cache}")
+    cfg = load_config(ROOT / "config" / "default_config.yaml")
+    period = int(cfg.domain_params["seasonal_period"])
+    series = load_air_passengers(cache_path=cache)
+    train, _, _ = chronological_train_test_split(series, train_ratio=cfg.data.train_ratio)
+    differenced = apply_differencing(train, d=0, D=1, s=period)
+    values = compute_acf_pacf_values(differenced, nlags=36)
+    output = ROOT / "notebooks" / "assets" / "airpassengers_acf_pacf_diff12.png"
+    output.parent.mkdir(parents=True, exist_ok=True)
+    plot_acf_pacf_stationary(values, f"AirPassengers (d=0, D=1, s={period})", output, compact=True)
+    print(f"[INFO] Saved {output}")
+
+
+if __name__ == "__main__":
+    main()

@@ -115,6 +115,7 @@ def plot_acf_pacf_stationary(
     acf_pacf_info: Dict[str, object],
     title_prefix: str,
     out_path: Path,
+    compact: bool = False,
 ) -> None:
     """Plot ACF/PACF stems: flat White Noise band and Bartlett funnel band for ACF."""
     acf_vals = acf_pacf_info["acf"]
@@ -125,9 +126,13 @@ def plot_acf_pacf_stationary(
     lags = np.arange(len(acf_vals))
 
     fig, axes = plt.subplots(1, 2, figsize=(13, 5.0), dpi=150)
+    titles = ("ACF", "PACF") if compact else (
+        f"{title_prefix}: Hàm Tự tương quan (ACF)",
+        f"{title_prefix}: Hàm Tự tương quan Riêng phần (PACF)",
+    )
     for ax, vals, name in [
-        (axes[0], acf_vals, f"{title_prefix}: Hàm Tự tương quan (ACF)"),
-        (axes[1], pacf_vals, f"{title_prefix}: Hàm Tự tương quan Riêng phần (PACF)"),
+        (axes[0], acf_vals, titles[0]),
+        (axes[1], pacf_vals, titles[1]),
     ]:
         ax.stem(lags, vals, linefmt="#0F4C5C", markerfmt="o", basefmt=" ")
         ax.axhline(0.0, color="#1C1917", linewidth=1.0)
@@ -142,7 +147,11 @@ def plot_acf_pacf_stationary(
         ax.set_ylim(-1.05, 1.05)
         ax.legend(loc="upper right", fontsize=8)
 
-    plt.tight_layout()
+    if compact:
+        fig.suptitle(title_prefix, fontsize=16, fontweight="bold")
+        fig.tight_layout(rect=(0, 0, 1, 0.93))
+    else:
+        plt.tight_layout()
     plt.savefig(out_path, dpi=150)
     plt.close(fig)
 

@@ -1,10 +1,13 @@
 """Contracts for chronological model validation."""
 
+import numpy as np
 import pandas as pd
 import pytest
 
 from src.evaluation.validation import expanding_folds, seasonal_naive, validate_candidates
 from src.models.arima_sarima import compute_forecast_metrics
+from src.models.stationarity import apply_differencing, compute_acf_pacf_values
+from src.evaluation.plots import plot_acf_pacf_stationary
 
 
 def series():
@@ -54,3 +57,13 @@ def test_metrics_reject_misaligned_and_zero_targets():
     data.iloc[0] = 0
     with pytest.raises(ValueError, match="zero"):
         compute_forecast_metrics(data, data)
+
+
+def test_compact_seasonal_difference_plot(tmp_path):
+    data = series() + np.random.default_rng(42).normal(size=120)
+    differenced = apply_differencing(data, d=0, D=1, s=12)
+    assert differenced.iloc[0] == data.iloc[12] - data.iloc[0]
+    values = compute_acf_pacf_values(differenced, nlags=12)
+    output = tmp_path / "diff12.png"
+    plot_acf_pacf_stationary(values, "Seasonal difference", output, compact=True)
+    assert output.read_bytes().startswith(b"\x89PNG\r\n\x1a\n")

@@ -77,7 +77,7 @@ def _render_card_drawer(code_snippet: Optional[str]) -> str:
 
 def _resolve_img_src(img_path: str) -> str:
     """Embed local PNG as Base64 data URI when available so index.html works standalone."""
-    if img_path.startswith("../outputs/"):
+    if img_path.startswith(("../outputs/", "../notebooks/assets/")):
         lab_root = Path(__file__).resolve().parent.parent
         candidate = (lab_root / "report" / img_path).resolve()
         if candidate.exists() and candidate.is_file():
