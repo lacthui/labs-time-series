@@ -10,6 +10,50 @@ import pandas as pd
 plt.rcParams["axes.unicode_minus"] = False
 
 
+def plot_training_eda(train: pd.Series, dataset: str, out_path: Path, period: int = 12) -> None:
+    """Show training-only trend, distribution, monthly seasonality and calendar heatmap."""
+    fig, axes = plt.subplots(2, 2, figsize=(14, 9), dpi=150)
+    rolling = train.rolling(period)
+    mean, std = rolling.mean(), rolling.std()
+    axes[0, 0].plot(train.index, train.values, label="Train", color="#0F4C5C")
+    axes[0, 0].plot(mean.index, mean.values, label=f"Mean {period} tháng", color="#D95D39")
+    axes[0, 0].fill_between(mean.index, (mean - std).to_numpy(), (mean + std).to_numpy(), alpha=0.15)
+    _style_ax(axes[0, 0], "Chuỗi và thống kê trượt", "Thời gian", "Giá trị")
+    axes[0, 0].legend()
+    axes[0, 1].hist(train.values, bins=16, color="#0F4C5C", edgecolor="white")
+    axes[0, 1].axvline(train.median(), color="#D95D39", linestyle="--", label="Trung vị")
+    _style_ax(axes[0, 1], "Phân phối Train", "Giá trị", "Số quan sát")
+    axes[0, 1].legend()
+    groups = [train[train.index.month == month].values for month in range(1, 13)]
+    axes[1, 0].boxplot(groups, tick_labels=[str(m) for m in range(1, 13)])
+    _style_ax(axes[1, 0], "Phân phối theo tháng", "Tháng", "Giá trị")
+    calendar = pd.DataFrame({"year": train.index.year, "month": train.index.month, "value": train.values})
+    heat = calendar.pivot(index="month", columns="year", values="value")
+    image = axes[1, 1].imshow(heat.to_numpy(), aspect="auto", cmap="YlGnBu")
+    axes[1, 1].set_xticks(range(len(heat.columns)), [str(y) for y in heat.columns], rotation=60, fontsize=7)
+    axes[1, 1].set_yticks(range(len(heat.index)), [str(m) for m in heat.index])
+    _style_ax(axes[1, 1], "Tháng theo năm", "Năm", "Tháng")
+    fig.colorbar(image, ax=axes[1, 1])
+    fig.suptitle(f"EDA trên Train — {dataset}", fontsize=16)
+    fig.tight_layout()
+    fig.savefig(out_path)
+    plt.close(fig)
+
+
+def plot_training_transformations(analysis: Dict, dataset: str, out_path: Path) -> None:
+    """Plot transformations with their measured stationarity test p-values."""
+    fig, axes = plt.subplots(4, 2, figsize=(14, 12), dpi=150)
+    stats = {row["name"]: row for row in analysis["summary"]["transformations"]}
+    for ax, (name, values) in zip(axes.flat, analysis["series"].items()):
+        ax.plot(values.index, values.values, color="#0F4C5C", linewidth=1.2)
+        row = stats[name]
+        _style_ax(ax, f"{name} | ADF p={row['p_value']:.3g} | KPSS p={row['kpss_pvalue']:.3g}", "Thời gian", "Giá trị")
+    fig.suptitle(f"Các phép biến đổi trên Train — {dataset}", fontsize=16)
+    fig.tight_layout()
+    fig.savefig(out_path)
+    plt.close(fig)
+
+
 def _style_ax(ax: plt.Axes, title: str, xlabel: str, ylabel: str) -> None:
     ax.set_title(title, fontsize=13, fontweight="bold", pad=10)
     ax.set_xlabel(xlabel, fontsize=11)
@@ -110,8 +154,8 @@ def plot_residual_diagnostics(
     """Plot residual series over time, residual ACF, histogram, and Q-Q plot (docs/time_series.md)."""
     from scipy import stats
 
-    resid = pd.Series(model_res["residuals"]).dropna()
     diag = model_res["diagnostics"]
+    resid = pd.Series(model_res["residuals"]).dropna().iloc[int(diag["burn_in"]):]
     acf_vals = diag["resid_acf"]
     bound = float(diag["resid_conf_bound"])
     lags = np.arange(len(acf_vals))
@@ -184,10 +228,24 @@ def plot_train_test_forecasts(
         )
 
     ax.axvline(test.index[0], color="#D95D39", linestyle=":", linewidth=1.5, label="Mốc chia Train/Test (80/20)")
-    _style_ax(ax, "Bài 5: So sánh Dự báo ARIMA và SARIMA trên Tập Test (a10.csv)", "Thời gian (Tháng)", "Doanh số")
+    _style_ax(ax, "So sánh dự báo ARIMA và SARIMA trên tập Test", "Thời gian (Tháng)", "Giá trị")
     ax.legend(loc="upper left", fontsize=9, frameon=True)
     plt.tight_layout()
     plt.savefig(out_path, dpi=150)
+    plt.close(fig)
+
+
+def plot_validation_ranking(validation: Dict[str, object], dataset: str, out_path: Path) -> None:
+    """Plot mean validation RMSE for candidates that converged in every fold."""
+    ranking = [row for row in validation["ranking"] if row["eligible"]]
+    fig, ax = plt.subplots(figsize=(10, 4.8), dpi=150)
+    names = [row["name"] for row in ranking]
+    values = [row["mean_RMSE"] for row in ranking]
+    ax.barh(names, values, color="#0F4C5C")
+    ax.invert_yaxis()
+    _style_ax(ax, f"Validation theo thời gian · {dataset}", "RMSE trung bình", "Ứng viên")
+    fig.tight_layout()
+    fig.savefig(out_path, dpi=150)
     plt.close(fig)
 
 
@@ -272,14 +330,18 @@ def plot_stl_vs_classical(comparison: Dict[str, object], out_path: Path) -> None
 
     fig, axes = plt.subplots(2, 1, figsize=(13, 7.5), dpi=150)
     axes[0].plot(stl_seas.index, stl_seas.values, color="#0F4C5C", linewidth=1.5, label="STL Seasonal (robust=True)")
-    axes[0].plot(cl_seas.index, cl_seas.values, color="#D95D39", linewidth=1.2, linestyle="--", label="Classical Multiplicative Seasonal")
-    _style_ax(axes[0], "So sánh Thành phần Mùa vụ: STL vs Classical Multiplicative", "Thời gian", "Thành phần mùa vụ")
-    axes[0].legend(loc="upper left", fontsize=9)
+    right = axes[0].twinx()
+    right.plot(cl_seas.index, cl_seas.values, color="#D95D39", linewidth=1.2, linestyle="--", label="Classical Multiplicative")
+    _style_ax(axes[0], "Thành phần mùa vụ trên hai thang đo", "Thời gian", "STL, đơn vị gốc")
+    right.set_ylabel("Hệ số nhân")
+    handles, labels = axes[0].get_legend_handles_labels()
+    right_handles, right_labels = right.get_legend_handles_labels()
+    axes[0].legend(handles + right_handles, labels + right_labels, loc="upper left", fontsize=9)
 
     axes[1].plot(stl_res.index, stl_res.values, color="#0F4C5C", linewidth=1.3, label=f"STL Residual (Std={stl_stats['resid_std']}, ACF12={stl_stats['resid_acf12']})")
     axes[1].plot(cl_res.index, cl_res.values, color="#D95D39", linewidth=1.1, alpha=0.85, label=f"Classical Multiplicative Residual (Std={cl_stats['resid_std']}, ACF12={cl_stats['resid_acf12']})")
     axes[1].axhline(0.0, color="#1C1917", linestyle="--", linewidth=1.0)
-    _style_ax(axes[1], "So sánh Phần dư (đơn vị gốc): STL lọc sạch mùa vụ tốt hơn", "Thời gian", "Phần dư")
+    _style_ax(axes[1], "So sánh phần dư trên đơn vị gốc", "Thời gian", "Phần dư")
     axes[1].legend(loc="upper left", fontsize=8)
 
     plt.tight_layout()
@@ -319,30 +381,15 @@ def plot_seasonal_diff_comparison(
 
 
 def plot_model_metrics_comparison(model_rows: List[Dict[str, object]], out_path: Path) -> None:
-    """Plot bar charts comparing AIC/BIC and RMSE/MAE/MAPE across candidate models."""
+    """Compare forecast errors on the same holdout and original scale."""
     names = [str(m["model_name"]) for m in model_rows]
-    aic_vals = [float(m["aic"]) for m in model_rows]
-    bic_vals = [float(m["bic"]) for m in model_rows]
-    mae_vals = [float(m["MAE"]) for m in model_rows]
-    rmse_vals = [float(m["RMSE"]) for m in model_rows]
-
     x = np.arange(len(names))
-    w = 0.35
-    fig, axes = plt.subplots(1, 2, figsize=(13.5, 4.8), dpi=150)
-
-    axes[0].bar(x - w / 2, aic_vals, width=w, color="#0F4C5C", label="AIC")
-    axes[0].bar(x + w / 2, bic_vals, width=w, color="#D95D39", label="BIC")
-    axes[0].set_xticks(x)
-    axes[0].set_xticklabels(names, rotation=10, fontsize=9)
-    _style_ax(axes[0], "So sánh Tiêu chuẩn Thông tin (AIC & BIC - Thấp hơn tốt hơn)", "Mô hình", "Giá trị")
-    axes[0].legend()
-
-    axes[1].bar(x - w / 2, mae_vals, width=w, color="#16A34A", label="MAE")
-    axes[1].bar(x + w / 2, rmse_vals, width=w, color="#0F4C5C", label="RMSE")
-    axes[1].set_xticks(x)
-    axes[1].set_xticklabels(names, rotation=10, fontsize=9)
-    _style_ax(axes[1], "So sánh Sai số Dự báo trên Test (MAE & RMSE)", "Mô hình", "Sai số")
-    axes[1].legend()
+    fig, axes = plt.subplots(1, 3, figsize=(16, 5.5), dpi=150)
+    for ax, metric, color in zip(axes, ("MAE", "RMSE", "MAPE"), ("#16A34A", "#0F4C5C", "#D95D39")):
+        ax.bar(x, [float(row[metric]) for row in model_rows], color=color)
+        ax.set_xticks(x)
+        ax.set_xticklabels(names, rotation=25, ha="right", fontsize=8)
+        _style_ax(ax, f"{metric} trên Test", "Mô hình", "Phần trăm" if metric == "MAPE" else "Sai số")
 
     plt.tight_layout()
     plt.savefig(out_path, dpi=150)

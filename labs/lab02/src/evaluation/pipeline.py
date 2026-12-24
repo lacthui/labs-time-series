@@ -8,6 +8,7 @@ from src.datasets.loader import (
     chronological_train_test_split,
     detect_iqr_outliers,
     inspect_series_summary,
+    load_air_passengers,
     load_retail_sales_a10,
 )
 from src.evaluation.plots import (
@@ -24,10 +25,15 @@ from src.evaluation.plots import (
     plot_seasonal_diff_comparison,
     plot_stl_decomposition,
     plot_stl_vs_classical,
+    plot_training_eda,
+    plot_training_transformations,
     plot_train_test_forecasts,
+    plot_validation_ranking,
 )
-from src.models.arima_sarima import fit_evaluate_arima, fit_evaluate_sarima
+from src.evaluation.validation import candidate_specs, evaluate_candidate, seasonal_naive, validate_candidates
+from src.models.arima_sarima import compute_forecast_metrics, diagnose_residuals, fit_evaluate_arima, fit_evaluate_sarima
 from src.models.decomposition import compare_stl_vs_classical
+from src.models.exploration import analyze_training_series
 from src.models.stationarity import (
     apply_differencing,
     apply_log_transform,
@@ -54,12 +60,17 @@ def run_lab02_pipeline(lab_root: Path, run_id: str = "") -> Dict[str, Any]:
     # 1. Load data & Chronological split ratio from config (80/20 for Lab 2 brief)
     cache_csv = lab_root / "outputs" / "cache" / "a10.csv"
     series = load_retail_sales_a10(cache_path=cache_csv)
-    eda_summary = inspect_series_summary(series)
     train_ratio = float(cfg.data.train_ratio)
     test_ratio = float(cfg.data.test_ratio)
     seasonal_period = int(cfg.domain_params.get("seasonal_period", 12))
     iqr_multiplier = float(cfg.domain_params.get("iqr_multiplier", 1.5))
     train, test, split_meta = chronological_train_test_split(series, train_ratio=train_ratio)
+    a10_specs = candidate_specs("a10")
+    a10_validation = validate_candidates(
+        train, list(a10_specs), lambda name, history, valid: evaluate_candidate(name, history, valid, a10_specs)
+    )
+    a10_analysis = analyze_training_series(train, period=seasonal_period)
+    eda_summary = a10_analysis["summary"]["eda"]
     split_meta = {
         **split_meta,
         "train_ratio_config": train_ratio,
@@ -75,8 +86,8 @@ def run_lab02_pipeline(lab_root: Path, run_id: str = "") -> Dict[str, Any]:
     else:
         outlier_info["treatment"] = "kept_raw"
         outlier_info["reason"] = (
-            "Outlier point(s) on Train are legitimate seasonal peak(s) at the end of the series; "
-            "capping/ffill would bias the latest level used by ARIMA/SARIMA, so no rows are dropped or modified."
+            "IQR flags observations for review. Values are retained pending domain review; "
+            "monthly context is available in the training analysis."
         )
 
     # 1c. STL vs Classical decomposition comparison on Train (docs/time_series.md Step 3)
@@ -106,13 +117,112 @@ def run_lab02_pipeline(lab_root: Path, run_id: str = "") -> Dict[str, Any]:
     res_arima_111 = fit_evaluate_arima(train, test, order=(1, 1, 1))
     res_arima_211 = fit_evaluate_arima(train, test, order=(2, 1, 1))
     res_sarima = fit_evaluate_sarima(train, test, order=(1, 1, 1), seasonal_order=(1, 1, 1, 12))
-    all_models = [res_arima_111, res_arima_211, res_sarima]
+    res_log_sarima = fit_evaluate_sarima(
+        train, test, order=(1, 1, 1), seasonal_order=(1, 1, 1, 12), log_transform=True
+    )
+    all_models = [res_arima_111, res_arima_211, res_sarima, res_log_sarima]
+
+    # Advanced exercise: independently split and model AirPassengers.
+    passengers = load_air_passengers(cache_path=lab_root / "outputs" / "cache" / "airline-passengers.csv")
+    passengers_train, passengers_test, passengers_split = chronological_train_test_split(
+        passengers, train_ratio=train_ratio
+    )
+    passenger_specs = candidate_specs("airpassengers")
+    passenger_validation = validate_candidates(
+        passengers_train, list(passenger_specs),
+        lambda name, history, valid: evaluate_candidate(name, history, valid, passenger_specs),
+    )
+    passengers_analysis = analyze_training_series(passengers_train, period=seasonal_period)
+    passengers_diff = apply_differencing(passengers_train, d=1, D=1, s=seasonal_period)
+    passengers_adf = {
+        "raw": {**run_adf_test(passengers_train, name="airpassengers_raw"), **run_kpss_test(passengers_train)},
+        "diff1_seasonal12": {
+            **run_adf_test(passengers_diff, name="airpassengers_diff1_seasonal12"),
+            **run_kpss_test(passengers_diff),
+        },
+    }
+    passengers_acf_pacf = compute_acf_pacf_values(passengers_diff, nlags=36)
+    passengers_arima = fit_evaluate_arima(passengers_train, passengers_test, order=(1, 1, 1))
+    passengers_sarima = fit_evaluate_sarima(
+        passengers_train, passengers_test, order=(1, 1, 1), seasonal_order=(1, 1, 1, seasonal_period)
+    )
+    passengers_seasonal_only = fit_evaluate_sarima(
+        passengers_train, passengers_test, order=(1, 0, 1), seasonal_order=(1, 1, 1, seasonal_period)
+    )
+    passengers_intercept = fit_evaluate_sarima(
+        passengers_train, passengers_test, order=(1, 0, 1),
+        seasonal_order=(1, 1, 1, seasonal_period), trend="c",
+    )
+    passengers_models = [passengers_arima, passengers_sarima, passengers_seasonal_only, passengers_intercept]
+    passengers_summary = {
+        **passengers_analysis["summary"],
+        "split": passengers_split,
+        "stationarity": passengers_adf,
+        "models": [
+            {
+                "model_name": model["model_name"],
+                "aic": model["aic"],
+                "bic": model["bic"],
+                "converged": model["converged"],
+                "MAE": model["MAE"],
+                "RMSE": model["RMSE"],
+                "MAPE": model["MAPE"],
+                "diagnostics": {
+                    key: value for key, value in model["diagnostics"].items() if key != "resid_acf"
+                },
+            }
+            for model in passengers_models
+        ],
+    }
+    plot_acf_pacf_stationary(
+        passengers_acf_pacf,
+        "AirPassengers: d=1, D=1, s=12",
+        plots_dir / "airpassengers_acf_pacf_seasonal.png",
+    )
+    plot_train_test_forecasts(
+        passengers_train,
+        passengers_test,
+        passengers_models,
+        plots_dir / "airpassengers_forecasts_compare.png",
+    )
+    for key, training, analysis in (
+        ("a10", train, a10_analysis),
+        ("airpassengers", passengers_train, passengers_analysis),
+    ):
+        plot_training_eda(training, key, plots_dir / f"eda_{key}_train.png", seasonal_period)
+        plot_training_transformations(analysis, key, plots_dir / f"features_{key}_train.png")
+
+    for key, training, holdout, models, validation in (
+        ("a10", train, test, all_models, a10_validation),
+        ("airpassengers", passengers_train, passengers_test, passengers_models, passenger_validation),
+    ):
+        selected = validation["selected"]
+        if selected is None:
+            raise ValueError(f"No converged validation candidate for {key}.")
+        if selected == "Seasonal naive":
+            residuals = training.diff(seasonal_period).dropna()
+            selected_model = {"model_name": selected, "residuals": residuals,
+                              "diagnostics": diagnose_residuals(residuals)}
+            selected_forecast = seasonal_naive(training, holdout.index, seasonal_period)
+        else:
+            selected_model = next(model for model in models if model["model_name"] == selected)
+            selected_forecast = selected_model["forecast"]
+        validation["selected_fit_converged"] = selected_model.get("converged", True)
+        validation["selected_diagnostics"] = {
+            k: v for k, v in selected_model["diagnostics"].items() if k != "resid_acf"
+        }
+        validation["selected_holdout"] = compute_forecast_metrics(holdout, selected_forecast)
+        validation["seasonal_naive_holdout"] = compute_forecast_metrics(
+            holdout, seasonal_naive(training, holdout.index, seasonal_period)
+        )
+        plot_residual_diagnostics(selected_model, plots_dir / f"residuals_{key}_selected.png")
+        plot_validation_ranking(validation, key, plots_dir / f"validation_{key}.png")
 
     # Pick best ARIMA (lowest AIC among ARIMA candidates) for residual plot + best overall
     best_arima = min([res_arima_111, res_arima_211], key=lambda x: x["aic"])
 
     # 6. Generate 14 clean Vietnamese plots (5 EDA + 5 Feature Eng + 4 Modeling)
-    plot_overview_eda(series, plots_dir / "01_a10_overview.png")
+    plot_overview_eda(train, plots_dir / "01_a10_overview.png")
     plot_distribution_and_boxplot(train, plots_dir / "01b_a10_distribution_boxplot.png")
     plot_seasonal_and_heatmap(train, plots_dir / "01c_a10_seasonal_heatmap.png")
     plot_stl_decomposition(train, plots_dir / "01d_a10_decomposition_stl.png")
@@ -148,11 +258,37 @@ def run_lab02_pipeline(lab_root: Path, run_id: str = "") -> Dict[str, Any]:
             "resid_std": m["diagnostics"]["resid_std"],
             "lb_lag_10_pval": m["diagnostics"].get("lb_lag_10_pval"),
             "lb_lag_20_pval": m["diagnostics"].get("lb_lag_20_pval"),
-            "is_white_noise_lb10": m["diagnostics"]["is_white_noise_lb10"],
+            "is_white_noise": m["diagnostics"]["is_white_noise"],
+            "resid_count": m["diagnostics"]["resid_count"],
+            "burn_in": m["diagnostics"]["burn_in"],
+            "model_df": m["diagnostics"]["model_df"],
         }
         for m in all_models
     ]
+    for row in model_rows:
+        row["dataset"] = "a10"
+    passengers_model_rows = [
+        {
+            "dataset": "airpassengers",
+            "model_name": model["model_name"],
+            "aic": model["aic"],
+            "bic": model["bic"],
+            "converged": model["converged"],
+            "MAE": model["MAE"],
+            "RMSE": model["RMSE"],
+            "MAPE": model["MAPE"],
+            "resid_mean": model["diagnostics"]["resid_mean"],
+            "resid_std": model["diagnostics"]["resid_std"],
+            "lb_lag_10_pval": model["diagnostics"].get("lb_lag_10_pval"),
+            "lb_lag_20_pval": model["diagnostics"].get("lb_lag_20_pval"),
+            "is_white_noise": model["diagnostics"]["is_white_noise"],
+            "burn_in": model["diagnostics"]["burn_in"],
+            "model_df": model["diagnostics"]["model_df"],
+        }
+        for model in passengers_models
+    ]
     plot_model_metrics_comparison(model_rows, plots_dir / "06b_a10_model_metrics_compare.png")
+    model_rows.extend(passengers_model_rows)
 
     decomposition_summary = {
         key: value
@@ -162,7 +298,10 @@ def run_lab02_pipeline(lab_root: Path, run_id: str = "") -> Dict[str, Any]:
 
     summary = {
         "run_id": actual_run_id,
-        "dataset": "Monthly Retail Sales (a10.csv)",
+        "datasets": {
+            "a10": {**a10_analysis["summary"], "split": split_meta, "validation": a10_validation},
+            "airpassengers": {**passengers_summary, "validation": passenger_validation},
+        },
         "split_policy": {
             "ratio": f"{int(round(train_ratio * 100))}/{int(round(test_ratio * 100))}",
             "waiver": "Lab 2 brief requires 80/20; docs/time_series.md default 70/15/15 is waived in DEFINE.md.",

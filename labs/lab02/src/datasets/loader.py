@@ -6,6 +6,7 @@ from typing import Dict, Optional, Tuple
 import pandas as pd
 
 A10_URL = "https://raw.githubusercontent.com/selva86/datasets/master/a10.csv"
+AIR_PASSENGERS_URL = "https://raw.githubusercontent.com/jbrownlee/Datasets/master/airline-passengers.csv"
 
 
 def load_retail_sales_a10(
@@ -21,11 +22,45 @@ def load_retail_sales_a10(
             cache_path.parent.mkdir(parents=True, exist_ok=True)
             df.to_csv(cache_path, index=False)
 
-    df["date"] = pd.to_datetime(df["date"])
-    df = df.sort_values("date").set_index("date")
-    series = df["value"].astype("float64")
-    series.index.freq = pd.infer_freq(series.index)
-    series.name = "retail_sales"
+    return _to_monthly_series(df, date_column="date", value_column="value", name="retail_sales")
+
+
+def load_air_passengers(
+    cache_path: Optional[Path] = None,
+    url: str = AIR_PASSENGERS_URL,
+) -> pd.Series:
+    """Load the monthly AirPassengers dataset as a validated float64 Series."""
+    if cache_path is not None and cache_path.exists():
+        df = pd.read_csv(cache_path)
+    else:
+        df = pd.read_csv(url)
+        if cache_path is not None:
+            cache_path.parent.mkdir(parents=True, exist_ok=True)
+            df.to_csv(cache_path, index=False)
+    return _to_monthly_series(df, date_column="Month", value_column="Passengers", name="air_passengers")
+
+
+def _to_monthly_series(
+    df: pd.DataFrame,
+    date_column: str,
+    value_column: str,
+    name: str,
+) -> pd.Series:
+    """Validate date/value columns and return an ordered monthly series."""
+    if date_column not in df or value_column not in df:
+        raise ValueError(f"Dataset must contain {date_column!r} and {value_column!r} columns.")
+    parsed_dates = pd.to_datetime(df[date_column], errors="raise")
+    if parsed_dates.duplicated().any():
+        raise ValueError("Dataset contains duplicate timestamps.")
+    ordered = df.assign(_date=parsed_dates).sort_values("_date").set_index("_date")
+    series = pd.to_numeric(ordered[value_column], errors="raise").astype("float64")
+    if series.empty or series.isna().any():
+        raise ValueError("Dataset must contain non-missing target values.")
+    expected_index = pd.date_range(start=series.index[0], periods=len(series), freq="MS")
+    if not series.index.equals(expected_index):
+        raise ValueError("Dataset timestamps must be consecutive month starts.")
+    series.index = expected_index.rename(series.index.name)
+    series.name = name
     return series
 
 

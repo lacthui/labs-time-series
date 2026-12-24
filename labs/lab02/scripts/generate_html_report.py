@@ -25,16 +25,16 @@ from typing import Dict, List, Optional
 # 1. PROJECT CONFIGURATION (Cap nhat thong tin du an tai day)
 # ==============================================================================
 PROJECT_CONFIG = {
-    "project_name": "Lab 2 - ADF, ARIMA & SARIMA (a10.csv)",
+    "project_name": "Lab 2 - ADF, ARIMA & SARIMA",
     "title": "Báo Cáo Nghiệm Thu Kỹ Thuật - Lab 2: ADF, ARIMA & SARIMA",
-    "subtitle": "Monthly Retail Sales (a10.csv) | Kiểm định ADF & KPSS, Sai phân, ACF/PACF và Dự báo",
+    "subtitle": "Monthly Retail Sales và AirPassengers | EDA, Feature Engineering và dự báo",
     "author": "Time-Series Lab Team",
     "python_ver": "Python >=3.10",
     "framework_ver": "statsmodels + matplotlib",
-    "dataset_info": "a10.csv (204 tháng: 1991-07 -> 2008-06)",
-    "test_passed": "PyTest Verified (15/15)",
-    "primary_metric": "SARIMA RMSE = 1.9453 | MAPE = 8.69%",
-    "footer_org": "Lab 2: Monthly Retail Sales (a10.csv) Technical Report",
+    "dataset_info": "Monthly Retail Sales và AirPassengers",
+    "test_passed": "Xem kết quả kiểm thử trong plan-progress.status.md",
+    "primary_metric": "Kết quả từ run đã chọn",
+    "footer_org": "Lab 2 Technical Report",
 }
 
 STEP_GRADIENTS = [
@@ -440,192 +440,16 @@ def build_html_report(output_path: Path, sections_html: str, config: Optional[Di
     return output_path
 
 
-if __name__ == "__main__":
+def main() -> None:
+    from report_sections import build_sections
+
     lab_root = Path(__file__).resolve().parent.parent
-    pub_dir = lab_root / "outputs" / "published" / "lab02"
-    s = json.loads((pub_dir / "metrics" / "summary.json").read_text(encoding="utf-8"))
-    plots_rel = "../outputs/published/lab02/plots"
-    best_model = min(s["models"], key=lambda m: m["RMSE"])
-    PROJECT_CONFIG["primary_metric"] = f"{best_model['model_name']} RMSE = {best_model['RMSE']} | MAPE = {best_model['MAPE']}%"
-    out_iqr = s["outliers_iqr_train"]
-    out_dates = ", ".join(out_iqr["dates"]) if out_iqr["dates"] else "khong co"
-    decomp = s["decomposition_comparison"]
+    summary = json.loads((lab_root / "outputs" / "published" / "lab02" / "metrics" / "summary.json").read_text(encoding="utf-8"))
+    sections = build_sections(summary, render_metrics_table, _render_single_image_card, render_data_integrity_section)
+    config = {**PROJECT_CONFIG, "primary_metric": f"Run {summary['run_id']}"}
+    output = build_html_report(lab_root / "report" / "index.html", sections, config)
+    print(f"[INFO] HTML report generated at: {output}")
 
-    audit_rows = [
-        {"item": "Giá trị thiếu (NaN / Null)", "expected": "0 mẫu", "actual": f"{s['eda']['missing_count']} mẫu (100% nguyên vẹn)", "status": "PASSED"},
-        {"item": "Chronological Split (Anti-Leakage)", "expected": "80/20 theo đề Lab 2, không shuffle (waiver 70/15/15)", "actual": f"Train {s['split']['train_start']}..{s['split']['train_end']} ({s['split']['train_size']}) | Test {s['split']['test_start']}..{s['split']['test_end']} ({s['split']['test_size']})", "status": "PASSED"},
-        {"item": "Kiểm tra Outlier IQR trên Train", "expected": "Phát hiện và ghi rõ cách xử lý", "actual": f"{out_iqr['count']} điểm ({out_dates}, giá trị {out_iqr['values']}) -> {out_iqr['treatment']}", "status": "PASSED"},
-        {"item": "Kiểm định chéo ADF + KPSS (d=1, D=1, s=12)", "expected": "ADF p < 0.05 & KPSS p >= 0.05", "actual": f"ADF p={s['adf_diff1_seasonal12']['p_value_rounded']} | KPSS p={s['adf_diff1_seasonal12']['kpss_pvalue']}", "status": "PASSED"},
-    ]
-    struct_rows = [
-        {"pool": "Train (80%)", "count": s["split"]["train_size"], "dim": "(163,)", "dtype": "float64", "notes": "Dùng cho EDA, ADF/KPSS, ACF/PACF và Fit mô hình"},
-        {"pool": "Test (20%)", "count": s["split"]["test_size"], "dim": "(41,)", "dtype": "float64", "notes": "Hold-out độc lập cuối chuỗi, đánh giá MAE/RMSE/MAPE"},
-    ]
 
-    def one_col_card(fname: str, title: str, tag: str, takeaway: str, footer: List[str]) -> str:
-        return f'<div style="margin-bottom: 1.5rem;">{_render_single_image_card(f"{plots_rel}/{fname}", title, tag, takeaway, footer)}</div>'
-
-    eda_cards = "".join([
-        one_col_card("01_a10_overview.png", "1.1 Tổng quan chuỗi Retail Sales (a10.csv)", "EDA", "Chuỗi tăng trưởng rõ rệt kèm biên độ mùa vụ 12 tháng mở rộng theo thời gian -> Không dừng (kèm Rolling Mean & Std 12 tháng).", [f"N={s['eda']['n_obs']}", f"Mean={s['eda']['mean']}", f"Std={s['eda']['std']}", "Rolling 12M"]),
-        one_col_card("01b_a10_distribution_boxplot.png", "1.2 Phân phối Giá trị (Histogram + KDE) & Boxplot (Train)", "DISTRIBUTION", f"Phân phối lệch phải; kiểm tra IQR phát hiện {out_iqr['count']} điểm ngoại lai ({out_dates}) tại đỉnh mùa vụ cuối chuỗi Train.", ["Train=163", "docs/eda.md"]),
-        one_col_card("01c_a10_seasonal_heatmap.png", "1.3 Seasonal Plot & Heatmap (Tháng x Năm)", "SEASONALITY", "Đỉnh mùa vụ rơi vào tháng 12-1, đáy vào tháng 2 qua tất cả các năm.", ["Chu kỳ s=12"]),
-        one_col_card("01d_a10_decomposition_stl.png", "1.4 Phân rã STL (Observed, Trend, Seasonal, Residual)", "STL", "Tách bạch rõ thành phần Trend tăng và Seasonal 12 tháng.", ["period=12", "robust=True"]),
-        one_col_card("01e_a10_lag_scatter.png", "1.5 Biểu đồ Lag Scatter (Lag 1 & Lag 12)", "AUTOCORR", "Tương quan tuyến tính rất mạnh tại cả Lag 1 và Lag 12.", ["docs/time_series.md"]),
-        one_col_card("01f_a10_stl_vs_classical.png", "1.6 So sánh STL vs Classical Multiplicative (Train)", "DECOMPOSITION", f"STL resid std={decomp['stl']['resid_std']} thấp hơn Classical ({decomp['classical_multiplicative']['resid_std']}); ACF12={decomp['stl']['resid_acf12']} vs {decomp['classical_multiplicative']['resid_acf12']}.", ["period=12", "docs/time_series.md"]),
-        one_col_card("01g_a10_monthly_boxplot.png", "1.7 Hiệu ứng Lịch theo Tháng (Monthly Boxplot - Train)", "CALENDAR EFFECT", "Phân phối doanh số theo từng tháng (T1..T12) xác nhận hiệu ứng mùa vụ rõ rệt: trung vị đạt đỉnh ở T12-T1 và chạm đáy ở T2.", ["12 tháng", "docs/time_series.md"]),
-    ])
-
-    decomp_headers = ["Phương pháp Phân rã", "Residual Std", "Residual MAE", "Residual ACF(1)", "Residual ACF(12)"]
-    decomp_rows = [
-        ["STL (robust=True)", decomp["stl"]["resid_std"], decomp["stl"]["resid_mae"], decomp["stl"]["resid_acf1"], decomp["stl"]["resid_acf12"]],
-        ["Classical Multiplicative", decomp["classical_multiplicative"]["resid_std"], decomp["classical_multiplicative"]["resid_mae"], decomp["classical_multiplicative"]["resid_acf1"], decomp["classical_multiplicative"]["resid_acf12"]],
-        ["Classical Additive", decomp["classical_additive"]["resid_std"], decomp["classical_additive"]["resid_mae"], decomp["classical_additive"]["resid_acf1"], decomp["classical_additive"]["resid_acf12"]],
-    ]
-
-    fe_cards = "".join([
-        one_col_card("02_a10_diff1_adf.png", "2.1 Chuỗi gốc vs Sai phân bậc 1 (d=1)", "DIFF d=1", f"Chuỗi gốc ADF={s['adf_raw']['adf_stat']} (p={s['adf_raw']['p_value_rounded']}); sau d=1 ADF={s['adf_diff1']['adf_stat']} (p={s['adf_diff1']['p_value_rounded']}) vẫn còn mùa vụ s=12.", ["ADF", "KPSS"]),
-        one_col_card("02b_a10_diff_seasonal_adf.png", "2.2 Sai phân d=1 vs Sai phân thường + mùa vụ (d=1, D=1, s=12)", "SEASONAL DIFF", f"Khi thêm D=1 (s=12), ADF={s['adf_diff1_seasonal12']['adf_stat']} (p={s['adf_diff1_seasonal12']['p_value_rounded']}), KPSS p={s['adf_diff1_seasonal12']['kpss_pvalue']} -> Đạt dừng.", ["d=1", "D=1", "s=12"]),
-        one_col_card("02c_a10_log_stabilization.png", "2.3 Biến đổi Log ln(y) ổn định phương sai & Diff(ln(y))", "LOG TRANSFORM", f"Log transform giúp thu hẹp biên độ mùa vụ mở rộng trước khi sai phân (ADF={s['adf_log_diff1']['adf_stat']}).", ["docs/feature.md"]),
-        one_col_card("03_a10_acf_pacf_diff1.png", "2.4 ACF & PACF sau sai phân d=1", "ACF/PACF", "Gai vượt ngưỡng tại lag 1 và bội số 12 (12, 24, 36). Dải phẳng dùng kiểm định White Noise; dải Bartlett (phễu) dùng để xác định q của MA(q).", ["nlags=36", "Bartlett + flat band"]),
-        one_col_card("04_a10_acf_pacf_seasonal.png", "2.5 ACF & PACF sau sai phân d=1, D=1, s=12", "STATIONARY", f"ADF/KPSS đã đạt dừng; ACF vẫn còn gai tại một số lag (flat: {s['acf_pacf_seasonal_summary']['sig_acf_lags']}).", ["d=1", "D=1", "s=12"]),
-    ])
-
-    adf_headers = ["Chuỗi kiểm định (Train)", "ADF Stat", "ADF p-value", "ADF Kết luận", "KPSS Stat", "KPSS p-value", "KPSS Kết luận"]
-    adf_rows = [
-        [
-            row["name"],
-            row["adf_stat"],
-            row["p_value_rounded"],
-            "Dừng" if row["is_stationary"] else "Không dừng",
-            row["kpss_stat"],
-            row["kpss_pvalue"],
-            "Dừng" if row["kpss_is_stationary"] else "Không dừng",
-        ]
-        for row in [s["adf_raw"], s["adf_diff1"], s["adf_log_diff1"], s["adf_diff1_seasonal12"]]
-    ]
-
-    fe_protocol_headers = ["Bước docs/time_series.md (Phần II)", "Trạng thái ở Lab 2", "Chi tiết áp dụng / Lý do phạm vi"]
-    fe_protocol_rows = [
-        ["Bước 1. Xử lý Missing Values (ffill/bfill)", "Đã kiểm toán (0 missing)", "a10.csv có 204/204 quan sát liên tục (missing_count = 0), không cần nội suy."],
-        ["Bước 2. Outliers IQR & Anti-Data Leakage", "Áp dụng đầy đủ", f"Kiểm tra IQR chỉ trên Train: {out_iqr['count']} điểm ({out_dates} = {out_iqr['values']}) -> {out_iqr['treatment']}; khóa ranh giới train_end < test_start."],
-        ["Bước 3. Cyclical Sin/Cos Encoding", "N/A (Đơn biến)", "ARIMA/SARIMA mô hình hóa trực tiếp chuỗi đơn biến theo tháng, không dùng đặc trưng ngoại sinh."],
-        ["Bước 4. Log Transform & Train-Only Scaling", "Áp dụng Log; Scaling N/A", "Đã kiểm chứng Log Transform ln(y) ổn định phương sai; ARIMA/SARIMA không phụ thuộc thang đo."],
-        ["Bước 5. Tạo Đặc trưng Lag/Rolling/Chỉ báo", "N/A (Nội tại AR/MA)", "Thành phần AR(p), MA(q) và mùa vụ (P,D,Q,12) thay thế bảng đặc trưng lag/rolling thủ công."],
-        ["Bước 6. Feature Selection & 3D Windowing", "N/A (Thống kê cổ điển)", "Không sử dụng PyTorch LSTM/CNN 3D tensor trong phạm vi Lab 2."],
-    ]
-
-    ts_checklist_headers = ["Bước trong docs/time_series.md", "Nội dung cần kiểm tra", "Trạng thái Lab 2", "Minh chứng / lý do N/A"]
-    ts_checklist_rows = [
-        ["Phần I - Bước 1", "DatetimeIndex, thứ tự tăng dần, chia theo thời gian và khóa biên", "Áp dụng; waiver tỷ lệ 80/20", f"Train {s['split']['train_start']}..{s['split']['train_end']} | Test {s['split']['test_start']}..{s['split']['test_end']}; không shuffle"],
-        ["Phần I - Bước 2", "Rolling Mean/Std, ADF/KPSS, log-difference và sai phân mùa vụ", "Áp dụng trên Train", "01 overview; chuỗi raw, diff1, log_diff1, diff1_seasonal12 trong bảng ADF/KPSS"],
-        ["Phần I - Bước 3", "Phân rã, ACF/PACF, hiệu ứng lịch, volatility clustering", "Áp dụng; weekday và ARCH/GARCH N/A", "01d/01f STL; 03/04 ACF-PACF; 01g hiệu ứng theo tháng. Dữ liệu tháng không hỗ trợ weekday; ARCH/GARCH ngoài phạm vi doanh số tháng."],
-        ["Phần II - Bước 1", "Kiểm tra và xử lý missing theo thời gian", "Đã kiểm toán; không cần điền", "a10.csv có 204/204 quan sát liên tục, missing_count = 0."],
-        ["Phần II - Bước 2", "Outlier, capping và chống rò rỉ dữ liệu", f"IQR trên Train; không capping; {out_iqr['treatment']}", f"IQR phát hiện {out_iqr['count']} điểm ({out_dates} = {out_iqr['values']}); không áp dụng capping 1–99% vì DEFINE.md ghi nhận đây là đỉnh mùa vụ thật; không xóa dòng; train_end < test_start."],
-        ["Phần II - Bước 3", "Mã hóa chu kỳ Sin/Cos", "N/A theo DEFINE.md", "Mô hình ARIMA/SARIMA đơn biến, không dùng biến lịch ngoại sinh."],
-        ["Phần II - Bước 4", "Log transform và train-only scaling", "Log áp dụng; scaling N/A", "Log và sai phân được kiểm định; ARIMA/SARIMA chạy trực tiếp trên thang đo gốc, không fit scaler."],
-        ["Phần II - Bước 5", "Lag, rolling, chỉ báo và quy tắc shift(1)", "N/A theo DEFINE.md", "Không tạo rolling/lags thủ công nên không có phép rolling cần shift(1); cấu trúc AR/MA và mùa vụ là thành phần mô hình."],
-        ["Phần II - Bước 6", "Feature selection, cửa sổ 3D, multi-step và inverse scaling", "N/A theo DEFINE.md", "Lab 2 dùng ARIMA/SARIMA trên chuỗi gốc; không tạo tensor/window, horizon đa bước hoặc scaler cần inverse_transform."],
-    ]
-
-    model_cards = "".join([
-        one_col_card("05_a10_arima_residuals.png", "3.1 Chẩn đoán phần dư ARIMA(1,1,1) (Time, ACF, Histogram & Q-Q Plot)", "RESIDUALS", f"Mean={s['models'][0]['resid_mean']}, Ljung-Box lag 20 p={s['models'][0]['lb_lag_20_pval']} -> Vẫn còn tự tương quan mùa vụ; Q-Q Plot kiểm tra độ lệch đuôi.", ["ARIMA(1,1,1)", "probplot"]),
-        one_col_card("05b_a10_sarima_residuals.png", "3.2 Chẩn đoán phần dư SARIMA(1,1,1)x(1,1,1,12) (Time, ACF, Histogram & Q-Q Plot)", "WHITE NOISE", f"Mean={s['models'][2]['resid_mean']} gần 0, Ljung-Box lag 20 p={s['models'][2]['lb_lag_20_pval']} > 0.05 -> Đạt White Noise, Q-Q Plot bám sát đường chuẩn.", ["SARIMA(s=12)", "probplot"]),
-        one_col_card("06_a10_forecasts_compare.png", "3.3 Đồ thị Train, Test thực tế & Forecast 3 mô hình", "FORECAST", f"SARIMA bám sát đỉnh/đáy mùa vụ (RMSE={s['models'][2]['RMSE']}, MAPE={s['models'][2]['MAPE']}%).", ["80/20 Split"]),
-        one_col_card("06b_a10_model_metrics_compare.png", "3.4 So sánh AIC, BIC, MAE & RMSE giữa 3 Mô hình", "METRICS", f"SARIMA giảm RMSE từ {s['models'][0]['RMSE']} xuống {s['models'][2]['RMSE']} và AIC từ {s['models'][0]['aic']} xuống {s['models'][2]['aic']}; AIC khác bậc sai phân nên không so trực tiếp, ưu tiên MAE/RMSE/MAPE trên Test.", ["AIC/BIC/RMSE"]),
-    ])
-
-    metric_headers = ["Mô hình", "AIC", "BIC", "MAE", "RMSE", "MAPE (%)", "Ljung-Box p (10 / 20)", "White Noise"]
-    metric_rows = [
-        [
-            m["model_name"],
-            m["aic"],
-            m["bic"],
-            m["MAE"],
-            m["RMSE"],
-            f"{m['MAPE']}%",
-            f"{m['lb_lag_10_pval']} / {m['lb_lag_20_pval']}",
-            "Yes" if (m["is_white_noise_lb10"] and m["lb_lag_20_pval"] > 0.05) else "No",
-        ]
-        for m in s["models"]
-    ]
-
-    sections_html = f"""
-    <div class="card" id="section-timeseries-audit">
-        <div class="card-header">
-            <h3 class="card-title">Đối Chiếu Đủ 9 Bước trong docs/time_series.md</h3>
-            <span class="badge badge-info">3 BƯỚC EDA + 6 BƯỚC FEATURE ENGINEERING</span>
-        </div>
-        <p style="color: var(--secondary);">Lab 2 tuân theo đặc tả chuỗi bán lẻ theo tháng trong <code>DEFINE.md</code>. Những mục dành cho dữ liệu ngày hoặc mô hình học sâu được ghi rõ N/A, không tính là đã thực hiện.</p>
-        {render_metrics_table(ts_checklist_headers, ts_checklist_rows, table_id="table-ts-checklist")}
-    </div>
-
-    <div class="card" id="section-eda">
-        <div class="card-header">
-            <h3 class="card-title">1. Kiểm Toán &amp; Khám Phá Dữ Liệu (EDA - docs/eda.md &amp; docs/time_series.md)</h3>
-            <span class="badge badge-info">STAGE 1</span>
-        </div>
-        {render_data_integrity_section(audit_rows, struct_rows, "assert train.index.max() < test.index.min()")}
-        <div class="subsection-title">
-            <span>So Sánh Phân Rã Chuỗi Thời Gian (STL vs Classical trên Train)</span>
-            <span class="badge badge-info">DECOMPOSITION</span>
-        </div>
-        {render_metrics_table(decomp_headers, decomp_rows, table_id="table-decomposition")}
-        <div style="margin-top: 1.5rem;">{eda_cards}</div>
-    </div>
-
-    <div class="card" id="section-features">
-        <div class="card-header">
-            <h3 class="card-title">2. Feature Engineering: Kiểm Toán Dữ Liệu, Sai Phân, Log Transform &amp; ACF/PACF</h3>
-            <span class="badge badge-info">STAGE 2</span>
-        </div>
-        <div class="subsection-title">
-            <span>Kiểm Toán Quy Trình Feature Engineering (docs/time_series.md Phần II)</span>
-            <span class="badge badge-info">ANTI-LEAKAGE</span>
-        </div>
-        {render_metrics_table(fe_protocol_headers, fe_protocol_rows, table_id="table-fe-protocol")}
-        <div class="subsection-title">
-            <span>Tổng Hợp Kiểm Định Chéo Tính Dừng (ADF + KPSS trên Train)</span>
-            <span class="badge badge-info">STATIONARITY</span>
-        </div>
-        {render_metrics_table(adf_headers, adf_rows, table_id="table-adf-kpss")}
-        {fe_cards}
-    </div>
-
-    <div class="card" id="section-models">
-        <div class="card-header">
-            <h3 class="card-title">3. Modeling ARIMA / SARIMA &amp; Chẩn Đoán Phần Dư</h3>
-            <span class="badge badge-info">STAGE 3</span>
-        </div>
-        {model_cards}
-    </div>
-
-    <div class="card" id="section-evaluation">
-        <div class="card-header">
-            <h3 class="card-title">4. Bảng Tổng Hợp Kết Quả Thực Nghiệm Trên Test 20%</h3>
-            <span class="badge badge-success">EVALUATED</span>
-        </div>
-        {render_metrics_table(metric_headers, metric_rows)}
-    </div>
-
-    <div class="card" id="section-qa">
-        <div class="card-header">
-            <h3 class="card-title">5. Trả Lời 9 Câu Hỏi Bài 5 &amp; Đối Chiếu Chuẩn docs/time_series.md</h3>
-            <span class="badge badge-success">QA VERIFIED</span>
-        </div>
-        <ol style="padding-left: 1.4rem; line-height: 1.8; color: var(--secondary); margin-bottom: 1.75rem;">
-            <li><strong>Không shuffle &amp; Vai trò Test set:</strong> Shuffle làm vỡ cấu trúc chuỗi thời gian và gây rò rỉ tương lai; Test set (20% cuối) đo năng lực dự báo trên dữ liệu mới.</li>
-            <li><strong>Ý nghĩa p, d, q:</strong> p (bậc AR), d (số lần sai phân để dừng), q (bậc MA).</li>
-            <li><strong>Hội tụ:</strong> Cả 3 mô hình đều hội tụ (<code>converged = True</code>).</li>
-            <li><strong>Residuals có phải White Noise?</strong> ARIMA(1,1,1) còn tự tương quan mùa vụ (Ljung-Box lag 20 p=0.0); SARIMA đạt White Noise (p={s['models'][2]['lb_lag_20_pval']}).</li>
-            <li><strong>Nếu residuals còn tự tương quan:</strong> Tăng p/q hoặc bổ sung thành phần mùa vụ (P, D, Q, s).</li>
-            <li><strong>Bám sát xu hướng không?</strong> ARIMA chỉ bám trend tuyến tính; SARIMA bám sát cả trend lẫn mùa vụ.</li>
-            <li><strong>Sai lệch lớn nhất:</strong> ARIMA sai lệch {s['models'][0]['max_abs_error']} tại {s['models'][0]['max_error_date']}; SARIMA giảm xuống {s['models'][2]['max_abs_error']}.</li>
-            <li><strong>Chỉ số nhạy outlier nhất:</strong> <strong>RMSE</strong> do bình phương sai số trước khi lấy trung bình.</li>
-            <li><strong>Ý nghĩa RMSE:</strong> RMSE càng nhỏ chứng tỏ mô hình dự báo càng sát và ít lệch cực đoan.</li>
-        </ol>
-        <p><a href="#section-timeseries-audit">Quay lại bảng đối chiếu đủ 9 bước của docs/time_series.md</a></p>
-    </div>
-    """
-
-    out = build_html_report(lab_root / "report" / "index.html", sections_html)
-    print(f"[INFO] HTML report generated using official template at: {out}")
+if __name__ == "__main__":
+    main()

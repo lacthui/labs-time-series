@@ -1,4 +1,6 @@
-# Tài liệu Ôn tập & Vấn đáp Phản biện — Lab 2 (ADF, ARIMA & SARIMA trên `a10.csv`)
+# Tài liệu ôn tập và vấn đáp — Lab 2
+
+Số liệu lấy từ `lab02_v15` trong `outputs/published/lab02/metrics/summary.json`. Test đã được xem ở v14.
 
 > **Quy ước Checklist:** Đọc câu hỏi -> Tự trả lời thành tiếng -> Đối chiếu **Tiêu chí đạt chuẩn để tick `[x]`** ngay sau mỗi câu.
 
@@ -18,7 +20,7 @@
 ### Câu 2. Tại sao sau khi sai phân bậc 1 (`d=1`) trên `a10.csv`, kiểm định ADF vẫn báo `p-value = 0.428` (chưa dừng)? Khi nào mới dừng?
 - **Trả lời chuẩn:**
   - Sai phân bậc 1 ($y_t - y_{t-1}$) chỉ loại bỏ được **xu hướng (trend)** tăng dần, nhưng chưa loại bỏ được **tính mùa vụ chu kỳ 12 tháng** rất mạnh của `a10.csv` (vẫn thấy gai ACF rõ ở lag 12, 24, 36).
-  - Khi kết hợp thêm sai phân mùa vụ `D = 1, s = 12` ($y'_t - y'_{t-12}$), ADF tụt mạnh xuống `-8.7879` (`p-value = 2.28e-14 < 0.05`) và KPSS `stat = 0.0384`, `p = 0.10 >= 0.05` -> chuỗi đạt tính dừng hoàn toàn.
+  - Khi kết hợp sai phân mùa vụ `D = 1, s = 12`, ADF có p = 2.28e-14 và KPSS p = 0.10. Hai kiểm định hỗ trợ tính dừng ở mức 5%.
   - Nếu log transform trước khi sai phân bậc 1 (`log_diff1`), ADF `-3.6595` (`p = 0.00472`) và KPSS `p = 0.10` cũng cho thấy chuỗi dừng, nhưng mô hình cuối vẫn dùng `SARIMA` với `D = 1, s = 12` để bắt mùa vụ.
 - [ ] **Tiêu chí tick `[x]`:** Giải thích được `d=1` chỉ khử trend, còn mùa vụ `s=12` vẫn làm chuỗi không dừng cho tới khi thêm `D=1`.
 
@@ -37,7 +39,7 @@
 ### Câu 4. Cách xác định bộ tham số mùa vụ `(P, D, Q, s)` trong `SARIMA` trên `a10.csv`?
 - **Trả lời chuẩn:**
   - `s = 12` vì dữ liệu thu thập theo **tháng** và lặp đỉnh/đáy mỗi năm (12 tháng).
-  - `D = 1` vì sau khi sai phân `s=12` một lần, chuỗi đạt dừng (`ADF p = 0.0`).
+  - Với a10, sai phân 12 tháng riêng có ADF p=0.9402 và KPSS p=0.01. Sai phân kết hợp có bằng chứng thuận lợi hơn. ADF/KPSS thông thường không trực tiếp kiểm định nghiệm đơn vị mùa vụ.
   - Nhìn tại các **lag bội số của `s` (`lag = 12, 24, 36`)**: gai vượt ngưỡng ở `PACF(12)` gợi ý `P = 1`; gai vượt ngưỡng ở `ACF(12)` gợi ý `Q = 1` -> `SARIMA(1,1,1)x(1,1,1,12)`.
 - [ ] **Tiêu chí tick `[x]`:** Giải thích được cách nhìn các lag bội số của `s=12` trên ACF/PACF để chọn `P` và `Q`.
 
@@ -48,7 +50,7 @@
 ### Câu 5. Tại sao tuyệt đối không được shuffle dữ liệu khi chia Train (80%) / Test (20%)?
 - **Trả lời chuẩn:**
   - Chuỗi thời gian có **thứ tự phụ thuộc nhân quả theo thời gian** ($y_t$ phụ thuộc $y_{t-1}, y_{t-12}$). Shuffle làm phá hủy cấu trúc chuỗi và gây **rò rỉ dữ liệu tương lai (data leakage)** vào tập Train, khiến kết quả đánh giá bị ảo.
-  - Tập Test (20% cuối) dùng để kiểm chứng khả năng dự báo trên tương lai chưa từng thấy.
+  - Tập Test (20% cuối) dùng đánh giá dự báo. Test của lab đã được xem ở v14 nên kết quả v15 mang tính đối chiếu lịch sử.
 - [ ] **Tiêu chí tick `[x]`:** Nêu được cả hai lý do: phá cấu trúc tuần tự và rò rỉ tương lai.
 
 ---
@@ -64,8 +66,9 @@
 ### Câu 7. Làm sao biết Residuals (phần dư) có phải White Noise? Nếu phần dư còn tự tương quan thì sửa thế nào?
 - **Trả lời chuẩn:**
   - Kiểm tra 3 dấu hiệu: (1) Trung bình phần dư xấp xỉ 0; (2) Các lag ACF của phần dư nằm trong dải tin cậy 95%; (3) Kiểm định **Ljung-Box** cho `p-value > 0.05` (không bác bỏ giả thuyết không có tự tương quan).
-  - Trên `a10.csv`, `ARIMA(1,1,1)` có `Ljung-Box lag 20 p = 0.0` (chưa phải White Noise vì còn sót mùa vụ). Khi nâng lên `SARIMA(1,1,1)x(1,1,1,12)`, `Ljung-Box lag 20 p = 0.4924 > 0.05` -> Phần dư đạt White Noise, `RMSE` giảm từ `4.62` xuống `1.95`.
-- [ ] **Tiêu chí tick `[x]`:** Nêu đúng ngưỡng `Ljung-Box p > 0.05` là đạt White Noise và giải pháp bổ sung thành phần mùa vụ `(P, D, Q, s)` khi còn tự tương quan.
+  - Trên a10, ARIMA(1,1,1) có LB20 p=1.01e-21. SARIMA có LB10 p=0.0931 và LB20 p=0.6462. RMSE Test tương ứng 4.6243 và 2.0023.
+  - AirPassengers có LB10 p=0.4233 và LB20 p=0.3169 ở ứng viên được chọn. ACF phần dư vẫn vượt dải tại lag 23. Hai kiểm định không chứng minh phần dư là white noise.
+- [ ] **Tiêu chí tick `[x]`:** Đọc cả hai p-value và kiểm tra ACF phần dư trước khi kết luận.
 
 ---
 
@@ -81,7 +84,7 @@
 - **Trả lời chuẩn:**
   - **Khi nào dùng `d = 2`:** Chỉ dùng khi chuỗi có **xu hướng gia tốc / phi tuyến bậc hai (quadratic trend)** — nghĩa là sau sai phân bậc 1 (`d = 1`), chuỗi vẫn còn xu hướng tuyến tính tăng hoặc giảm đều (không phải do mùa vụ) và kiểm định ADF vẫn báo không dừng (`p-value >= 0.05`).
   - **Vì sao `a10.csv` không dùng `d = 2`:** Trên `a10.csv`, `d = 1` chưa dừng là do còn **tính mùa vụ chu kỳ 12 tháng**, nên giải pháp đúng là giữ `d = 1` và thêm **sai phân mùa vụ `D = 1, s = 12`**.
-  - **Rủi ro quá sai phân (Over-differencing):** Nếu ép dùng `d = 2` không cần thiết sẽ làm tăng phương sai phần dư, xuất hiện tự tương quan âm giả ở lag 1 (`ACF(1) ~ -0.5`) và giảm độ chính xác dự báo.
+  - **Rủi ro quá sai phân:** Sai phân dư có thể tăng nhiễu, tạo tự tương quan âm tại lag 1 và giảm độ chính xác dự báo. Cần đối chiếu validation theo thời gian.
 - [ ] **Tiêu chí tick `[x]`:** Nêu đúng điều kiện dùng `d = 2` (xu hướng bậc hai / gia tốc) và cảnh báo tác hại của *over-differencing*.
 
 ---
@@ -100,5 +103,5 @@
   - Trên Train `a10.csv`, `STL (robust=True)` có `resid_std = 0.4020`, `resid_mae = 0.2340`, `resid_acf12 = 0.1686`; `Classical Multiplicative` có `resid_std = 0.4152`, `resid_mae = 0.2947`, `resid_acf12 = 0.3677`; `Classical Additive` kém hơn (`resid_std = 0.5464`, `resid_acf12 = 0.5759`). STL lọc mùa vụ tốt hơn vì cho phép thành phần mùa vụ thích ứng theo thời gian.
   - Quy tắc IQR trên Train (`k = 1.5`): `Q1 = 5.2596`, `Q3 = 11.1471`, `IQR = 5.8875`, biên trên `19.9783`; phát hiện `1` điểm `2005-01-01` (`20.7787`).
   - Xử lý `kept_raw`: điểm này là đỉnh mùa vụ thật ở cuối chuỗi Train; cắt biên hoặc `ffill` sẽ làm lệch mức cuối chuỗi mà ARIMA/SARIMA dùng để dự báo.
-  - Lưu ý khi chọn mô hình: `AIC` của ARIMA và SARIMA khác bậc sai phân/số mẫu nên không so trực tiếp; ưu tiên MAE/RMSE/MAPE trên cùng tập Test và chẩn đoán phần dư.
+  - Chọn mô hình theo ba fold validation trên Train. AIC/BIC khác phép biến đổi hoặc dữ liệu hiệu lực cần được diễn giải thận trọng.
 - [ ] **Tiêu chí tick `[x]`:** Nêu được số liệu STL vs Classical, ngưỡng IQR, quyết định `kept_raw` và lưu ý AIC.

@@ -1,19 +1,1358 @@
 {
-  "run_id": "lab02_v6",
-  "dataset": "Monthly Retail Sales (a10.csv)",
+  "run_id": "lab02_v15",
+  "datasets": {
+    "a10": {
+      "eda": {
+        "n_obs": 163,
+        "start_date": "1991-07-01",
+        "end_date": "2005-01-01",
+        "missing_count": 0,
+        "min": 2.8145,
+        "max": 20.7787,
+        "mean": 8.4765,
+        "std": 3.9393,
+        "median": 7.4572,
+        "rolling_window": 12,
+        "last_rolling_mean": 15.5478,
+        "last_rolling_std": 2.6306
+      },
+      "monthly": [
+        {
+          "month": 1,
+          "count": 14.0,
+          "mean": 11.409,
+          "median": 9.595,
+          "std": 5.0516
+        },
+        {
+          "month": 2,
+          "count": 13.0,
+          "mean": 6.4083,
+          "median": 5.9183,
+          "std": 2.727
+        },
+        {
+          "month": 3,
+          "count": 13.0,
+          "mean": 7.2613,
+          "median": 6.5345,
+          "std": 3.1054
+        },
+        {
+          "month": 4,
+          "count": 13.0,
+          "mean": 7.2443,
+          "median": 6.6757,
+          "std": 3.0609
+        },
+        {
+          "month": 5,
+          "count": 13.0,
+          "mean": 7.9301,
+          "median": 7.0642,
+          "std": 3.5338
+        },
+        {
+          "month": 6,
+          "count": 13.0,
+          "mean": 7.8207,
+          "median": 7.3834,
+          "std": 3.3233
+        },
+        {
+          "month": 7,
+          "count": 14.0,
+          "mean": 8.2227,
+          "median": 7.4322,
+          "std": 3.8737
+        },
+        {
+          "month": 8,
+          "count": 14.0,
+          "mean": 8.1717,
+          "median": 7.0684,
+          "std": 3.7696
+        },
+        {
+          "month": 9,
+          "count": 14.0,
+          "mean": 8.3089,
+          "median": 7.7631,
+          "std": 3.8956
+        },
+        {
+          "month": 10,
+          "count": 14.0,
+          "mean": 8.936,
+          "median": 8.0401,
+          "std": 4.2561
+        },
+        {
+          "month": 11,
+          "count": 14.0,
+          "mean": 9.0781,
+          "median": 7.9971,
+          "std": 4.2617
+        },
+        {
+          "month": 12,
+          "count": 14.0,
+          "mean": 10.519,
+          "median": 10.3276,
+          "std": 4.2993
+        }
+      ],
+      "outliers": {
+        "multiplier": 1.5,
+        "q1": 5.2596,
+        "q3": 11.1471,
+        "iqr": 5.8875,
+        "lower_bound": -3.5716,
+        "upper_bound": 19.9783,
+        "count": 1,
+        "dates": [
+          "2005-01-01"
+        ],
+        "values": [
+          20.7787
+        ],
+        "monthly_context": [
+          {
+            "date": "2005-01-01",
+            "value": 20.7787,
+            "month_median": 9.595
+          }
+        ]
+      },
+      "decomposition": {
+        "period": 12,
+        "n_aligned": 151,
+        "stl": {
+          "resid_std": 0.402,
+          "resid_mae": 0.234,
+          "resid_acf1": -0.0798,
+          "resid_acf12": 0.1686
+        },
+        "classical_multiplicative": {
+          "resid_std": 0.4152,
+          "resid_mae": 0.2947,
+          "resid_acf1": -0.1676,
+          "resid_acf12": 0.3677
+        },
+        "classical_additive": {
+          "resid_std": 0.5464,
+          "resid_mae": 0.4178,
+          "resid_acf1": -0.1315,
+          "resid_acf12": 0.5759
+        }
+      },
+      "transformations": [
+        {
+          "name": "raw",
+          "count": 163,
+          "std": 3.939302,
+          "adf_stat": 2.2309,
+          "p_value": 0.9989069766966421,
+          "p_value_rounded": 0.998907,
+          "used_lag": 14,
+          "n_obs": 148,
+          "crit_1pct": -3.4753,
+          "crit_5pct": -2.8813,
+          "crit_10pct": -2.5773,
+          "is_stationary": false,
+          "kpss_stat": 1.8801,
+          "kpss_pvalue": 0.01,
+          "kpss_crit_5pct": 0.463,
+          "kpss_is_stationary": false
+        },
+        {
+          "name": "log",
+          "count": 163,
+          "std": 0.475716,
+          "adf_stat": -1.1539,
+          "p_value": 0.6930856250870862,
+          "p_value_rounded": 0.693086,
+          "used_lag": 14,
+          "n_obs": 148,
+          "crit_1pct": -3.4753,
+          "crit_5pct": -2.8813,
+          "crit_10pct": -2.5773,
+          "is_stationary": false,
+          "kpss_stat": 1.9073,
+          "kpss_pvalue": 0.01,
+          "kpss_crit_5pct": 0.463,
+          "kpss_is_stationary": false
+        },
+        {
+          "name": "diff1",
+          "count": 162,
+          "std": 1.595135,
+          "adf_stat": -1.7061,
+          "p_value": 0.4279859407287345,
+          "p_value_rounded": 0.427986,
+          "used_lag": 13,
+          "n_obs": 148,
+          "crit_1pct": -3.4753,
+          "crit_5pct": -2.8813,
+          "crit_10pct": -2.5773,
+          "is_stationary": false,
+          "kpss_stat": 0.2847,
+          "kpss_pvalue": 0.1,
+          "kpss_crit_5pct": 0.463,
+          "kpss_is_stationary": true
+        },
+        {
+          "name": "diff12",
+          "count": 151,
+          "std": 0.689894,
+          "adf_stat": -0.1861,
+          "p_value": 0.9401639463713307,
+          "p_value_rounded": 0.940164,
+          "used_lag": 5,
+          "n_obs": 145,
+          "crit_1pct": -3.4763,
+          "crit_5pct": -2.8817,
+          "crit_10pct": -2.5775,
+          "is_stationary": false,
+          "kpss_stat": 0.9251,
+          "kpss_pvalue": 0.01,
+          "kpss_crit_5pct": 0.463,
+          "kpss_is_stationary": false
+        },
+        {
+          "name": "diff1_diff12",
+          "count": 150,
+          "std": 0.735867,
+          "adf_stat": -8.7879,
+          "p_value": 2.282582829548953e-14,
+          "p_value_rounded": 0.0,
+          "used_lag": 4,
+          "n_obs": 145,
+          "crit_1pct": -3.4763,
+          "crit_5pct": -2.8817,
+          "crit_10pct": -2.5775,
+          "is_stationary": true,
+          "kpss_stat": 0.0384,
+          "kpss_pvalue": 0.1,
+          "kpss_crit_5pct": 0.463,
+          "kpss_is_stationary": true
+        },
+        {
+          "name": "log_diff1",
+          "count": 162,
+          "std": 0.17727,
+          "adf_stat": -3.6595,
+          "p_value": 0.004720483508301671,
+          "p_value_rounded": 0.00472,
+          "used_lag": 13,
+          "n_obs": 148,
+          "crit_1pct": -3.4753,
+          "crit_5pct": -2.8813,
+          "crit_10pct": -2.5773,
+          "is_stationary": true,
+          "kpss_stat": 0.1102,
+          "kpss_pvalue": 0.1,
+          "kpss_crit_5pct": 0.463,
+          "kpss_is_stationary": true
+        },
+        {
+          "name": "log_diff12",
+          "count": 151,
+          "std": 0.063632,
+          "adf_stat": -3.8954,
+          "p_value": 0.0020686689980356585,
+          "p_value_rounded": 0.002069,
+          "used_lag": 2,
+          "n_obs": 148,
+          "crit_1pct": -3.4753,
+          "crit_5pct": -2.8813,
+          "crit_10pct": -2.5773,
+          "is_stationary": true,
+          "kpss_stat": 0.2697,
+          "kpss_pvalue": 0.1,
+          "kpss_crit_5pct": 0.463,
+          "kpss_is_stationary": true
+        },
+        {
+          "name": "log_diff1_diff12",
+          "count": 150,
+          "std": 0.077698,
+          "adf_stat": -9.5655,
+          "p_value": 2.3624976890352085e-16,
+          "p_value_rounded": 0.0,
+          "used_lag": 4,
+          "n_obs": 145,
+          "crit_1pct": -3.4763,
+          "crit_5pct": -2.8817,
+          "crit_10pct": -2.5775,
+          "is_stationary": true,
+          "kpss_stat": 0.0131,
+          "kpss_pvalue": 0.1,
+          "kpss_crit_5pct": 0.463,
+          "kpss_is_stationary": true
+        }
+      ],
+      "acf_pacf": {
+        "diff1": {
+          "nlags": 36,
+          "conf_bound": 0.154,
+          "sig_acf_lags": [
+            1,
+            11,
+            12,
+            13,
+            23,
+            24,
+            25,
+            35,
+            36
+          ],
+          "sig_acf_bartlett_lags": [
+            1,
+            11,
+            12,
+            24,
+            36
+          ],
+          "sig_pacf_lags": [
+            1,
+            2,
+            10,
+            11,
+            12,
+            13,
+            15
+          ]
+        },
+        "diff1_diff12": {
+          "nlags": 36,
+          "conf_bound": 0.16,
+          "sig_acf_lags": [
+            1,
+            3,
+            4,
+            7,
+            23,
+            24,
+            26,
+            27
+          ],
+          "sig_acf_bartlett_lags": [
+            1,
+            4,
+            23,
+            26
+          ],
+          "sig_pacf_lags": [
+            1,
+            2,
+            4,
+            5,
+            25,
+            36
+          ]
+        }
+      },
+      "decisions": [
+        "Chu kỳ s=12 tương ứng một năm của chuỗi tháng.",
+        "Xét d=1 trên chuỗi gốc ADF p=0.999, KPSS p=0.01 và diff1 ADF p=0.428, KPSS p=0.1.",
+        "Xét D=1 qua diff12 ADF p=0.94, KPSS p=0.01 và diff1_diff12 ADF p=2.28e-14, KPSS p=0.1.",
+        "diff12 chưa có bằng chứng tính dừng đồng thuận từ ADF và KPSS; xem xét d=1, D=1 và đối chiếu với các biến đổi khác.",
+        "Đối chiếu ACF/PACF tại lag thường và bội số của chu kỳ để đề xuất p, q, P, Q. Kiểm tra các ứng viên bằng chẩn đoán phần dư và sai số dự báo."
+      ],
+      "split": {
+        "train_size": 163,
+        "test_size": 41,
+        "train_start": "1991-07-01",
+        "train_end": "2005-01-01",
+        "test_start": "2005-02-01",
+        "test_end": "2008-06-01",
+        "train_ratio_config": 0.8,
+        "val_ratio_config": 0.0,
+        "test_ratio_config": 0.2
+      },
+      "validation": {
+        "horizon": 12,
+        "n_folds": 3,
+        "selected": "SARIMA(1, 1, 1)x(1, 1, 1, 12)",
+        "ranking": [
+          {
+            "name": "SARIMA(1, 1, 1)x(1, 1, 1, 12)",
+            "eligible": true,
+            "mean_RMSE": 1.0298,
+            "mean_MAE": 0.9002,
+            "mean_MAPE": 6.4388
+          },
+          {
+            "name": "Seasonal naive",
+            "eligible": true,
+            "mean_RMSE": 1.5077,
+            "mean_MAE": 1.388,
+            "mean_MAPE": 9.7734
+          },
+          {
+            "name": "ARIMA(1, 1, 1)",
+            "eligible": true,
+            "mean_RMSE": 2.6022,
+            "mean_MAE": 2.097,
+            "mean_MAPE": 16.104
+          },
+          {
+            "name": "ARIMA(2, 1, 1)",
+            "eligible": true,
+            "mean_RMSE": 2.6024,
+            "mean_MAE": 2.097,
+            "mean_MAPE": 16.1044
+          },
+          {
+            "name": "Log-SARIMA(1, 1, 1)x(1, 1, 1, 12)",
+            "eligible": false,
+            "mean_RMSE": null,
+            "mean_MAE": null,
+            "mean_MAPE": null
+          }
+        ],
+        "folds": [
+          {
+            "name": "Seasonal naive",
+            "fold": 1,
+            "train_end": "2002-01-01",
+            "valid_start": "2002-02-01",
+            "valid_end": "2003-01-01",
+            "RMSE": 1.2176,
+            "MAE": 1.0599,
+            "MAPE": 8.5557,
+            "converged": true
+          },
+          {
+            "name": "Seasonal naive",
+            "fold": 2,
+            "train_end": "2003-01-01",
+            "valid_start": "2003-02-01",
+            "valid_end": "2004-01-01",
+            "RMSE": 0.8155,
+            "MAE": 0.6929,
+            "MAPE": 5.1789,
+            "converged": true
+          },
+          {
+            "name": "Seasonal naive",
+            "fold": 3,
+            "train_end": "2004-01-01",
+            "valid_start": "2004-02-01",
+            "valid_end": "2005-01-01",
+            "RMSE": 2.4901,
+            "MAE": 2.4112,
+            "MAPE": 15.5857,
+            "converged": true
+          },
+          {
+            "name": "ARIMA(1, 1, 1)",
+            "fold": 1,
+            "train_end": "2002-01-01",
+            "valid_start": "2002-02-01",
+            "valid_end": "2003-01-01",
+            "RMSE": 2.4178,
+            "MAE": 1.8579,
+            "MAPE": 16.3979,
+            "converged": true
+          },
+          {
+            "name": "ARIMA(1, 1, 1)",
+            "fold": 2,
+            "train_end": "2003-01-01",
+            "valid_start": "2003-02-01",
+            "valid_end": "2004-01-01",
+            "RMSE": 2.6035,
+            "MAE": 2.1685,
+            "MAPE": 17.6867,
+            "converged": true
+          },
+          {
+            "name": "ARIMA(1, 1, 1)",
+            "fold": 3,
+            "train_end": "2004-01-01",
+            "valid_start": "2004-02-01",
+            "valid_end": "2005-01-01",
+            "RMSE": 2.7853,
+            "MAE": 2.2646,
+            "MAPE": 14.2274,
+            "converged": true
+          },
+          {
+            "name": "SARIMA(1, 1, 1)x(1, 1, 1, 12)",
+            "fold": 1,
+            "train_end": "2002-01-01",
+            "valid_start": "2002-02-01",
+            "valid_end": "2003-01-01",
+            "RMSE": 0.7967,
+            "MAE": 0.6261,
+            "MAPE": 5.118,
+            "converged": true
+          },
+          {
+            "name": "SARIMA(1, 1, 1)x(1, 1, 1, 12)",
+            "fold": 2,
+            "train_end": "2003-01-01",
+            "valid_start": "2003-02-01",
+            "valid_end": "2004-01-01",
+            "RMSE": 0.6635,
+            "MAE": 0.5615,
+            "MAPE": 4.5834,
+            "converged": true
+          },
+          {
+            "name": "SARIMA(1, 1, 1)x(1, 1, 1, 12)",
+            "fold": 3,
+            "train_end": "2004-01-01",
+            "valid_start": "2004-02-01",
+            "valid_end": "2005-01-01",
+            "RMSE": 1.6293,
+            "MAE": 1.513,
+            "MAPE": 9.615,
+            "converged": true
+          },
+          {
+            "name": "ARIMA(2, 1, 1)",
+            "fold": 1,
+            "train_end": "2002-01-01",
+            "valid_start": "2002-02-01",
+            "valid_end": "2003-01-01",
+            "RMSE": 2.4136,
+            "MAE": 1.8543,
+            "MAPE": 16.3664,
+            "converged": true
+          },
+          {
+            "name": "ARIMA(2, 1, 1)",
+            "fold": 2,
+            "train_end": "2003-01-01",
+            "valid_start": "2003-02-01",
+            "valid_end": "2004-01-01",
+            "RMSE": 2.6079,
+            "MAE": 2.1717,
+            "MAPE": 17.7165,
+            "converged": true
+          },
+          {
+            "name": "ARIMA(2, 1, 1)",
+            "fold": 3,
+            "train_end": "2004-01-01",
+            "valid_start": "2004-02-01",
+            "valid_end": "2005-01-01",
+            "RMSE": 2.7856,
+            "MAE": 2.265,
+            "MAPE": 14.2304,
+            "converged": true
+          },
+          {
+            "name": "Log-SARIMA(1, 1, 1)x(1, 1, 1, 12)",
+            "fold": 1,
+            "train_end": "2002-01-01",
+            "valid_start": "2002-02-01",
+            "valid_end": "2003-01-01",
+            "RMSE": 0.7312,
+            "MAE": 0.5598,
+            "MAPE": 4.4029,
+            "converged": true
+          },
+          {
+            "name": "Log-SARIMA(1, 1, 1)x(1, 1, 1, 12)",
+            "fold": 2,
+            "train_end": "2003-01-01",
+            "valid_start": "2003-02-01",
+            "valid_end": "2004-01-01",
+            "RMSE": 0.6678,
+            "MAE": 0.5626,
+            "MAPE": 4.3144,
+            "converged": false
+          },
+          {
+            "name": "Log-SARIMA(1, 1, 1)x(1, 1, 1, 12)",
+            "fold": 3,
+            "train_end": "2004-01-01",
+            "valid_start": "2004-02-01",
+            "valid_end": "2005-01-01",
+            "RMSE": 1.3701,
+            "MAE": 1.2833,
+            "MAPE": 8.4221,
+            "converged": false
+          }
+        ],
+        "selected_fit_converged": true,
+        "selected_diagnostics": {
+          "resid_mean": 0.0631,
+          "resid_std": 0.5259,
+          "resid_count": 150,
+          "burn_in": 13,
+          "model_df": 4,
+          "resid_sig_acf_lags": [],
+          "resid_conf_bound": 0.16,
+          "lb_lag_10_pval": 0.09314208305263649,
+          "lb_lag_20_pval": 0.6461645988507667,
+          "is_white_noise": true
+        },
+        "selected_holdout": {
+          "MAE": 1.5609,
+          "RMSE": 2.0023,
+          "MAPE": 9.063,
+          "max_abs_error": 4.2006,
+          "max_error_date": "2006-02-01"
+        },
+        "seasonal_naive_holdout": {
+          "MAE": 4.2564,
+          "RMSE": 5.1865,
+          "MAPE": 20.0973,
+          "max_abs_error": 10.225,
+          "max_error_date": "2008-04-01"
+        }
+      }
+    },
+    "airpassengers": {
+      "eda": {
+        "n_obs": 115,
+        "start_date": "1949-01-01",
+        "end_date": "1958-07-01",
+        "missing_count": 0,
+        "min": 104.0,
+        "max": 491.0,
+        "mean": 239.9478,
+        "std": 91.3478,
+        "median": 229.0,
+        "rolling_window": 12,
+        "last_rolling_mean": 376.3333,
+        "last_rolling_std": 59.59
+      },
+      "monthly": [
+        {
+          "month": 1,
+          "count": 10.0,
+          "mean": 212.4,
+          "median": 200.0,
+          "std": 80.9488
+        },
+        {
+          "month": 2,
+          "count": 10.0,
+          "mean": 208.7,
+          "median": 192.0,
+          "std": 71.2165
+        },
+        {
+          "month": 3,
+          "count": 10.0,
+          "mean": 241.7,
+          "median": 235.5,
+          "std": 83.3521
+        },
+        {
+          "month": 4,
+          "count": 10.0,
+          "mean": 234.8,
+          "median": 231.0,
+          "std": 83.1181
+        },
+        {
+          "month": 5,
+          "count": 10.0,
+          "mean": 237.0,
+          "median": 231.5,
+          "std": 88.609
+        },
+        {
+          "month": 6,
+          "count": 10.0,
+          "mean": 273.3,
+          "median": 253.5,
+          "std": 109.4735
+        },
+        {
+          "month": 7,
+          "count": 10.0,
+          "mean": 304.6,
+          "median": 283.0,
+          "std": 123.2722
+        },
+        {
+          "month": 8,
+          "count": 9.0,
+          "mean": 282.5556,
+          "median": 272.0,
+          "std": 107.6953
+        },
+        {
+          "month": 9,
+          "count": 9.0,
+          "mean": 250.4444,
+          "median": 237.0,
+          "std": 91.0565
+        },
+        {
+          "month": 10,
+          "count": 9.0,
+          "mean": 219.1111,
+          "median": 211.0,
+          "std": 77.9189
+        },
+        {
+          "month": 11,
+          "count": 9.0,
+          "mean": 192.4444,
+          "median": 180.0,
+          "std": 68.595
+        },
+        {
+          "month": 12,
+          "count": 9.0,
+          "mean": 218.6667,
+          "median": 201.0,
+          "std": 75.0317
+        }
+      ],
+      "outliers": {
+        "multiplier": 1.5,
+        "q1": 170.0,
+        "q3": 306.0,
+        "iqr": 136.0,
+        "lower_bound": -34.0,
+        "upper_bound": 510.0,
+        "count": 0,
+        "dates": [],
+        "values": [],
+        "monthly_context": []
+      },
+      "decomposition": {
+        "period": 12,
+        "n_aligned": 103,
+        "stl": {
+          "resid_std": 6.0505,
+          "resid_mae": 3.981,
+          "resid_acf1": 0.4112,
+          "resid_acf12": -0.0988
+        },
+        "classical_multiplicative": {
+          "resid_std": 7.0783,
+          "resid_mae": 5.1607,
+          "resid_acf1": 0.474,
+          "resid_acf12": 0.2775
+        },
+        "classical_additive": {
+          "resid_std": 14.2244,
+          "resid_mae": 10.78,
+          "resid_acf1": 0.6586,
+          "resid_acf12": 0.5711
+        }
+      },
+      "transformations": [
+        {
+          "name": "raw",
+          "count": 115,
+          "std": 91.347788,
+          "adf_stat": -0.3569,
+          "p_value": 0.9170517285875924,
+          "p_value_rounded": 0.917052,
+          "used_lag": 13,
+          "n_obs": 101,
+          "crit_1pct": -3.4968,
+          "crit_5pct": -2.8906,
+          "crit_10pct": -2.5823,
+          "is_stationary": false,
+          "kpss_stat": 1.6805,
+          "kpss_pvalue": 0.01,
+          "kpss_crit_5pct": 0.463,
+          "kpss_is_stationary": false
+        },
+        {
+          "name": "log",
+          "count": 115,
+          "std": 0.383835,
+          "adf_stat": -1.574,
+          "p_value": 0.4966260517086144,
+          "p_value_rounded": 0.496626,
+          "used_lag": 13,
+          "n_obs": 101,
+          "crit_1pct": -3.4968,
+          "crit_5pct": -2.8906,
+          "crit_10pct": -2.5823,
+          "is_stationary": false,
+          "kpss_stat": 1.7009,
+          "kpss_pvalue": 0.01,
+          "kpss_crit_5pct": 0.463,
+          "kpss_is_stationary": false
+        },
+        {
+          "name": "diff1",
+          "count": 114,
+          "std": 26.829351,
+          "adf_stat": -2.5396,
+          "p_value": 0.10612609999673206,
+          "p_value_rounded": 0.106126,
+          "used_lag": 13,
+          "n_obs": 100,
+          "crit_1pct": -3.4975,
+          "crit_5pct": -2.8909,
+          "crit_10pct": -2.5824,
+          "is_stationary": false,
+          "kpss_stat": 0.0722,
+          "kpss_pvalue": 0.1,
+          "kpss_crit_5pct": 0.463,
+          "kpss_is_stationary": true
+        },
+        {
+          "name": "diff12",
+          "count": 103,
+          "std": 15.767369,
+          "adf_stat": -3.3388,
+          "p_value": 0.013230590830312023,
+          "p_value_rounded": 0.013231,
+          "used_lag": 2,
+          "n_obs": 100,
+          "crit_1pct": -3.4975,
+          "crit_5pct": -2.8909,
+          "crit_10pct": -2.5824,
+          "is_stationary": true,
+          "kpss_stat": 0.4121,
+          "kpss_pvalue": 0.072,
+          "kpss_crit_5pct": 0.463,
+          "kpss_is_stationary": true
+        },
+        {
+          "name": "diff1_diff12",
+          "count": 102,
+          "std": 9.882384,
+          "adf_stat": -12.1763,
+          "p_value": 1.3839808857959483e-22,
+          "p_value_rounded": 0.0,
+          "used_lag": 0,
+          "n_obs": 101,
+          "crit_1pct": -3.4968,
+          "crit_5pct": -2.8906,
+          "crit_10pct": -2.5823,
+          "is_stationary": true,
+          "kpss_stat": 0.0555,
+          "kpss_pvalue": 0.1,
+          "kpss_crit_5pct": 0.463,
+          "kpss_is_stationary": true
+        },
+        {
+          "name": "log_diff1",
+          "count": 114,
+          "std": 0.103909,
+          "adf_stat": -2.6359,
+          "p_value": 0.08581154650582679,
+          "p_value_rounded": 0.085812,
+          "used_lag": 12,
+          "n_obs": 101,
+          "crit_1pct": -3.4968,
+          "crit_5pct": -2.8906,
+          "crit_10pct": -2.5823,
+          "is_stationary": false,
+          "kpss_stat": 0.0176,
+          "kpss_pvalue": 0.1,
+          "kpss_crit_5pct": 0.463,
+          "kpss_is_stationary": true
+        },
+        {
+          "name": "log_diff12",
+          "count": 103,
+          "std": 0.063712,
+          "adf_stat": -1.991,
+          "p_value": 0.2905272297824856,
+          "p_value_rounded": 0.290527,
+          "used_lag": 12,
+          "n_obs": 90,
+          "crit_1pct": -3.5052,
+          "crit_5pct": -2.8942,
+          "crit_10pct": -2.5842,
+          "is_stationary": false,
+          "kpss_stat": 0.1989,
+          "kpss_pvalue": 0.1,
+          "kpss_crit_5pct": 0.463,
+          "kpss_is_stationary": true
+        },
+        {
+          "name": "log_diff1_diff12",
+          "count": 102,
+          "std": 0.046436,
+          "adf_stat": -3.9463,
+          "p_value": 0.001719079648506803,
+          "p_value_rounded": 0.001719,
+          "used_lag": 11,
+          "n_obs": 90,
+          "crit_1pct": -3.5052,
+          "crit_5pct": -2.8942,
+          "crit_10pct": -2.5842,
+          "is_stationary": true,
+          "kpss_stat": 0.0845,
+          "kpss_pvalue": 0.1,
+          "kpss_crit_5pct": 0.463,
+          "kpss_is_stationary": true
+        }
+      ],
+      "acf_pacf": {
+        "diff1": {
+          "nlags": 36,
+          "conf_bound": 0.1836,
+          "sig_acf_lags": [
+            1,
+            4,
+            8,
+            9,
+            11,
+            12,
+            13,
+            16,
+            20,
+            23,
+            24,
+            32,
+            36
+          ],
+          "sig_acf_bartlett_lags": [
+            1,
+            4,
+            8,
+            12,
+            24,
+            36
+          ],
+          "sig_pacf_lags": [
+            1,
+            2,
+            4,
+            7,
+            8,
+            10,
+            11,
+            12
+          ]
+        },
+        "diff1_diff12": {
+          "nlags": 36,
+          "conf_bound": 0.1941,
+          "sig_acf_lags": [
+            1,
+            3,
+            23
+          ],
+          "sig_acf_bartlett_lags": [
+            1,
+            3,
+            23
+          ],
+          "sig_pacf_lags": [
+            1,
+            20,
+            23
+          ]
+        }
+      },
+      "decisions": [
+        "Chu kỳ s=12 tương ứng một năm của chuỗi tháng.",
+        "Xét d=1 trên chuỗi gốc ADF p=0.917, KPSS p=0.01 và diff1 ADF p=0.106, KPSS p=0.1.",
+        "Xét D=1 qua diff12 ADF p=0.0132, KPSS p=0.072 và diff1_diff12 ADF p=1.38e-22, KPSS p=0.1.",
+        "diff12 phù hợp tính dừng theo cả ADF và KPSS ở mức 5%; d=0, D=1 là ứng viên cần đối chiếu với d=1, D=1 để tránh sai phân quá mức.",
+        "Đối chiếu ACF/PACF tại lag thường và bội số của chu kỳ để đề xuất p, q, P, Q. Kiểm tra các ứng viên bằng chẩn đoán phần dư và sai số dự báo."
+      ],
+      "split": {
+        "train_size": 115,
+        "test_size": 29,
+        "train_start": "1949-01-01",
+        "train_end": "1958-07-01",
+        "test_start": "1958-08-01",
+        "test_end": "1960-12-01"
+      },
+      "stationarity": {
+        "raw": {
+          "name": "series",
+          "adf_stat": -0.3569,
+          "p_value": 0.9170517285875924,
+          "p_value_rounded": 0.917052,
+          "used_lag": 13,
+          "n_obs": 101,
+          "crit_1pct": -3.4968,
+          "crit_5pct": -2.8906,
+          "crit_10pct": -2.5823,
+          "is_stationary": false,
+          "kpss_stat": 1.6805,
+          "kpss_pvalue": 0.01,
+          "kpss_crit_5pct": 0.463,
+          "kpss_is_stationary": false
+        },
+        "diff1_seasonal12": {
+          "name": "series",
+          "adf_stat": -12.1763,
+          "p_value": 1.3839808857959483e-22,
+          "p_value_rounded": 0.0,
+          "used_lag": 0,
+          "n_obs": 101,
+          "crit_1pct": -3.4968,
+          "crit_5pct": -2.8906,
+          "crit_10pct": -2.5823,
+          "is_stationary": true,
+          "kpss_stat": 0.0555,
+          "kpss_pvalue": 0.1,
+          "kpss_crit_5pct": 0.463,
+          "kpss_is_stationary": true
+        }
+      },
+      "models": [
+        {
+          "model_name": "ARIMA(1, 1, 1)",
+          "aic": 1058.25,
+          "bic": 1066.45,
+          "converged": true,
+          "MAE": 85.2542,
+          "RMSE": 97.4996,
+          "MAPE": 21.2913,
+          "diagnostics": {
+            "resid_mean": 2.6881,
+            "resid_std": 24.3208,
+            "resid_count": 114,
+            "burn_in": 1,
+            "model_df": 2,
+            "resid_sig_acf_lags": [
+              4,
+              8,
+              12,
+              16,
+              20,
+              24
+            ],
+            "resid_conf_bound": 0.1836,
+            "lb_lag_10_pval": 0.002994196803342125,
+            "lb_lag_20_pval": 7.129657805941416e-16,
+            "is_white_noise": false
+          }
+        },
+        {
+          "model_name": "SARIMA(1, 1, 1)x(1, 1, 1, 12)",
+          "aic": 758.26,
+          "bic": 771.39,
+          "converged": true,
+          "MAE": 23.5556,
+          "RMSE": 30.1418,
+          "MAPE": 5.0527,
+          "diagnostics": {
+            "resid_mean": 0.2955,
+            "resid_std": 9.5132,
+            "resid_count": 102,
+            "burn_in": 13,
+            "model_df": 4,
+            "resid_sig_acf_lags": [
+              23
+            ],
+            "resid_conf_bound": 0.1941,
+            "lb_lag_10_pval": 0.21649397266397338,
+            "lb_lag_20_pval": 0.26488764669415565,
+            "is_white_noise": true
+          }
+        },
+        {
+          "model_name": "SARIMA(1, 0, 1)x(1, 1, 1, 12)",
+          "aic": 766.56,
+          "bic": 779.73,
+          "converged": true,
+          "MAE": 38.2442,
+          "RMSE": 44.8131,
+          "MAPE": 8.3349,
+          "diagnostics": {
+            "resid_mean": 1.4596,
+            "resid_std": 9.3559,
+            "resid_count": 103,
+            "burn_in": 12,
+            "model_df": 4,
+            "resid_sig_acf_lags": [
+              12,
+              23
+            ],
+            "resid_conf_bound": 0.1931,
+            "lb_lag_10_pval": 0.23473019944319612,
+            "lb_lag_20_pval": 0.0845475584516415,
+            "is_white_noise": true
+          }
+        },
+        {
+          "model_name": "SARIMA(1, 0, 1)x(1, 1, 1, 12) [intercept]",
+          "aic": 763.0,
+          "bic": 778.81,
+          "converged": true,
+          "MAE": 22.4982,
+          "RMSE": 28.9908,
+          "MAPE": 4.8314,
+          "diagnostics": {
+            "resid_mean": 0.1664,
+            "resid_std": 9.4794,
+            "resid_count": 103,
+            "burn_in": 12,
+            "model_df": 4,
+            "resid_sig_acf_lags": [
+              23
+            ],
+            "resid_conf_bound": 0.1931,
+            "lb_lag_10_pval": 0.4232724826490014,
+            "lb_lag_20_pval": 0.31685523394683923,
+            "is_white_noise": true
+          }
+        }
+      ],
+      "validation": {
+        "horizon": 12,
+        "n_folds": 3,
+        "selected": "SARIMA(1, 0, 1)x(1, 1, 1, 12) [intercept]",
+        "ranking": [
+          {
+            "name": "SARIMA(1, 0, 1)x(1, 1, 1, 12) [intercept]",
+            "eligible": true,
+            "mean_RMSE": 16.6704,
+            "mean_MAE": 13.9202,
+            "mean_MAPE": 4.0202
+          },
+          {
+            "name": "SARIMA(1, 1, 1)x(1, 1, 1, 12)",
+            "eligible": true,
+            "mean_RMSE": 23.342,
+            "mean_MAE": 20.7508,
+            "mean_MAPE": 6.3116
+          },
+          {
+            "name": "Seasonal naive",
+            "eligible": true,
+            "mean_RMSE": 39.6721,
+            "mean_MAE": 37.3056,
+            "mean_MAPE": 11.0199
+          },
+          {
+            "name": "ARIMA(1, 1, 1)",
+            "eligible": true,
+            "mean_RMSE": 88.786,
+            "mean_MAE": 78.6151,
+            "mean_MAPE": 24.6769
+          },
+          {
+            "name": "SARIMA(1, 0, 1)x(1, 1, 1, 12)",
+            "eligible": true,
+            "mean_RMSE": 171.2878,
+            "mean_MAE": 151.0925,
+            "mean_MAPE": 43.2452
+          }
+        ],
+        "folds": [
+          {
+            "name": "Seasonal naive",
+            "fold": 1,
+            "train_end": "1955-07-01",
+            "valid_start": "1955-08-01",
+            "valid_end": "1956-07-01",
+            "RMSE": 47.9835,
+            "MAE": 47.5833,
+            "MAPE": 15.3485,
+            "converged": true
+          },
+          {
+            "name": "Seasonal naive",
+            "fold": 2,
+            "train_end": "1956-07-01",
+            "valid_start": "1956-08-01",
+            "valid_end": "1957-07-01",
+            "RMSE": 39.6201,
+            "MAE": 38.4167,
+            "MAPE": 10.8662,
+            "converged": true
+          },
+          {
+            "name": "Seasonal naive",
+            "fold": 3,
+            "train_end": "1957-07-01",
+            "valid_start": "1957-08-01",
+            "valid_end": "1958-07-01",
+            "RMSE": 31.4126,
+            "MAE": 25.9167,
+            "MAPE": 6.8451,
+            "converged": true
+          },
+          {
+            "name": "ARIMA(1, 1, 1)",
+            "fold": 1,
+            "train_end": "1955-07-01",
+            "valid_start": "1955-08-01",
+            "valid_end": "1956-07-01",
+            "RMSE": 73.0278,
+            "MAE": 65.0226,
+            "MAPE": 22.699,
+            "converged": true
+          },
+          {
+            "name": "ARIMA(1, 1, 1)",
+            "fold": 2,
+            "train_end": "1956-07-01",
+            "valid_start": "1956-08-01",
+            "valid_end": "1957-07-01",
+            "RMSE": 84.2363,
+            "MAE": 74.0745,
+            "MAPE": 23.2008,
+            "converged": true
+          },
+          {
+            "name": "ARIMA(1, 1, 1)",
+            "fold": 3,
+            "train_end": "1957-07-01",
+            "valid_start": "1957-08-01",
+            "valid_end": "1958-07-01",
+            "RMSE": 109.0938,
+            "MAE": 96.7482,
+            "MAPE": 28.131,
+            "converged": true
+          },
+          {
+            "name": "SARIMA(1, 1, 1)x(1, 1, 1, 12)",
+            "fold": 1,
+            "train_end": "1955-07-01",
+            "valid_start": "1955-08-01",
+            "valid_end": "1956-07-01",
+            "RMSE": 17.6338,
+            "MAE": 15.8275,
+            "MAPE": 5.5137,
+            "converged": true
+          },
+          {
+            "name": "SARIMA(1, 1, 1)x(1, 1, 1, 12)",
+            "fold": 2,
+            "train_end": "1956-07-01",
+            "valid_start": "1956-08-01",
+            "valid_end": "1957-07-01",
+            "RMSE": 18.9383,
+            "MAE": 16.5829,
+            "MAPE": 5.1859,
+            "converged": true
+          },
+          {
+            "name": "SARIMA(1, 1, 1)x(1, 1, 1, 12)",
+            "fold": 3,
+            "train_end": "1957-07-01",
+            "valid_start": "1957-08-01",
+            "valid_end": "1958-07-01",
+            "RMSE": 33.4539,
+            "MAE": 29.842,
+            "MAPE": 8.2353,
+            "converged": true
+          },
+          {
+            "name": "SARIMA(1, 0, 1)x(1, 1, 1, 12)",
+            "fold": 1,
+            "train_end": "1955-07-01",
+            "valid_start": "1955-08-01",
+            "valid_end": "1956-07-01",
+            "RMSE": 11.5844,
+            "MAE": 9.6778,
+            "MAPE": 3.2834,
+            "converged": true
+          },
+          {
+            "name": "SARIMA(1, 0, 1)x(1, 1, 1, 12)",
+            "fold": 2,
+            "train_end": "1956-07-01",
+            "valid_start": "1956-08-01",
+            "valid_end": "1957-07-01",
+            "RMSE": 481.7851,
+            "MAE": 426.4533,
+            "MAPE": 121.8218,
+            "converged": true
+          },
+          {
+            "name": "SARIMA(1, 0, 1)x(1, 1, 1, 12)",
+            "fold": 3,
+            "train_end": "1957-07-01",
+            "valid_start": "1957-08-01",
+            "valid_end": "1958-07-01",
+            "RMSE": 20.4938,
+            "MAE": 17.1463,
+            "MAPE": 4.6304,
+            "converged": true
+          },
+          {
+            "name": "SARIMA(1, 0, 1)x(1, 1, 1, 12) [intercept]",
+            "fold": 1,
+            "train_end": "1955-07-01",
+            "valid_start": "1955-08-01",
+            "valid_end": "1956-07-01",
+            "RMSE": 18.7467,
+            "MAE": 15.1363,
+            "MAPE": 4.6329,
+            "converged": true
+          },
+          {
+            "name": "SARIMA(1, 0, 1)x(1, 1, 1, 12) [intercept]",
+            "fold": 2,
+            "train_end": "1956-07-01",
+            "valid_start": "1956-08-01",
+            "valid_end": "1957-07-01",
+            "RMSE": 11.4724,
+            "MAE": 9.7539,
+            "MAPE": 2.7645,
+            "converged": true
+          },
+          {
+            "name": "SARIMA(1, 0, 1)x(1, 1, 1, 12) [intercept]",
+            "fold": 3,
+            "train_end": "1957-07-01",
+            "valid_start": "1957-08-01",
+            "valid_end": "1958-07-01",
+            "RMSE": 19.7921,
+            "MAE": 16.8704,
+            "MAPE": 4.6631,
+            "converged": true
+          }
+        ],
+        "selected_fit_converged": true,
+        "selected_diagnostics": {
+          "resid_mean": 0.1664,
+          "resid_std": 9.4794,
+          "resid_count": 103,
+          "burn_in": 12,
+          "model_df": 4,
+          "resid_sig_acf_lags": [
+            23
+          ],
+          "resid_conf_bound": 0.1931,
+          "lb_lag_10_pval": 0.4232724826490014,
+          "lb_lag_20_pval": 0.31685523394683923,
+          "is_white_noise": true
+        },
+        "selected_holdout": {
+          "MAE": 22.4982,
+          "RMSE": 28.9908,
+          "MAPE": 4.8314,
+          "max_abs_error": 74.2716,
+          "max_error_date": "1960-07-01"
+        },
+        "seasonal_naive_holdout": {
+          "MAE": 64.7586,
+          "RMSE": 75.2339,
+          "MAPE": 14.0379,
+          "max_abs_error": 139.0,
+          "max_error_date": "1960-08-01"
+        }
+      }
+    }
+  },
   "split_policy": {
     "ratio": "80/20",
     "waiver": "Lab 2 brief requires 80/20; docs/time_series.md default 70/15/15 is waived in DEFINE.md."
   },
   "eda": {
-    "n_obs": 204,
+    "n_obs": 163,
     "start_date": "1991-07-01",
-    "end_date": "2008-06-01",
+    "end_date": "2005-01-01",
     "missing_count": 0,
     "min": 2.8145,
-    "max": 29.6654,
-    "mean": 10.6944,
-    "std": 5.957
+    "max": 20.7787,
+    "mean": 8.4765,
+    "std": 3.9393,
+    "median": 7.4572,
+    "rolling_window": 12,
+    "last_rolling_mean": 15.5478,
+    "last_rolling_std": 2.6306
   },
   "split": {
     "train_size": 163,
@@ -41,7 +1380,7 @@
       20.7787
     ],
     "treatment": "kept_raw",
-    "reason": "Outlier point(s) on Train are legitimate seasonal peak(s) at the end of the series; capping/ffill would bias the latest level used by ARIMA/SARIMA, so no rows are dropped or modified."
+    "reason": "IQR flags observations for review. Values are retained pending domain review; monthly context is available in the training analysis."
   },
   "decomposition_comparison": {
     "period": 12,
@@ -144,12 +1483,10 @@
     ],
     "sig_acf_bartlett_lags": [
       1,
-      10,
       11,
-      13,
-      23,
-      25,
-      35
+      12,
+      24,
+      36
     ],
     "sig_pacf_lags": [
       1,
@@ -161,8 +1498,8 @@
       15
     ],
     "bartlett_ci_lag12": [
-      0.651,
-      1.0192
+      -0.1841,
+      0.1841
     ]
   },
   "acf_pacf_seasonal_summary": {
@@ -180,12 +1517,8 @@
     "sig_acf_bartlett_lags": [
       1,
       4,
-      7,
-      22,
-      24,
-      27,
-      30,
-      33
+      23,
+      26
     ],
     "sig_pacf_lags": [
       1,
@@ -207,11 +1540,15 @@
       "MAPE": 18.0387,
       "max_abs_error": 12.1266,
       "max_error_date": "2008-01-01",
-      "resid_mean": 0.3181,
-      "resid_std": 1.4228,
-      "lb_lag_10_pval": 0.3857,
-      "lb_lag_20_pval": 0.0,
-      "is_white_noise_lb10": true
+      "resid_mean": 0.2983,
+      "resid_std": 1.4045,
+      "lb_lag_10_pval": 0.26909970820859713,
+      "lb_lag_20_pval": 1.0091812700328478e-21,
+      "is_white_noise": false,
+      "resid_count": 162,
+      "burn_in": 1,
+      "model_df": 2,
+      "dataset": "a10"
     },
     {
       "model_name": "ARIMA(2, 1, 1)",
@@ -223,27 +1560,123 @@
       "MAPE": 18.0551,
       "max_abs_error": 12.1328,
       "max_error_date": "2008-01-01",
-      "resid_mean": 0.3178,
-      "resid_std": 1.4228,
-      "lb_lag_10_pval": 0.3833,
-      "lb_lag_20_pval": 0.0,
-      "is_white_noise_lb10": true
+      "resid_mean": 0.298,
+      "resid_std": 1.4045,
+      "lb_lag_10_pval": 0.1904188352772281,
+      "lb_lag_20_pval": 3.48780963432077e-22,
+      "is_white_noise": false,
+      "resid_count": 162,
+      "burn_in": 1,
+      "model_df": 3,
+      "dataset": "a10"
     },
     {
       "model_name": "SARIMA(1, 1, 1)x(1, 1, 1, 12)",
-      "aic": 231.11,
-      "bic": 245.67,
+      "aic": 245.41,
+      "bic": 260.46,
       "converged": true,
-      "MAE": 1.5024,
-      "RMSE": 1.9453,
-      "MAPE": 8.6948,
-      "max_abs_error": 4.0543,
+      "MAE": 1.5609,
+      "RMSE": 2.0023,
+      "MAPE": 9.063,
+      "max_abs_error": 4.2006,
       "max_error_date": "2006-02-01",
-      "resid_mean": 0.0556,
-      "resid_std": 0.6274,
-      "lb_lag_10_pval": 0.0712,
-      "lb_lag_20_pval": 0.4924,
-      "is_white_noise_lb10": true
+      "resid_mean": 0.0631,
+      "resid_std": 0.5259,
+      "lb_lag_10_pval": 0.09314208305263649,
+      "lb_lag_20_pval": 0.6461645988507667,
+      "is_white_noise": true,
+      "resid_count": 150,
+      "burn_in": 13,
+      "model_df": 4,
+      "dataset": "a10"
+    },
+    {
+      "model_name": "Log-SARIMA(1, 1, 1)x(1, 1, 1, 12)",
+      "aic": -439.35,
+      "bic": -424.3,
+      "converged": true,
+      "MAE": 1.3288,
+      "RMSE": 1.6768,
+      "MAPE": 7.2698,
+      "max_abs_error": 3.5626,
+      "max_error_date": "2006-09-01",
+      "resid_mean": -0.0006,
+      "resid_std": 0.0548,
+      "lb_lag_10_pval": 0.02254503875581879,
+      "lb_lag_20_pval": 0.09903770562564894,
+      "is_white_noise": false,
+      "resid_count": 150,
+      "burn_in": 13,
+      "model_df": 4,
+      "dataset": "a10"
+    },
+    {
+      "dataset": "airpassengers",
+      "model_name": "ARIMA(1, 1, 1)",
+      "aic": 1058.25,
+      "bic": 1066.45,
+      "converged": true,
+      "MAE": 85.2542,
+      "RMSE": 97.4996,
+      "MAPE": 21.2913,
+      "resid_mean": 2.6881,
+      "resid_std": 24.3208,
+      "lb_lag_10_pval": 0.002994196803342125,
+      "lb_lag_20_pval": 7.129657805941416e-16,
+      "is_white_noise": false,
+      "burn_in": 1,
+      "model_df": 2
+    },
+    {
+      "dataset": "airpassengers",
+      "model_name": "SARIMA(1, 1, 1)x(1, 1, 1, 12)",
+      "aic": 758.26,
+      "bic": 771.39,
+      "converged": true,
+      "MAE": 23.5556,
+      "RMSE": 30.1418,
+      "MAPE": 5.0527,
+      "resid_mean": 0.2955,
+      "resid_std": 9.5132,
+      "lb_lag_10_pval": 0.21649397266397338,
+      "lb_lag_20_pval": 0.26488764669415565,
+      "is_white_noise": true,
+      "burn_in": 13,
+      "model_df": 4
+    },
+    {
+      "dataset": "airpassengers",
+      "model_name": "SARIMA(1, 0, 1)x(1, 1, 1, 12)",
+      "aic": 766.56,
+      "bic": 779.73,
+      "converged": true,
+      "MAE": 38.2442,
+      "RMSE": 44.8131,
+      "MAPE": 8.3349,
+      "resid_mean": 1.4596,
+      "resid_std": 9.3559,
+      "lb_lag_10_pval": 0.23473019944319612,
+      "lb_lag_20_pval": 0.0845475584516415,
+      "is_white_noise": true,
+      "burn_in": 12,
+      "model_df": 4
+    },
+    {
+      "dataset": "airpassengers",
+      "model_name": "SARIMA(1, 0, 1)x(1, 1, 1, 12) [intercept]",
+      "aic": 763.0,
+      "bic": 778.81,
+      "converged": true,
+      "MAE": 22.4982,
+      "RMSE": 28.9908,
+      "MAPE": 4.8314,
+      "resid_mean": 0.1664,
+      "resid_std": 9.4794,
+      "lb_lag_10_pval": 0.4232724826490014,
+      "lb_lag_20_pval": 0.31685523394683923,
+      "is_white_noise": true,
+      "burn_in": 12,
+      "model_df": 4
     }
   ]
 }

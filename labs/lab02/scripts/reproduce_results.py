@@ -35,7 +35,7 @@ def main() -> None:
     print("[INFO] Model metrics:")
     for row in summary["models"]:
         print(
-            f"  {row['model_name']}: AIC={row['aic']} BIC={row['bic']} "
+            f"  {row['dataset']} {row['model_name']}: AIC={row['aic']} BIC={row['bic']} "
             f"MAE={row['MAE']} RMSE={row['RMSE']} MAPE={row['MAPE']}%"
         )
     print(json.dumps({"run_dir": result["run_dir"], "run_id": summary["run_id"]}, ensure_ascii=False))

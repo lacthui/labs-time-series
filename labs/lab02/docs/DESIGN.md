@@ -1,19 +1,48 @@
-# DESIGN — Kiến trúc Phân tầng Lab 2 (`labs/lab02/`)
+# DESIGN — Kiến trúc Lab 2
 
-## 1. Kiến trúc Phân tầng (L0 -> L5) và Phụ thuộc Một chiều
-- `L0 Utils` (`src/utils/`): Quản lý seed (`seed.py`), cấu hình (`config.py`), IO (`io.py`), logging (`logging_utils.py`), provenance (`provenance.py`). `DataConfig` cho phép `val_ratio = 0` để cấu hình split `80/0/20` hợp lệ.
-- `L1 Datasets` (`src/datasets/loader.py`): Tải `a10.csv` (cache cục bộ trong `outputs/cache/` hoặc fallback URL), chuyển `date` thành `DatetimeIndex`, kiểm tra missing/tần suất, chia chronological theo `data.train_ratio` từ config (`80% Train / 20% Test`), và `detect_iqr_outliers` (chỉ phát hiện, không tự sửa chuỗi).
-- `L2 Models` (`src/models/`):
-  - `stationarity.py`: `run_adf_test`, `run_kpss_test`, `apply_log_transform`, `apply_differencing`, `compute_acf_pacf_values` (dải phẳng White Noise + dải Bartlett cho ACF).
-  - `decomposition.py`: `compare_stl_vs_classical` (STL robust vs Classical multiplicative/additive trên Train).
-  - `arima_sarima.py`: `fit_evaluate_arima`, `fit_evaluate_sarima`, `diagnose_residuals`.
-- `L3 Evaluation` (`src/evaluation/`):
-  - `plots.py`: Sinh bộ biểu đồ tiếng Việt chất lượng cao (`DPI=150`), gồm 15 biểu đồ (`01` đến `01f`, `02` đến `02c`, `03`, `04`, `05`, `05b`, `06`, `06b`); biểu đồ `01f` so sánh STL vs Classical; ACF hiển thị dải phẳng và dải Bartlett.
-  - `pipeline.py`: Chạy end-to-end Lab 2 theo config, lưu `metrics/summary.json`, `plots/*.png`, `config.yaml`, `environment_snapshot.json`, `provenance.json`. Có kiểm tra IQR outlier trên Train và ghi rõ cách xử lý vào summary.
-- `L4 Presentation & Artifacts`: `notebooks/01_eda.ipynb`, `notebooks/02_feature_engineering.ipynb`, `notebooks/03_modeling.ipynb`, `scripts/reproduce_results.py`, `scripts/publish_artifacts.py`, `scripts/generate_html_report.py`, `report/index.html`, `report/presentation.md`.
-- `L5 Quality Gate` (`tests/`): `test_config.py`, `test_utils.py`, `test_lab02_pipeline.py` (loader, split anti-leakage, ADF/KPSS, log, IQR, decomposition, ACF Bartlett, ARIMA/SARIMA và pipeline end-to-end).
+## 1. Luồng và ranh giới module
 
-## 2. Quy tắc Chống Rò rỉ Dữ liệu
-- Mọi bước phân tích ACF/PACF chọn `(p, q)`, phân rã STL/Classical, kiểm tra IQR và `fit` tham số mô hình `ARIMA`/`SARIMA` chỉ thực hiện trên tập `Train (80%)`.
-- Không sửa hoặc nội suy điểm outlier ở cuối Train; quyết định `kept_raw` được ghi bằng lý do trong summary để tránh làm lệch mức cuối chuỗi trước khi dự báo.
-- Tập `Test (20%)` chỉ dùng để tính MAE/RMSE/MAPE sau khi mô hình đã fit và chẩn đoán xong.
+- **L0 `src/utils/`:** cấu hình, seed, IO, provenance và snapshot môi trường.
+- **L1 `src/datasets/loader.py`:** loader cho `a10.csv` và `airline-passengers.csv`; chuẩn hóa schema về `DatetimeIndex` và một `float64` Series; kiểm tra dữ liệu tăng dần, ngày trùng, missing và tần suất; chronological split.
+- **L2 `src/models/`:** `stationarity.py` cho ADF/KPSS, sai phân và ACF/PACF; `decomposition.py` cho STL/Classical; `arima_sarima.py` cho ARIMA/SARIMA, forecast metrics và residual diagnostics.
+- **L3/L4 `src/evaluation/`:** pipeline chạy từng dataset độc lập, lưu summary và biểu đồ trong cùng run; report đọc summary thay vì hardcode metric.
+- **L5:** tests cho loader, split, residual burn-in, Ljung-Box model degrees of freedom, metrics, mỗi dataset và pipeline.
+
+## 2. Data contract và cấu hình
+
+Schema chuẩn sau load: `pd.Series[float64]`, index là `DatetimeIndex` tăng dần, tên series được giữ làm metadata. Dataset key xác định URL/cache, tên cột giá trị, chu kỳ mùa vụ và split. Mỗi dataset có `train_ratio=0.80`, `test_ratio=0.20`; không tạo validation ngẫu nhiên.
+
+Mỗi run lưu một `metrics/summary.json` chứa dataset summaries và model rows gắn dataset key. Mọi forecast phải có index bằng index Test. Run ID là duy nhất và không được ghi đè.
+
+## 3. Hợp đồng mô hình
+
+Validation dùng ba origin mở rộng trong Train, horizon 12 tháng. Mỗi fold fit lại từ đầu và dự báo fixed-origin. Bộ chọn chỉ nhận Train, xếp theo RMSE trung bình của các ứng viên hội tụ đủ fold. Seasonal naive làm đối chứng. Mô hình AirPassengers d=0, D=1 có thêm ứng viên intercept. Kết quả Test được ghi riêng và không tham gia xếp hạng validation.
+
+AirPassengers bổ sung ứng viên SARIMA(1,0,1)x(1,1,1,12) để kiểm tra khả năng dùng riêng sai phân mùa vụ. Bậc được xác định từ chẩn đoán Train và tập ứng viên định trước.
+
+- ARIMA nhận Train, Test và `(p,d,q)`. SARIMA nhận thêm `(P,D,Q,s)`. Fit chỉ trên Train; forecast Test từ origin cuối Train.
+- Log-SARIMA fit trên `log(Train)` và inverse forecast về thang gốc trước khi tính metric. Dataset phải dương; nếu không, phép biến đổi log bị từ chối.
+- Residual diagnostics cắt các residual khởi động không đáng tin theo bậc sai phân thường và mùa vụ. Ljung-Box nhận `model_df=p+q+P+Q`; chỉ chạy lag lớn hơn `model_df`.
+- Cờ `is_white_noise` cho biết cả hai kiểm định Ljung-Box tại lag 10 và 20 đều có `p >= 0.05`. ACF residual được lưu riêng để kiểm tra; cờ này không chứng minh phần dư là white noise. Thiếu một lag cần thiết thì cờ không đạt.
+- ADF có H0 unit root; KPSS có H0 stationary. Kết quả được báo bằng p-value thật, giữ dạng khoa học thay vì làm tròn số rất nhỏ thành `0.0`.
+
+## 4. Chống leakage
+
+Split được khóa trước mọi phép chọn tham số và xử lý học từ dữ liệu. ADF/KPSS, IQR, decomposition, ACF/PACF và model fitting dùng Train. Test chỉ dùng sau khi model đã fit để tính forecast metrics. Không forecast một bước có cập nhật observation Test nếu bài lab đang chấm fixed-origin forecast.
+
+## 5. Rủi ro và quyết định
+
+| Rủi ro | Kiểm soát |
+|---|---|
+| Residual đầu chuỗi chứa initialization effects | Bỏ burn-in theo `d + s*D`, ghi số residual bị loại |
+| Ljung-Box thiếu bậc tự do | Dùng `model_df=p+q+P+Q` và xác nhận lag hợp lệ |
+| Kết luận white noise dựa riêng lag 10 | Gắn cờ đạt chỉ khi lag 10 và 20 đều đạt |
+| Log forecast sai thang đo | Inverse log trước khi tính metric; kiểm tra finite và dương |
+| Báo cáo trộn run hoặc dataset | Manifest summary gắn run ID; notebook/report đọc artifact cùng run |
+| Decomposition trộn đơn vị cộng/nhân | Vẽ seasonal components theo trục riêng và residual đã quy về cùng thang gốc |
+
+## 6. Artifact và notebook
+
+`src/models/exploration.py` tổng hợp EDA và bảng biến đổi trên Train cho từng dataset. Pipeline lưu kết quả vào summary cùng các biểu đồ EDA và Feature Engineering. Notebook và HTML đọc cùng schema artifact.
+
+Pipeline tạo immutable `outputs/runs/<run_id>/` với config, environment, provenance, metrics và plots. Publication chỉ chọn run ID tường minh. Ba notebook có cell đầu là execution roadmap, gọi module `src/` và hỗ trợ `MODE="view"` / `MODE="train"`.

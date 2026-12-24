@@ -4,6 +4,7 @@ from typing import Dict
 
 import numpy as np
 import pandas as pd
+from scipy.stats import norm
 from statsmodels.tsa.stattools import acf, adfuller, kpss, pacf
 
 
@@ -76,14 +77,15 @@ def compute_acf_pacf_values(series: pd.Series, nlags: int = 36, alpha: float = 0
         acf_vals = acf_result
         bartlett_ci = None
     pacf_vals = pacf(clean, nlags=max_lags, method="ywm")
-    conf_bound = float(1.96 / np.sqrt(len(clean)))
+    conf_bound = float(norm.ppf(1 - alpha / 2) / np.sqrt(len(clean)))
 
     if bartlett_ci is None or len(bartlett_ci) != len(acf_vals):
         bartlett_lower = np.full(len(acf_vals), -conf_bound)
         bartlett_upper = np.full(len(acf_vals), conf_bound)
     else:
-        bartlett_lower = bartlett_ci[:, 0]
-        bartlett_upper = bartlett_ci[:, 1]
+        half_width = (bartlett_ci[:, 1] - bartlett_ci[:, 0]) / 2
+        bartlett_lower = -half_width
+        bartlett_upper = half_width
 
     sig_acf = [int(i) for i in range(1, len(acf_vals)) if abs(acf_vals[i]) > conf_bound]
     sig_acf_bartlett = [
