@@ -6,12 +6,21 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from src.evaluation.notebook_views import resolve_plot
+from src.models.stationarity import format_kpss_pvalue
 from src.models.exploration import explain_differencing
 
 
 def build_sections(summary, table, card, integrity):
     datasets = summary["datasets"]
+    lab_root = Path(__file__).resolve().parents[1]
     plots = "../outputs/published/lab02/plots"
+
+    def run_image(filename, title, tag, takeaway):
+        path = resolve_plot(lab_root, lab_root / "outputs" / "published" / "lab02",
+                            summary["run_id"], filename)
+        base = "../" + path.parent.relative_to(lab_root).as_posix()
+        return image(path.name, title, tag, takeaway, ["AirPassengers · Train"], base=base)
 
     def image(filename, title, tag, takeaway, footer=None, base=plots):
         return (
@@ -86,13 +95,19 @@ def build_sections(summary, table, card, integrity):
                              decomp_rows, "table-decomposition"))
     eda_cards.append(image("01f_a10_stl_vs_classical.png", "a10 · STL và Classical", "DECOMPOSITION",
                            "So sánh thành phần mùa vụ và phần dư trên Train."))
+    eda_cards.append(run_image("airpassengers_stl_vs_classical.png", "AirPassengers · STL và Classical",
+                               "DECOMPOSITION", "So sánh mùa vụ và phần dư trên cùng đơn vị gốc."))
     parts.append(section("section-eda", "1. Kiểm toán và khám phá dữ liệu", "STAGE 1", "".join(eda_cards)))
 
-    features = [heading("Kiểm định ADF và KPSS trên Train", "STATIONARITY")]
+    features = [
+        heading("Kiểm định ADF và KPSS trên Train", "STATIONARITY"),
+        "<p>KPSS dùng giới hạn bảng tra. Ký hiệu ≤0.01 và ≥0.1 biểu thị giới hạn p-value. "
+        "Ảnh của run v15 giữ nhãn gốc.</p>",
+    ]
     for key, label in (("a10", "a10"), ("airpassengers", "AirPassengers")):
         data = datasets[key]
         rows = [[r["name"], r["count"], r["std"], r["adf_stat"], f"{r['p_value']:.4g}",
-                 r["kpss_stat"], r["kpss_pvalue"]] for r in data["transformations"]]
+                 r["kpss_stat"], format_kpss_pvalue(r["kpss_pvalue"])] for r in data["transformations"]]
         features.append(heading(label, "FEATURE ENGINEERING"))
         features.append(table(["Biến đổi", "N", "Std", "ADF", "ADF p", "KPSS", "KPSS p"],
                               rows, f"table-transform-{key}"))
@@ -114,10 +129,9 @@ def build_sections(summary, table, card, integrity):
         else:
             features.append(image("airpassengers_acf_pacf_seasonal.png", "AirPassengers · ACF/PACF sau d=1, D=1",
                                   "ACF/PACF", "Đối chiếu tương quan còn lại sau sai phân kết hợp."))
-            features.append(image(
+            features.append(run_image(
                 "airpassengers_acf_pacf_diff12.png", "AirPassengers · ACF/PACF sau d=0, D=1",
                 "ACF/PACF", "Sai phân mùa vụ y[t] - y[t-12] trên Train. Đối chiếu với sai phân kết hợp ở trên.",
-                ["AirPassengers · Train", "d=0, D=1, s=12"], base="../notebooks/assets",
             ))
         acf_rows = [[name, r["sig_acf_lags"], r["sig_acf_bartlett_lags"], r["sig_pacf_lags"]]
                     for name, r in data["acf_pacf"].items()]

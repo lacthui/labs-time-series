@@ -8,6 +8,8 @@ from src.evaluation.validation import expanding_folds, seasonal_naive, validate_
 from src.models.arima_sarima import compute_forecast_metrics
 from src.models.stationarity import apply_differencing, compute_acf_pacf_values
 from src.evaluation.plots import plot_acf_pacf_stationary
+from src.models.stationarity import format_kpss_pvalue
+from src.evaluation.notebook_views import resolve_plot
 
 
 def series():
@@ -67,3 +69,23 @@ def test_compact_seasonal_difference_plot(tmp_path):
     output = tmp_path / "diff12.png"
     plot_acf_pacf_stationary(values, "Seasonal difference", output, compact=True)
     assert output.read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
+
+
+def test_kpss_display_bounds():
+    assert format_kpss_pvalue(0.01) == "≤0.01"
+    assert format_kpss_pvalue(0.1) == "≥0.1"
+    assert format_kpss_pvalue(0.072) == "=0.072"
+
+
+def test_plot_resolution_does_not_mix_runs(tmp_path):
+    assets = tmp_path / "notebooks" / "assets"
+    assets.mkdir(parents=True)
+    filename = "airpassengers_acf_pacf_diff12.png"
+    (assets / filename).write_bytes(b"legacy")
+    run = tmp_path / "outputs" / "runs" / "new"
+    assert resolve_plot(tmp_path, run, "lab02_v15", filename) == assets / filename
+    with pytest.raises(FileNotFoundError):
+        resolve_plot(tmp_path, run, "new", filename)
+    (run / "plots").mkdir(parents=True)
+    (run / "plots" / filename).write_bytes(b"current")
+    assert resolve_plot(tmp_path, run, "new", filename) == run / "plots" / filename

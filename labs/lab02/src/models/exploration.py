@@ -10,6 +10,7 @@ from src.models.stationarity import (
     apply_differencing,
     apply_log_transform,
     compute_acf_pacf_values,
+    format_kpss_pvalue,
     run_adf_test,
     run_kpss_test,
 )
@@ -40,7 +41,7 @@ def explain_differencing(data: Dict[str, Any]) -> str:
         "s=12 tương ứng chu kỳ năm của dữ liệu tháng. "
         + conclusion
         + f" Sau diff1, ACF vượt dải Bartlett tại các lag mùa vụ {seasonal_lags}. "
-        + f"log_diff1 có ADF p={log_diff['p_value']:.3g}, KPSS p={log_diff['kpss_pvalue']:.3g}. "
+        + f"log_diff1 có ADF p={log_diff['p_value']:.3g}, KPSS p{format_kpss_pvalue(log_diff['kpss_pvalue'])}. "
         + "Các bậc AR và MA được đối chiếu với ACF/PACF và chẩn đoán phần dư."
     )
 
@@ -97,7 +98,7 @@ def analyze_training_series(train: pd.Series, period: int = 12) -> Dict[str, Any
     tests = {row["name"]: row for row in transformations}
     def test_result(name: str) -> str:
         row = tests[name]
-        return f"ADF p={row['p_value']:.3g}, KPSS p={row['kpss_pvalue']:.3g}"
+        return f"ADF p={row['p_value']:.3g}, KPSS p{format_kpss_pvalue(row['kpss_pvalue'])}"
 
     seasonal_only = tests["diff12"]
     if seasonal_only["is_stationary"] and seasonal_only["kpss_is_stationary"]:

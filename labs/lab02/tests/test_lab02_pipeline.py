@@ -152,6 +152,8 @@ def test_pipeline_end_to_end_with_config_split_ratio(tmp_path: Path, monkeypatch
     assert (run_dir / "plots" / "01f_a10_stl_vs_classical.png").exists()
     assert (run_dir / "plots" / "01g_a10_monthly_boxplot.png").exists()
     assert (run_dir / "plots" / "features_airpassengers_train.png").exists()
+    assert (run_dir / "plots" / "airpassengers_acf_pacf_diff12.png").exists()
+    assert (run_dir / "plots" / "airpassengers_stl_vs_classical.png").exists()
     assert (run_dir / "plots" / "residuals_airpassengers_selected.png").exists()
     assert (run_dir / "plots" / "validation_a10.png").exists()
     saved = json.loads((run_dir / "metrics" / "summary.json").read_text(encoding="utf-8"))

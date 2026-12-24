@@ -1,5 +1,12 @@
 # DESIGN — Kiến trúc Lab 2
 
+Biểu đồ ACF/PACF AirPassengers sau sai phân mùa vụ được lưu trong thư mục
+plots của từng run. Báo cáo v15 dùng ảnh notebook từ cùng tập Train vì run này
+chưa có ảnh riêng. Các run mới đọc ảnh từ chính thư mục run.
+
+Notebook xác định thư mục Lab 2 từ thư mục làm việc. Bảng và tiêu đề mới
+hiển thị giới hạn tra bảng của p-value KPSS khi chạm 0.01 hoặc 0.1.
+
 ## 1. Luồng và ranh giới module
 
 - **L0 `src/utils/`:** cấu hình, seed, IO, provenance và snapshot môi trường.

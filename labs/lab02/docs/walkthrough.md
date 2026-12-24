@@ -29,6 +29,11 @@ Với AirPassengers, thêm ứng viên d=0, D=1, s=12 để đối chiếu với
 
 ## Section 2: Kết quả P2
 
+Biểu đồ ACF/PACF AirPassengers sau sai phân mùa vụ được tạo cùng run mới
+trong `plots/`. Với v15, báo cáo dùng ảnh bổ sung từ cùng tập Train trong
+`notebooks/assets/`. KPSS có thể trả về biên tra bảng 0.01 hoặc 0.1;
+hiển thị tương ứng bằng dấu ≤ hoặc ≥. Các giá trị số gốc vẫn dùng cho kiểm định.
+
 Nguồn số liệu là run `lab02_v15` trong `outputs/runs/lab02_v15/metrics/summary.json`.
 
 ### a10 — EDA trên Train

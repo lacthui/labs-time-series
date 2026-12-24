@@ -5,6 +5,7 @@ from typing import Dict
 import numpy as np
 import pandas as pd
 from scipy.stats import norm
+from statsmodels.tools.sm_exceptions import InterpolationWarning
 from statsmodels.tsa.stattools import acf, adfuller, kpss, pacf
 
 
@@ -26,13 +27,22 @@ def run_adf_test(series: pd.Series, name: str = "series") -> Dict[str, object]:
     }
 
 
+def format_kpss_pvalue(p_value: float) -> str:
+    """Format KPSS table boundaries as bounds on the p-value."""
+    if p_value <= 0.01:
+        return "≤0.01"
+    if p_value >= 0.1:
+        return "≥0.1"
+    return f"={p_value:.4g}"
+
+
 def run_kpss_test(series: pd.Series, name: str = "series", regression: str = "c") -> Dict[str, object]:
     """Run KPSS stationarity test (H0: series is stationary) to cross-check ADF."""
     import warnings
 
     clean = series.dropna().astype("float64")
     with warnings.catch_warnings():
-        warnings.simplefilter("ignore")
+        warnings.simplefilter("ignore", InterpolationWarning)
         stat, p_val, n_lags, crit_vals = kpss(clean, regression=regression, nlags="auto")
     return {
         "name": name,

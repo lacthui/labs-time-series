@@ -7,6 +7,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
+from src.models.stationarity import format_kpss_pvalue
+
 plt.rcParams["axes.unicode_minus"] = False
 
 
@@ -47,7 +49,7 @@ def plot_training_transformations(analysis: Dict, dataset: str, out_path: Path) 
     for ax, (name, values) in zip(axes.flat, analysis["series"].items()):
         ax.plot(values.index, values.values, color="#0F4C5C", linewidth=1.2)
         row = stats[name]
-        _style_ax(ax, f"{name} | ADF p={row['p_value']:.3g} | KPSS p={row['kpss_pvalue']:.3g}", "Thời gian", "Giá trị")
+        _style_ax(ax, f"{name} | ADF p={row['p_value']:.3g} | KPSS p{format_kpss_pvalue(row['kpss_pvalue'])}", "Thời gian", "Giá trị")
     fig.suptitle(f"Các phép biến đổi trên Train — {dataset}", fontsize=16)
     fig.tight_layout()
     fig.savefig(out_path)

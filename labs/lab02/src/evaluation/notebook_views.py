@@ -5,6 +5,31 @@ from pathlib import Path
 
 import pandas as pd
 
+from src.models.stationarity import format_kpss_pvalue
+
+
+def resolve_plot(lab_root: Path, artifact_dir: Path, run_id: str, filename: str) -> Path:
+    """Resolve a run plot, with explicit fallbacks for the published v15 figures."""
+    plot = artifact_dir / "plots" / filename
+    if plot.is_file():
+        return plot
+    legacy = {
+        "airpassengers_acf_pacf_diff12.png": "airpassengers_acf_pacf_diff12.png",
+        "airpassengers_stl_vs_classical.png": "airpassengers_stl_vs_classical.png",
+    }
+    if run_id == "lab02_v15" and filename in legacy:
+        asset = lab_root / "notebooks" / "assets" / legacy[filename]
+        if asset.is_file():
+            return asset
+    raise FileNotFoundError(f"Plot {filename!r} is missing for run {run_id!r}.")
+
+
+def transformation_table(data):
+    """Format KPSS bounds for display without changing stored test values."""
+    table = pd.DataFrame(data["transformations"])
+    table["kpss_pvalue"] = table["kpss_pvalue"].map(format_kpss_pvalue)
+    return table
+
 
 def load_notebook_artifacts(lab_root: Path, mode: str = "view"):
     if mode == "train":
@@ -39,15 +64,21 @@ def show_eda(artifact_dir: Path, summary):
             for name in ("stl", "classical_multiplicative", "classical_additive")
         }).T)
         show_plots(artifact_dir, [f"eda_{key}_train.png"])
+        if key == "airpassengers":
+            from IPython.display import Image
+
+            plot = resolve_plot(artifact_dir.parents[2], artifact_dir, summary["run_id"],
+                                "airpassengers_stl_vs_classical.png")
+            display(Image(filename=str(plot)))
 
 
-def show_features(artifact_dir: Path, summary):
+def show_features(artifact_dir: Path, summary, include_seasonal_plot: bool = True):
     from IPython.display import display
     from src.models.exploration import explain_differencing
 
     for key, data in summary["datasets"].items():
         print(key, "Transformations")
-        display(pd.DataFrame(data["transformations"])[["name", "count", "std", "adf_stat", "p_value", "kpss_stat", "kpss_pvalue"]])
+        display(transformation_table(data)[["name", "count", "std", "adf_stat", "p_value", "kpss_stat", "kpss_pvalue"]])
         display(pd.DataFrame([{"series": name, **row} for name, row in data["acf_pacf"].items()]))
         for decision in data["decisions"]:
             print(decision)
@@ -59,6 +90,12 @@ def show_features(artifact_dir: Path, summary):
         }
         print("ACF/PACF", key)
         show_plots(artifact_dir, acf_plots[key])
+        if key == "airpassengers" and include_seasonal_plot:
+            from IPython.display import Image, display
+
+            plot = resolve_plot(artifact_dir.parents[2], artifact_dir, summary["run_id"],
+                                "airpassengers_acf_pacf_diff12.png")
+            display(Image(filename=str(plot)))
 
 
 def show_models(artifact_dir: Path, summary):

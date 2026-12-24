@@ -142,6 +142,8 @@ def run_lab02_pipeline(lab_root: Path, run_id: str = "") -> Dict[str, Any]:
         },
     }
     passengers_acf_pacf = compute_acf_pacf_values(passengers_diff, nlags=36)
+    passengers_diff12 = apply_differencing(passengers_train, d=0, D=1, s=seasonal_period)
+    passengers_acf_diff12 = compute_acf_pacf_values(passengers_diff12, nlags=36)
     passengers_arima = fit_evaluate_arima(passengers_train, passengers_test, order=(1, 1, 1))
     passengers_sarima = fit_evaluate_sarima(
         passengers_train, passengers_test, order=(1, 1, 1), seasonal_order=(1, 1, 1, seasonal_period)
@@ -178,6 +180,15 @@ def run_lab02_pipeline(lab_root: Path, run_id: str = "") -> Dict[str, Any]:
         passengers_acf_pacf,
         "AirPassengers: d=1, D=1, s=12",
         plots_dir / "airpassengers_acf_pacf_seasonal.png",
+    )
+    plot_acf_pacf_stationary(
+        passengers_acf_diff12,
+        f"AirPassengers (d=0, D=1, s={seasonal_period})",
+        plots_dir / "airpassengers_acf_pacf_diff12.png",
+        compact=True,
+    )
+    plot_stl_vs_classical(
+        passengers_analysis["decomposition"], plots_dir / "airpassengers_stl_vs_classical.png"
     )
     plot_train_test_forecasts(
         passengers_train,

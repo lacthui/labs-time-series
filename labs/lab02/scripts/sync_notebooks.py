@@ -9,6 +9,14 @@ import nbformat as nb
 
 ROOT = Path(__file__).resolve().parent.parent
 
+ROOT_SETUP = (
+    "from pathlib import Path\n"
+    "LAB_ROOT = next((p for p in (Path.cwd(), *Path.cwd().parents, Path.cwd() / 'labs' / 'lab02')\n"
+    "                 if (p / 'src' / 'evaluation' / 'notebook_views.py').is_file()), None)\n"
+    "if LAB_ROOT is None:\n"
+    "    raise FileNotFoundError('Cannot locate Lab 2 directory.')\n"
+)
+
 NOTEBOOKS = {
     "01_eda.ipynb": (
         "EDA trên Train", "show_eda",
@@ -45,8 +53,9 @@ def seasonal_difference_cells():
         ),
         nb.v4.new_code_cell(
             "from IPython.display import Image, display\n"
-            'display(Image(filename=str(LAB_ROOT / "notebooks" / "assets" / '
-            '"airpassengers_acf_pacf_diff12.png")))'
+            "from src.evaluation.notebook_views import resolve_plot\n"
+            'plot = resolve_plot(LAB_ROOT, ART_DIR, summary["run_id"], "airpassengers_acf_pacf_diff12.png")\n'
+            "display(Image(filename=str(plot)))"
         ),
     ]
 
@@ -63,8 +72,7 @@ def main():
         if args.only and filename != args.only:
             continue
         setup = (
-            "import sys\nfrom pathlib import Path\n"
-            'LAB_ROOT = Path.cwd().parent if Path.cwd().name == "notebooks" else Path.cwd()\n'
+            "import sys\n" + ROOT_SETUP +
             "sys.path.insert(0, str(LAB_ROOT))\n"
             f"from src.evaluation.notebook_views import load_notebook_artifacts, {view}\n"
             'MODE = "view"\nART_DIR, summary = load_notebook_artifacts(LAB_ROOT, MODE)\n'
@@ -73,7 +81,10 @@ def main():
         notebook = nb.v4.new_notebook(cells=[
             nb.v4.new_markdown_cell(f"# {title}\n\n| Bước | Giai đoạn | Nội dung chi tiết | Module src/ | Artifact đầu ra |\n|---|---|---|---|---|\n{roadmap}"),
             nb.v4.new_code_cell(setup),
-            nb.v4.new_code_cell(f"{view}(ART_DIR, summary)"),
+            nb.v4.new_code_cell(
+                f"{view}(ART_DIR, summary" +
+                (", include_seasonal_plot=False)" if view == "show_features" else ")")
+            ),
             nb.v4.new_markdown_cell(note),
         ], metadata={"kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"}})
         if filename == "02_feature_engineering.ipynb":
