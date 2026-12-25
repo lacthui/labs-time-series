@@ -137,10 +137,10 @@ def plot_acf_pacf_stationary(
     bartlett_upper = acf_pacf_info.get("bartlett_upper")
     lags = np.arange(len(acf_vals))
 
-    fig, axes = plt.subplots(1, 2, figsize=(13, 5.0), dpi=150)
+    fig, axes = plt.subplots(1, 2, figsize=(13, 5.2), dpi=150)
     titles = ("ACF", "PACF") if compact else (
-        f"{title_prefix}: Hàm Tự tương quan (ACF)",
-        f"{title_prefix}: Hàm Tự tương quan Riêng phần (PACF)",
+        "Hàm Tự tương quan (ACF)",
+        "Hàm Tự tương quan Riêng phần (PACF)",
     )
     for ax, vals, name in [
         (axes[0], acf_vals, titles[0]),
@@ -159,11 +159,8 @@ def plot_acf_pacf_stationary(
         ax.set_ylim(-1.05, 1.05)
         ax.legend(loc="upper right", fontsize=8)
 
-    if compact:
-        fig.suptitle(title_prefix, fontsize=16, fontweight="bold")
-        fig.tight_layout(rect=(0, 0, 1, 0.93))
-    else:
-        plt.tight_layout()
+    fig.suptitle(title_prefix, fontsize=14 if compact else 13, fontweight="bold")
+    fig.tight_layout(rect=(0, 0, 1, 0.93))
     plt.savefig(out_path, dpi=150)
     plt.close(fig)
 
@@ -317,24 +314,99 @@ def plot_seasonal_and_heatmap(series: pd.Series, out_path: Path) -> None:
 
 
 def plot_stl_decomposition(train: pd.Series, out_path: Path) -> None:
-    """Plot STL decomposition (Observed, Trend, Seasonal, Residual) on Train."""
+    """Plot STL decomposition (Observed, Trend, Seasonal, Residual) with viva-ready annotations."""
+    import matplotlib.dates as mdates
     from statsmodels.tsa.seasonal import STL
 
     res = STL(train, period=12, robust=True).fit()
-    fig, axes = plt.subplots(4, 1, figsize=(13, 8.2), dpi=150, sharex=True)
-    parts = [
-        (res.observed, "Observed (Chuỗi gốc Train)", "#0F4C5C"),
-        (res.trend, "Trend (Xu hướng tăng dài hạn)", "#D95D39"),
-        (res.seasonal, "Seasonal (Mùa vụ 12 tháng)", "#16A34A"),
-        (res.resid, "Residual (Phần dư)", "#78716C"),
-    ]
-    for ax, (data, title, color) in zip(axes, parts):
-        ax.plot(data.index, data.values, color=color, linewidth=1.5)
-        ax.set_ylabel(title.split(" ")[0], fontsize=10)
-        ax.set_title(title, fontsize=11, fontweight="bold", loc="left")
-        ax.grid(True, linestyle="--", alpha=0.35)
-    axes[-1].set_xlabel("Thời gian", fontsize=11)
-    plt.tight_layout()
+    fig, axes = plt.subplots(4, 1, figsize=(13.5, 9.6), dpi=150, sharex=True)
+    fig.suptitle(
+        f"a10 (Train {train.index[0].strftime('%Y-%m')} -> {train.index[-1].strftime('%Y-%m')}, n={len(train)}) · "
+        "Phân rã STL: Nhận diện Xu hướng, Mùa vụ & Tính không dừng",
+        fontsize=12.5,
+        fontweight="bold",
+        y=0.985,
+    )
+
+    box_style = dict(boxstyle="round,pad=0.35", facecolor="#F8FAFC", edgecolor="#CBD5E1", alpha=0.92)
+
+    # 1. Observed
+    ax0 = axes[0]
+    roll12 = train.rolling(12).mean()
+    ax0.plot(res.observed.index, res.observed.values, color="#0F4C5C", linewidth=1.6, label="Chuỗi gốc (Observed)")
+    ax0.plot(roll12.index, roll12.values, color="#F59E0B", linewidth=1.3, linestyle="--", label="TB trượt 12 tháng")
+    min_dt, min_val = res.observed.idxmin(), float(res.observed.min())
+    max_dt, max_val = res.observed.idxmax(), float(res.observed.max())
+    ax0.scatter([min_dt, max_dt], [min_val, max_val], color=["#2563EB", "#DC2626"], zorder=5, s=36)
+    label_box = dict(boxstyle="round,pad=0.18", facecolor="white", edgecolor="none", alpha=0.85)
+    ax0.annotate(f"Min: {min_val:.2f} ({min_dt.strftime('%Y-%m')})", xy=(min_dt, min_val),
+                 xytext=(-12, 22), textcoords="offset points", fontsize=8.5, color="#1D4ED8",
+                 fontweight="bold", bbox=label_box)
+    ax0.annotate(f"Max: {max_val:.2f}\n({max_dt.strftime('%Y-%m')})", xy=(max_dt, max_val),
+                 xytext=(-82, -20), textcoords="offset points", fontsize=8.5, color="#B91C1C",
+                 fontweight="bold", bbox=label_box)
+    ax0.text(0.20, 0.80, "Tăng mạnh theo thời gian & biên độ dao động phình to -> KHÔNG DỪNG",
+             transform=ax0.transAxes, fontsize=9, fontweight="bold", color="#0F4C5C", bbox=box_style)
+    ax0.legend(loc="upper left", fontsize=8.5, frameon=True)
+    ax0.set_title("1. Observed (Chuỗi gốc Train)", fontsize=11, fontweight="bold", loc="left")
+    ax0.set_ylabel("Doanh số", fontsize=9.5)
+    ax0.grid(True, linestyle="--", alpha=0.35)
+
+    # 2. Trend
+    ax1 = axes[1]
+    ax1.plot(res.trend.index, res.trend.values, color="#D95D39", linewidth=1.9)
+    t0_dt, t0_val = res.trend.index[0], float(res.trend.iloc[0])
+    t1_dt, t1_val = res.trend.index[-1], float(res.trend.iloc[-1])
+    ax1.scatter([t0_dt, t1_dt], [t0_val, t1_val], color="#D95D39", zorder=5, s=36)
+    ax1.annotate(f"Đầu kỳ: {t0_val:.2f}", xy=(t0_dt, t0_val), xytext=(10, 8),
+                 textcoords="offset points", fontsize=8.5, color="#9A3412", fontweight="bold", bbox=label_box)
+    ax1.annotate(f"Cuối kỳ: {t1_val:.2f}", xy=(t1_dt, t1_val), xytext=(-78, -18),
+                 textcoords="offset points", fontsize=8.5, color="#9A3412", fontweight="bold", bbox=label_box)
+    ax1.text(0.015, 0.80, "Đường Trend đi lên liên tục -> Trung bình đổi theo thời gian -> Có XU HƯỚNG",
+             transform=ax1.transAxes, fontsize=9, fontweight="bold", color="#9A3412", bbox=box_style)
+    ax1.set_title("2. Trend (Xu hướng tăng dài hạn)", fontsize=11, fontweight="bold", loc="left")
+    ax1.set_ylabel("Trend", fontsize=9.5)
+    ax1.grid(True, linestyle="--", alpha=0.35)
+
+    # 3. Seasonal
+    ax2 = axes[2]
+    ax2.axhline(0.0, color="#64748B", linestyle=":", linewidth=1.1)
+    ax2.plot(res.seasonal.index, res.seasonal.values, color="#16A34A", linewidth=1.5)
+    early = res.seasonal.iloc[:24]
+    late = res.seasonal.iloc[-18:]
+    ep_dt, ep_val = early.idxmax(), float(early.max())
+    lp_dt, lp_val = late.idxmax(), float(late.max())
+    lt_dt, lt_val = late.idxmin(), float(late.min())
+    ax2.scatter([ep_dt, lp_dt, lt_dt], [ep_val, lp_val, lt_val], color=["#15803D", "#15803D", "#B91C1C"], zorder=5, s=32)
+    ax2.annotate(f"+{ep_val:.2f}", xy=(ep_dt, ep_val), xytext=(4, 4),
+                 textcoords="offset points", fontsize=8, color="#15803D", fontweight="bold", bbox=label_box)
+    ax2.annotate(f"Đỉnh {lp_dt.strftime('%m/%Y')}: +{lp_val:.2f}", xy=(lp_dt, lp_val), xytext=(-108, -6),
+                 textcoords="offset points", fontsize=8.5, color="#15803D", fontweight="bold", bbox=label_box)
+    ax2.annotate(f"Đáy {lt_dt.strftime('%m/%Y')}: {lt_val:.2f}", xy=(lt_dt, lt_val), xytext=(10, -4),
+                 textcoords="offset points", fontsize=8.5, color="#B91C1C", fontweight="bold", bbox=label_box)
+    ax2.set_ylim(float(res.seasonal.min()) - 0.9, float(res.seasonal.max()) + 1.9)
+    ax2.text(0.015, 0.80, "Lặp lại đều chu kỳ 12 tháng (đỉnh T12–T1, đáy T2); biên độ mở rộng dần",
+             transform=ax2.transAxes, fontsize=9, fontweight="bold", color="#15803D", bbox=box_style)
+    ax2.set_title("3. Seasonal (Mùa vụ 12 tháng)", fontsize=11, fontweight="bold", loc="left")
+    ax2.set_ylabel("Seasonal", fontsize=9.5)
+    ax2.grid(True, linestyle="--", alpha=0.35)
+
+    # 4. Residual
+    ax3 = axes[3]
+    ax3.axhline(0.0, color="#64748B", linestyle=":", linewidth=1.1)
+    ax3.plot(res.resid.index, res.resid.values, color="#78716C", linewidth=1.3)
+    r_mean, r_std = float(res.resid.mean()), float(res.resid.std())
+    ax3.set_ylim(float(res.resid.min()) - 0.4, float(res.resid.max()) + 1.1)
+    ax3.text(0.015, 0.83, f"Phần dư dao động quanh 0 (Mean = {r_mean:.3f}, Std = {r_std:.2f}); biến động lớn hơn về cuối kỳ",
+             transform=ax3.transAxes, fontsize=9, color="#44403C", bbox=box_style)
+    ax3.set_title("4. Residual (Phần dư sau khi tách Trend và Seasonal)", fontsize=11, fontweight="bold", loc="left")
+    ax3.set_ylabel("Residual", fontsize=9.5)
+    ax3.grid(True, linestyle="--", alpha=0.35)
+
+    axes[-1].xaxis.set_major_locator(mdates.YearLocator())
+    axes[-1].xaxis.set_major_formatter(mdates.DateFormatter("%Y"))
+    axes[-1].set_xlabel("Thời gian (mốc đầu mỗi năm)", fontsize=10.5)
+    plt.tight_layout(rect=[0, 0, 1, 0.965])
     plt.savefig(out_path, dpi=150)
     plt.close(fig)
 
