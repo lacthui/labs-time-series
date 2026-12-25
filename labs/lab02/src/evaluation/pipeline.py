@@ -20,6 +20,7 @@ from src.evaluation.plots import (
     plot_model_metrics_comparison,
     plot_monthly_calendar_boxplot,
     plot_overview_eda,
+    plot_raw_series,
     plot_residual_diagnostics,
     plot_seasonal_and_heatmap,
     plot_seasonal_diff_comparison,
@@ -181,6 +182,8 @@ def run_lab02_pipeline(lab_root: Path, run_id: str = "") -> Dict[str, Any]:
         "AirPassengers: d=1, D=1, s=12",
         plots_dir / "airpassengers_acf_pacf_seasonal.png",
     )
+    plot_raw_series(passengers_train, "AirPassengers: chuỗi gốc trên Train",
+                    plots_dir / "airpassengers_raw_train.png", "Số hành khách")
     plot_acf_pacf_stationary(
         passengers_acf_diff12,
         f"AirPassengers (d=0, D=1, s={seasonal_period})",

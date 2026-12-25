@@ -12,6 +12,16 @@ from src.models.stationarity import format_kpss_pvalue
 plt.rcParams["axes.unicode_minus"] = False
 
 
+def plot_raw_series(train: pd.Series, title: str, out_path: Path, ylabel: str) -> None:
+    """Plot the original training series for a focused EDA view."""
+    fig, ax = plt.subplots(figsize=(12, 4), dpi=150)
+    ax.plot(train.index, train.values, color="#0F4C5C")
+    _style_ax(ax, title, "Thời gian", ylabel)
+    fig.tight_layout()
+    fig.savefig(out_path)
+    plt.close(fig)
+
+
 def plot_training_eda(train: pd.Series, dataset: str, out_path: Path, period: int = 12) -> None:
     """Show training-only trend, distribution, monthly seasonality and calendar heatmap."""
     fig, axes = plt.subplots(2, 2, figsize=(14, 9), dpi=150)

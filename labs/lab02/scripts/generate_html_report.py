@@ -47,11 +47,12 @@ STEP_GRADIENTS = [
 ]
 
 PIPELINE_STEPS = [
-    {"num": "01", "title": "1. Kiểm Toán & EDA", "desc": "Toàn vẹn dữ liệu, STL, Monthly Boxplot, Lag & ADF/KPSS", "anchor": "#section-eda"},
-    {"num": "02", "title": "2. Feature Engineering", "desc": "Missing/Outlier, Sai phân d=1, D=1, Log & ACF/PACF", "anchor": "#section-features"},
-    {"num": "03", "title": "3. Modeling & Residuals", "desc": "ARIMA(1,1,1), ARIMA(2,1,1), SARIMA & Q-Q Plot", "anchor": "#section-models"},
-    {"num": "04", "title": "4. Đánh Giá Độc Lập", "desc": "AIC, BIC, MAE, RMSE, MAPE trên Test 20%", "anchor": "#section-evaluation"},
-    {"num": "05", "title": "5. Câu Hỏi & QA", "desc": "Trả lời 9 câu hỏi Bài 5 & Đối chiếu docs/time_series.md", "anchor": "#section-qa"},
+    {"num": "01", "title": "Bài 1. EDA", "desc": "Khám phá chuỗi a10, xu hướng và mùa vụ", "anchor": "#section-eda"},
+    {"num": "02", "title": "Bài 2. ADF", "desc": "Kiểm định chuỗi gốc và diễn giải p-value", "anchor": "#section-adf"},
+    {"num": "03", "title": "Bài 3. Sai phân", "desc": "Sai phân bậc 1 và kiểm định lại", "anchor": "#section-features"},
+    {"num": "04", "title": "Bài 4. ACF/PACF", "desc": "Đọc độ trễ và đề xuất bậc mô hình", "anchor": "#section-acf"},
+    {"num": "05", "title": "Bài 5. ARIMA", "desc": "Phần dư, dự báo, đánh giá và câu hỏi", "anchor": "#section-models"},
+    {"num": "06", "title": "Bài nâng cao", "desc": "SARIMA và so sánh ARIMA trên AirPassengers", "anchor": "#section-advanced"},
 ]
 
 

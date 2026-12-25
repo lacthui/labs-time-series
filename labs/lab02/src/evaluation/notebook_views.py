@@ -14,6 +14,7 @@ def resolve_plot(lab_root: Path, artifact_dir: Path, run_id: str, filename: str)
     if plot.is_file():
         return plot
     legacy = {
+        "airpassengers_raw_train.png": "airpassengers_raw_train.png",
         "airpassengers_acf_pacf_diff12.png": "airpassengers_acf_pacf_diff12.png",
         "airpassengers_stl_vs_classical.png": "airpassengers_stl_vs_classical.png",
     }
