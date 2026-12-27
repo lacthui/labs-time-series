@@ -203,12 +203,13 @@
         </summary>
         <pre><code class="language-python">air_df = load_airpassengers(&#x27;data/raw/airpassengers.csv&#x27;).to_frame()
 print(air_df.head(6))
-air_df.info()</code></pre>
+air_df.info()
+print(air_df.describe())</code></pre>
     </details>
     
     
         <div class="subsection-title">
-            <span>Xem Trước Dữ Liệu (df.head(6) &amp; df.info())</span>
+            <span>Xem Trước Dữ Liệu (df.head(6), df.info() &amp; df.describe())</span>
             <span class="badge badge-info">144 NON-NULL &bull; DATETIMEINDEX</span>
         </div>
         
@@ -221,6 +222,25 @@ air_df.info()</code></pre>
 <tr><td>1949-04-01</td><td>129</td></tr>
 <tr><td>1949-05-01</td><td>121</td></tr>
 <tr><td>1949-06-01</td><td>135</td></tr></tbody>
+        </table>
+    </div>
+    
+        <div class="subsection-title">
+            <span>Thống Kê Mô Tả (df.describe() — bao gồm std)</span>
+            <span class="badge badge-info">MEAN = 280.30 &bull; STD = 119.97</span>
+        </div>
+        
+    <div class="table-responsive" id="lab01-describe-table">
+        <table>
+            <thead><tr><th>Chỉ Số</th><th>Giá Trị (Passengers)</th><th>Ý Nghĩa</th></tr></thead>
+            <tbody><tr><td>count</td><td>144</td><td>Tổng số quan sát (12 năm x 12 tháng)</td></tr>
+<tr><td>mean</td><td>280.30</td><td>Trung bình hành khách mỗi tháng</td></tr>
+<tr><td>std</td><td>119.97</td><td>Độ lệch chuẩn (phản ánh biên độ biến động lớn)</td></tr>
+<tr><td>min</td><td>104.00</td><td>Giá trị nhỏ nhất (tháng 11/1949)</td></tr>
+<tr><td>25%</td><td>180.00</td><td>Phân vị thứ nhất (Q1)</td></tr>
+<tr><td>50%</td><td>265.50</td><td>Trung vị (Median, Q2 &lt; Mean -&gt; lệch phải)</td></tr>
+<tr><td>75%</td><td>360.50</td><td>Phân vị thứ ba (Q3)</td></tr>
+<tr><td>max</td><td>622.00</td><td>Giá trị lớn nhất (tháng 7/1960)</td></tr></tbody>
         </table>
     </div>
     

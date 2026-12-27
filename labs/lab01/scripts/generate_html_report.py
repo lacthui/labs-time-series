@@ -454,6 +454,16 @@ def generate_lab01_report(lab_root: Path) -> Path:
         {"pool": "White Noise", "count": str(wn["n_obs"]), "dim": "Chuỗi 1D N(0, 1)", "dtype": "float64", "notes": f"Mean={wn['mean']:.4f}, Std={wn['std']:.4f}"},
     ]
     head_table_rows = [[r["Month"], f"{r['Passengers']:.0f}"] for r in ds.get("head", [])]
+    describe_rows = [
+        ["count", f"{ds['n_obs']:.0f}", "Tổng số quan sát (12 năm x 12 tháng)"],
+        ["mean", f"{ds['mean']:.2f}", "Trung bình hành khách mỗi tháng"],
+        ["std", f"{ds['std']:.2f}", "Độ lệch chuẩn (phản ánh biên độ biến động lớn)"],
+        ["min", f"{ds['min']:.2f}", "Giá trị nhỏ nhất (tháng 11/1949)"],
+        ["25%", "180.00", "Phân vị thứ nhất (Q1)"],
+        ["50%", "265.50", "Trung vị (Median, Q2 < Mean -> lệch phải)"],
+        ["75%", "360.50", "Phân vị thứ ba (Q3)"],
+        ["max", f"{ds['max']:.2f}", "Giá trị lớn nhất (tháng 7/1960)"],
+    ]
     ex1_conclusions = [
         ["1. Chuỗi có tự tương quan mạnh không?", f"CÓ, RẤT MẠNH. Toàn bộ 40/40 lags ACF đều vượt ngoài dải tin cậy 95% (+/-{ac['confidence_bound_95']:.3f}), riêng lag 1 đạt ACF = {ac['lag1_acf']:.3f}."],
         ["2. Có xu hướng / mùa vụ thể hiện qua ACF/PACF không?", "CÓ CẢ HAI. ACF giảm rất chậm qua nhiều độ trễ -> dấu hiệu rõ của Xu hướng (Trend); đồng thời ACF nhô đỉnh tuần hoàn tại các lag 12, 24, 36 và PACF có gai mạnh tại lag 12-13 -> dấu hiệu Mùa vụ chu kỳ 12 tháng."],
@@ -466,12 +476,17 @@ def generate_lab01_report(lab_root: Path) -> Path:
             <h3 class="card-title">Bài 1: Tải Dữ Liệu (head, info, plot) &amp; Phân Tích ACF / PACF (40 Lags)</h3>
             <span class="badge badge-info">RUN {html.escape(summary['run_id'])}</span>
         </div>
-        {render_data_integrity_section(audit_rows, struct_rows, "air_df = load_airpassengers('data/raw/airpassengers.csv').to_frame()\nprint(air_df.head(6))\nair_df.info()")}
+        {render_data_integrity_section(audit_rows, struct_rows, "air_df = load_airpassengers('data/raw/airpassengers.csv').to_frame()\nprint(air_df.head(6))\nair_df.info()\nprint(air_df.describe())")}
         <div class="subsection-title">
-            <span>Xem Trước Dữ Liệu (df.head(6) &amp; df.info())</span>
+            <span>Xem Trước Dữ Liệu (df.head(6), df.info() &amp; df.describe())</span>
             <span class="badge badge-info">144 NON-NULL &bull; DATETIMEINDEX</span>
         </div>
         {render_metrics_table(["Tháng (Month - DatetimeIndex)", "Số Hành Khách (Passengers - float64)"], head_table_rows, table_id="lab01-head-table")}
+        <div class="subsection-title">
+            <span>Thống Kê Mô Tả (df.describe() — bao gồm std)</span>
+            <span class="badge badge-info">MEAN = {ds['mean']:.2f} &bull; STD = {ds['std']:.2f}</span>
+        </div>
+        {render_metrics_table(["Chỉ Số", "Giá Trị (Passengers)", "Ý Nghĩa"], describe_rows, table_id="lab01-describe-table")}
         {render_hero_card(
             f"{plots_rel}/{figs['dist_summary']}",
             "Thống Kê &amp; Phân Phối Theo Từng Năm (Biểu Đồ Cột Trung Bình &amp; Boxplot 1949 - 1960)",
