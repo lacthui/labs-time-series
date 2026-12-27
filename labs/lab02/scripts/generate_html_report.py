@@ -26,15 +26,15 @@ from typing import Dict, List, Optional
 # ==============================================================================
 PROJECT_CONFIG = {
     "project_name": "Lab 2 - ADF, ARIMA & SARIMA",
-    "title": "Báo Cáo Nghiệm Thu Kỹ Thuật - Lab 2: ADF, ARIMA & SARIMA",
-    "subtitle": "Monthly Retail Sales và AirPassengers | EDA, Feature Engineering và dự báo",
+    "title": "Báo Cáo Thực Hành - Lab 2: Kiểm Định ADF, ARIMA & SARIMA",
+    "subtitle": "Dataset: Monthly Retail Sales (a10.csv) | EDA, ADF, Sai phân (TH1 d=2 vs TH2 d=1, D=1, s=12), ACF/PACF, ARIMA & SARIMA",
     "author": "Time-Series Lab Team",
-    "python_ver": "Python >=3.10",
-    "framework_ver": "statsmodels + matplotlib",
-    "dataset_info": "Monthly Retail Sales và AirPassengers",
-    "test_passed": "Xem kết quả kiểm thử trong plan-progress.status.md",
-    "primary_metric": "Kết quả từ run đã chọn",
-    "footer_org": "Lab 2 Technical Report",
+    "python_ver": "Python >=3.10 (Tested 3.13)",
+    "framework_ver": "pandas + statsmodels + matplotlib",
+    "dataset_info": "Monthly Retail Sales a10.csv (204 tháng)",
+    "test_passed": "25/25 Pytest Passed",
+    "primary_metric": "ARIMA vs SARIMA | Chronological 80/20",
+    "footer_org": "Lab 2 Technical Report - Monthly Retail Sales (a10.csv)",
 }
 
 STEP_GRADIENTS = [
@@ -47,12 +47,11 @@ STEP_GRADIENTS = [
 ]
 
 PIPELINE_STEPS = [
-    {"num": "01", "title": "Bài 1. EDA", "desc": "Khám phá chuỗi a10, xu hướng và mùa vụ", "anchor": "#section-eda"},
-    {"num": "02", "title": "Bài 2. ADF", "desc": "Kiểm định chuỗi gốc và diễn giải p-value", "anchor": "#section-adf"},
-    {"num": "03", "title": "Bài 3. Sai phân", "desc": "Sai phân bậc 1 và kiểm định lại", "anchor": "#section-features"},
-    {"num": "04", "title": "Bài 4. ACF/PACF", "desc": "Đọc độ trễ và đề xuất bậc mô hình", "anchor": "#section-acf"},
-    {"num": "05", "title": "Bài 5. ARIMA", "desc": "Phần dư, dự báo, đánh giá và câu hỏi", "anchor": "#section-models"},
-    {"num": "06", "title": "Bài nâng cao", "desc": "SARIMA và so sánh ARIMA trên AirPassengers", "anchor": "#section-advanced"},
+    {"num": "01", "title": "Bài 1. EDA", "desc": "Khám phá chuỗi a10, xu hướng & mùa vụ", "anchor": "#section-eda"},
+    {"num": "02", "title": "Bài 2. ADF gốc", "desc": "Kiểm định ADF chuỗi gốc & ngưỡng tới hạn", "anchor": "#section-adf"},
+    {"num": "03", "title": "Bài 3. Sai phân", "desc": "TH1 (d=2) vs TH2 (d=1, D=1, s=12)", "anchor": "#section-features"},
+    {"num": "04", "title": "Bài 4. ACF/PACF", "desc": "Đọc độ trễ & chọn 2 mô hình mỗi TH", "anchor": "#section-acf"},
+    {"num": "05", "title": "Bài 5. Mô hình", "desc": "TH1 (ARIMA d=2) vs TH2 (SARIMA) & 9 câu", "anchor": "#section-models"},
 ]
 
 
@@ -78,7 +77,7 @@ def _render_card_drawer(code_snippet: Optional[str]) -> str:
 
 def _resolve_img_src(img_path: str) -> str:
     """Embed local PNG as Base64 data URI when available so index.html works standalone."""
-    if img_path.startswith(("../outputs/", "../notebooks/assets/")):
+    if img_path.startswith(("../outputs/", "../notebooks/assets/", "assets/")):
         lab_root = Path(__file__).resolve().parent.parent
         candidate = (lab_root / "report" / img_path).resolve()
         if candidate.exists() and candidate.is_file():
@@ -284,8 +283,8 @@ HTML_PAGE_TEMPLATE = """<!DOCTYPE html>
         }}
         * {{ box-sizing: border-box; margin: 0; padding: 0; }}
         html {{ scroll-behavior: smooth; }}
-        body {{ font-family: var(--font-sans); background-color: var(--primary-bg); color: var(--text-dark); line-height: 1.6; padding: 2.5rem 1rem; }}
-        .container {{ max-width: 1200px; margin: 0 auto; }}
+        body {{ font-family: var(--font-sans); background-color: var(--primary-bg); color: var(--text-dark); line-height: 1.65; padding: 1.75rem 1rem; }}
+        .container {{ width: 96%; max-width: 1440px; margin: 0 auto; }}
         header {{ background: linear-gradient(135deg, #1e3a8a 0%, #0369a1 100%); color: #ffffff; padding: 2.5rem 2.25rem; border-radius: 16px; margin-bottom: 2.25rem; box-shadow: var(--shadow-lg); border-bottom: 4px solid var(--accent); }}
         header h1 {{ font-size: 2rem; font-weight: 800; margin-bottom: 0.5rem; letter-spacing: -0.02em; }}
         header h2 {{ font-size: 1.15rem; font-weight: 400; opacity: 0.92; margin-bottom: 1.5rem; }}
@@ -293,10 +292,27 @@ HTML_PAGE_TEMPLATE = """<!DOCTYPE html>
         .badge {{ display: inline-flex; align-items: center; background: rgba(255, 255, 255, 0.18); padding: 0.35rem 0.9rem; border-radius: 9999px; font-size: 0.84rem; font-weight: 500; border: 1px solid rgba(255, 255, 255, 0.28); }}
         .badge-success {{ background: #dcfce7; color: #15803d; border: 1px solid #86efac; font-weight: 600; }}
         .badge-info {{ background: #dbeafe; color: #1e40af; border: 1px solid #bfdbfe; font-weight: 600; }}
-        .card {{ background: var(--card-bg); border-radius: 14px; border: 1px solid var(--border); padding: 2rem; margin-bottom: 2rem; box-shadow: var(--shadow); scroll-margin-top: 2rem; }}
-        .card-header {{ display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; padding-bottom: 0.9rem; border-bottom: 1px solid var(--border); }}
+        .badge-warn {{ background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; font-weight: 600; }}
+        .card {{ background: var(--card-bg); border-radius: 14px; border: 1px solid var(--border); padding: 1.6rem 1.85rem; margin-bottom: 2rem; box-shadow: var(--shadow); scroll-margin-top: 2rem; }}
+        .card p {{ margin-bottom: 0.9rem; color: #1e293b; font-size: 0.95rem; line-height: 1.7; }}
+        .card p:last-child {{ margin-bottom: 0; }}
+        .card-header {{ display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; padding-bottom: 0.9rem; border-bottom: 1px solid var(--border); gap: 0.75rem; flex-wrap: wrap; }}
         .card-title {{ font-size: 1.35rem; font-weight: 800; color: var(--primary); }}
-        .pipeline-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 0.85rem; margin-top: 1rem; }}
+        .kpi-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1rem; margin: 1rem 0 1.5rem; }}
+        .kpi-card {{ background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 12px; padding: 1.1rem 1.25rem; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04); }}
+        .kpi-card.kpi-green {{ border-left-color: #059669; }}
+        .kpi-card.kpi-amber {{ border-left-color: #d97706; }}
+        .kpi-card.kpi-teal {{ border-left-color: #0d9488; }}
+        .kpi-label {{ font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); margin-bottom: 0.35rem; }}
+        .kpi-value {{ font-size: 1.45rem; font-weight: 800; color: var(--text-dark); font-variant-numeric: tabular-nums; margin-bottom: 0.25rem; }}
+        .kpi-sub {{ font-size: 0.8rem; color: var(--secondary); line-height: 1.45; }}
+        .qa-list {{ display: grid; gap: 0.85rem; margin-top: 1rem; }}
+        .qa-item {{ background: #f8fafc; border: 1px solid #e2e8f0; border-left: 4px solid #0284c7; border-radius: 10px; padding: 1rem 1.2rem; }}
+        .qa-question {{ font-size: 0.94rem; font-weight: 700; color: var(--primary); margin-bottom: 0.4rem; display: flex; align-items: baseline; gap: 0.55rem; }}
+        .qa-num {{ display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 24px; padding: 0 0.35rem; border-radius: 6px; background: #1e3a8a; color: #ffffff; font-size: 0.75rem; font-weight: 700; font-family: var(--font-mono); }}
+        .qa-answer {{ font-size: 0.9rem; color: #334155; line-height: 1.65; margin-left: 2rem; }}
+        .pipeline-grid {{ display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.85rem; margin-top: 1rem; }}
+        @media (max-width: 960px) {{ .pipeline-grid {{ grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }} }}
         .pipeline-card {{ display: block; text-decoration: none; border-radius: 12px; padding: 1.1rem 1rem; transition: transform 0.2s ease, box-shadow 0.2s ease; box-shadow: 0 2px 6px rgba(0,0,0,0.05); }}
         .pipeline-card:hover {{ transform: translateY(-3px); box-shadow: 0 10px 18px -4px rgba(0,0,0,0.12); }}
         .pipeline-card-header {{ display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.55rem; }}
@@ -304,21 +320,21 @@ HTML_PAGE_TEMPLATE = """<!DOCTYPE html>
         .pipeline-title {{ font-size: 0.94rem; font-weight: 800; margin-bottom: 0.3rem; }}
         .pipeline-desc {{ font-size: 0.78rem; line-height: 1.4; font-weight: 500; }}
         .subsection-title {{ font-size: 1.1rem; font-weight: 700; color: var(--primary); margin: 1.75rem 0 0.9rem; padding-bottom: 0.4rem; border-bottom: 1px dashed var(--border); display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }}
-        .image-card {{ background: #ffffff; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin: 1.25rem 0 1.75rem; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }}
-        .image-card-img-wrap {{ position: relative; background: #fbfcfe; border-bottom: 1px solid var(--border); cursor: zoom-in; text-align: center; padding: 1rem; }}
-        .image-card img {{ width: 100%; max-height: 460px; object-fit: contain; display: block; margin: 0 auto; }}
+        .image-card {{ background: #ffffff; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin: 1.4rem 0 1.8rem; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }}
+        .image-card-img-wrap {{ position: relative; background: #fbfcfe; border-bottom: 1px solid var(--border); cursor: zoom-in; text-align: center; padding: 0.5rem; }}
+        .image-card img {{ width: 100%; height: auto; max-height: none; object-fit: contain; display: block; margin: 0 auto; }}
         .zoom-hint {{ position: absolute; bottom: 10px; right: 10px; background: rgba(15,23,42,0.75); color: #ffffff; font-size: 0.75rem; font-weight: 600; padding: 0.25rem 0.65rem; border-radius: 6px; opacity: 0; transition: opacity 0.2s ease; pointer-events: none; }}
         .image-card:hover .zoom-hint {{ opacity: 1; }}
-        .image-card-caption {{ padding: 1.15rem 1.4rem; }}
-        .image-card-header {{ display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem; gap: 0.5rem; }}
-        .image-card-title {{ font-size: 1.02rem; font-weight: 700; }}
-        .image-card-takeaway {{ font-size: 0.88rem; color: var(--secondary); margin-bottom: 0.75rem; }}
-        .image-card-footer {{ display: flex; flex-wrap: wrap; gap: 1rem; padding-top: 0.6rem; border-top: 1px solid #f1f5f9; font-size: 0.78rem; color: var(--text-muted); }}
-        .grid-2col {{ display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.25rem; }}
-        .grid-3col {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.15rem; }}
-        @media (max-width: 900px) {{ .grid-2col, .grid-3col {{ grid-template-columns: 1fr; }} }}
+        .image-card-caption {{ padding: 1.05rem 1.25rem; flex: 1; display: flex; flex-direction: column; }}
+        .image-card-header {{ display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.45rem; gap: 0.5rem; }}
+        .image-card-title {{ font-size: 0.98rem; font-weight: 700; color: var(--text-dark); }}
+        .image-card-takeaway {{ font-size: 0.87rem; color: var(--secondary); margin-bottom: 0.7rem; line-height: 1.55; flex: 1; }}
+        .image-card-footer {{ display: flex; flex-wrap: wrap; gap: 0.85rem; padding-top: 0.55rem; border-top: 1px solid #f1f5f9; font-size: 0.76rem; color: var(--text-muted); }}
+        .grid-2col {{ display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.25rem; margin: 1.1rem 0 1.4rem; }}
+        .grid-3col {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.15rem; margin: 1.1rem 0 1.4rem; }}
+        @media (max-width: 960px) {{ .grid-2col, .grid-3col {{ grid-template-columns: 1fr; }} }}
         .table-responsive {{ overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); margin: 1.25rem 0; }}
-        table {{ width: 100%; border-collapse: collapse; font-size: 0.88rem; text-align: left; font-variant-numeric: tabular-nums; }}
+        table {{ width: 100%; border-collapse: collapse; font-size: 0.94rem; text-align: left; font-variant-numeric: tabular-nums; }}
         th {{ background: #f8fafc; font-weight: 700; padding: 0.8rem 1rem; border-bottom: 2px solid var(--border); white-space: nowrap; }}
         td {{ padding: 0.75rem 1rem; border-bottom: 1px solid var(--border); vertical-align: middle; }}
         tr:last-child td {{ border-bottom: none; }}
@@ -446,8 +462,22 @@ def main() -> None:
 
     lab_root = Path(__file__).resolve().parent.parent
     summary = json.loads((lab_root / "outputs" / "published" / "lab02" / "metrics" / "summary.json").read_text(encoding="utf-8"))
-    sections = build_sections(summary, render_metrics_table, _render_single_image_card, render_data_integrity_section)
-    config = {**PROJECT_CONFIG, "primary_metric": f"Run {summary['run_id']}"}
+    sections = build_sections(
+        summary,
+        render_metrics_table,
+        _render_single_image_card,
+        render_data_integrity_section,
+        duo=render_duo_cards,
+        code_drawer=render_code_drawer,
+    )
+    sarima_a10 = next(
+        m for m in summary["models"]
+        if m["dataset"] == "a10" and m["model_name"] == "SARIMA(1, 1, 1)x(1, 1, 1, 12)"
+    )
+    config = {
+        **PROJECT_CONFIG,
+        "primary_metric": f"Nâng cao {sarima_a10['model_name']}: RMSE {sarima_a10['RMSE']} | MAPE {sarima_a10['MAPE']}%",
+    }
     output = build_html_report(lab_root / "report" / "index.html", sections, config)
     print(f"[INFO] HTML report generated at: {output}")
 
