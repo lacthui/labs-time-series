@@ -203,7 +203,9 @@ def show_lab02_features(lab_root: Path, artifact_dir: Path, summary, dataset: st
         adf = run_adf_test(s, label)
         rows.append({
             "Chuoi": label,
-            "N": adf["n_obs"],
+            "So mau": int(len(s)),
+            "used_lag": int(adf["used_lag"]),
+            "N (ADF)": int(adf["n_obs"]),
             "Mean (H1 -> H2)": f"{h1.mean():.4f} -> {h2.mean():.4f}",
             "Var (H1 -> H2)": f"{h1.var():.4f} -> {h2.var():.4f}",
             "Var tong": round(float(s.var()), 4),

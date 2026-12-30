@@ -218,8 +218,8 @@
 
     <div class="table-responsive" id="table-adf-air-raw">
         <table>
-            <thead><tr><th>Chuỗi kiểm định</th><th>Số quan sát (N)</th><th>ADF Statistic</th><th>Ngưỡng tới hạn 5%</th><th>p-value</th><th>Kết luận (alpha = 0.05)</th></tr></thead>
-            <tbody><tr><td>Chuỗi gốc (d=0)</td><td>101</td><td>-0.3569</td><td>-2.8906</td><td>0.9171</td><td>Chưa bác bỏ H0 -&gt; Không dừng</td></tr></tbody>
+            <thead><tr><th>Chuỗi kiểm định</th><th>Số mẫu</th><th>used_lag</th><th>N (ADF)</th><th>ADF Statistic</th><th>Ngưỡng tới hạn 5%</th><th>p-value</th><th>Kết luận (alpha = 0.05)</th></tr></thead>
+            <tbody><tr><td>Chuỗi gốc (d=0)</td><td>115</td><td>13</td><td>101</td><td>-0.3569</td><td>-2.8906</td><td>0.9171</td><td>Chưa bác bỏ H0 -&gt; Không dừng</td></tr></tbody>
         </table>
     </div>
 
@@ -251,11 +251,11 @@
           <p>Kiểm tra Mean/Variance theo thời gian và chạy kiểm định ADF kèm đồ thị sau từng bước sai phân trên AirPassengers.</p>
     <div class="table-responsive" id="table-adf-air-diff-compare">
         <table>
-            <thead><tr><th>Chuỗi kiểm định (Train AirPassengers)</th><th>N</th><th>Mean (Nửa 1 -&gt; 2)</th><th>Var (Nửa 1 -&gt; 2)</th><th>Var tổng</th><th>ADF Stat</th><th>ADF p-value</th><th>Kết luận ADF</th></tr></thead>
-            <tbody><tr><td>Chuỗi gốc (d=0)</td><td>101</td><td>170.35 -&gt; 308.34</td><td>1792.87 -&gt; 5323.46</td><td>8344.42</td><td>-0.3569</td><td>0.9171</td><td>Chưa dừng (p &gt;= 0.05)</td></tr>
-<tr><td>Lần 1: Sai phân bậc 1 (d=1)</td><td>100</td><td>1.74 -&gt; 4.91</td><td>287.23 -&gt; 1160.12</td><td>719.81</td><td>-2.5396</td><td>0.1061</td><td>Chưa dừng (p &gt;= 0.05)</td></tr>
-<tr><td>Lần 2 - TH1: Sai phân bậc 2 (d=2)</td><td>99</td><td>-0.57 -&gt; 1.44</td><td>464.14 -&gt; 1603.82</td><td>1030.86</td><td>-6.9326</td><td>1.074e-09</td><td>Dừng (p &lt; 0.05)</td></tr>
-<tr><td>Lần 2 - TH2: Sai phân thường + mùa vụ (d=1, D=1, s=12)</td><td>101</td><td>-0.22 -&gt; 0.67</td><td>107.01 -&gt; 89.87</td><td>97.66</td><td>-12.1763</td><td>1.384e-22</td><td>Dừng (p &lt; 0.05)</td></tr></tbody>
+            <thead><tr><th>Chuỗi kiểm định (Train AirPassengers)</th><th>Số mẫu</th><th>used_lag</th><th>N (ADF)</th><th>Mean (Nửa 1 -&gt; 2)</th><th>Var (Nửa 1 -&gt; 2)</th><th>Var tổng</th><th>ADF Stat</th><th>ADF p-value</th><th>Kết luận ADF</th></tr></thead>
+            <tbody><tr><td>Chuỗi gốc (d=0)</td><td>115</td><td>13</td><td>101</td><td>170.35 -&gt; 308.34</td><td>1792.87 -&gt; 5323.46</td><td>8344.42</td><td>-0.3569</td><td>0.9171</td><td>Chưa dừng (p &gt;= 0.05)</td></tr>
+<tr><td>Lần 1: Sai phân bậc 1 (d=1)</td><td>114</td><td>13</td><td>100</td><td>1.74 -&gt; 4.91</td><td>287.23 -&gt; 1160.12</td><td>719.81</td><td>-2.5396</td><td>0.1061</td><td>Chưa dừng (p &gt;= 0.05)</td></tr>
+<tr><td>Lần 2 - TH1: Sai phân bậc 2 (d=2)</td><td>113</td><td>13</td><td>99</td><td>-0.57 -&gt; 1.44</td><td>464.14 -&gt; 1603.82</td><td>1030.86</td><td>-6.9326</td><td>1.074e-09</td><td>Dừng (p &lt; 0.05)</td></tr>
+<tr><td>Lần 2 - TH2: Sai phân thường + mùa vụ (d=1, D=1, s=12)</td><td>102</td><td>0</td><td>101</td><td>-0.22 -&gt; 0.67</td><td>107.01 -&gt; 89.87</td><td>97.66</td><td>-12.1763</td><td>1.384e-22</td><td>Dừng (p &lt; 0.05)</td></tr></tbody>
         </table>
     </div>
 

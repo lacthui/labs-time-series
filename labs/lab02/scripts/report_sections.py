@@ -568,10 +568,12 @@ def build_sections(summary, table, card, integrity, duo=None, code_drawer=None):
     # BAI 2: ADF TREN CHUOI GOC
     # ------------------------------------------------------------------
     adf_raw_table = table(
-        ["Chuỗi kiểm định", "Số quan sát (N)", "ADF Statistic", "Ngưỡng tới hạn 5%", "p-value", "Kết luận (alpha = 0.05)"],
+        ["Chuỗi kiểm định", "Số mẫu", "used_lag", "N (ADF)", "ADF Statistic", "Ngưỡng tới hạn 5%", "p-value", "Kết luận (alpha = 0.05)"],
         [[
             LABELS_VI["raw"],
-            adf_raw["n_obs"],
+            int(len(train)),
+            int(adf_raw["used_lag"]),
+            int(adf_raw["n_obs"]),
             adf_raw["adf_stat"],
             adf_raw["crit_5pct"],
             f"{adf_raw['p_value']:.4g}",
@@ -614,7 +616,9 @@ def build_sections(summary, table, card, integrity, duo=None, code_drawer=None):
         h1, h2 = ser.iloc[:mid], ser.iloc[mid:]
         return [
             label,
-            adf_res["n_obs"],
+            int(len(ser)),
+            int(adf_res["used_lag"]),
+            int(adf_res["n_obs"]),
             f"{h1.mean():.2f} -> {h2.mean():.2f}",
             f"{h1.var():.2f} -> {h2.var():.2f}",
             f"{ser.var():.2f}",
@@ -624,7 +628,7 @@ def build_sections(summary, table, card, integrity, duo=None, code_drawer=None):
         ]
 
     bai3_table = table(
-        ["Chuỗi kiểm định (Train AirPassengers)", "N", "Mean (Nửa 1 -> 2)", "Var (Nửa 1 -> 2)", "Var tổng", "ADF Stat", "ADF p-value", "Kết luận ADF"],
+        ["Chuỗi kiểm định (Train AirPassengers)", "Số mẫu", "used_lag", "N (ADF)", "Mean (Nửa 1 -> 2)", "Var (Nửa 1 -> 2)", "Var tổng", "ADF Stat", "ADF p-value", "Kết luận ADF"],
         [
             _mean_var_adf_row("Chuỗi gốc (d=0)", train, adf_raw),
             _mean_var_adf_row("Lần 1: Sai phân bậc 1 (d=1)", d1, adf_d1),
