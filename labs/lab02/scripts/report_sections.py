@@ -209,42 +209,61 @@ def _plot_split_bar(split_meta, out_path: Path) -> None:
 
 
 def _plot_aic_bic_compare(model_items, out_path: Path) -> None:
-    """Visualize AIC and BIC comparison across TH1 (d=2), d=1 baseline, and TH2 (SARIMA)."""
+    """Visualize AIC and BIC with both Bar plot (left) and Line plot (right)."""
     out_path.parent.mkdir(parents=True, exist_ok=True)
     labels = [f"{case}\n{m['model_name']}" for case, m in model_items]
+    short_labels = [m["model_name"].replace("x(1, 1, 1, 12)", "\nx(1,1,1,12)") for _, m in model_items]
     aics = [float(m["aic"]) for _, m in model_items]
     bics = [float(m["bic"]) for _, m in model_items]
 
     x = np.arange(len(labels))
     w = 0.36
-    fig, ax = plt.subplots(figsize=(13.2, 5.2), dpi=150)
-    b1 = ax.bar(x - w / 2, aics, width=w, color="#0284c7", label="AIC (càng nhỏ càng tốt)")
-    b2 = ax.bar(x + w / 2, bics, width=w, color="#0f766e", label="BIC (càng nhỏ càng tốt)")
-    ax.axhline(0, color="#64748b", lw=1.0)
+    fig, axes = plt.subplots(1, 2, figsize=(15.0, 5.4), dpi=150)
 
+    # Left: Grouped Bar plot
+    ax0 = axes[0]
+    b1 = ax0.bar(x - w / 2, aics, width=w, color="#0284c7", label="AIC (càng nhỏ càng tốt)")
+    b2 = ax0.bar(x + w / 2, bics, width=w, color="#0f766e", label="BIC (càng nhỏ càng tốt)")
     for bars in (b1, b2):
         for bar in bars:
             h = bar.get_height()
-            va = "bottom" if h >= 0 else "top"
-            offset = 12 if h >= 0 else -12
-            ax.annotate(
+            ax0.annotate(
                 f"{h:.1f}",
                 xy=(bar.get_x() + bar.get_width() / 2, h),
-                xytext=(0, offset / 3),
+                xytext=(0, 4),
                 textcoords="offset points",
                 ha="center",
-                va=va,
+                va="bottom",
                 fontsize=8.2,
                 fontweight="bold",
             )
+    ax0.set_xticks(x)
+    ax0.set_xticklabels(short_labels, fontsize=8.0)
+    ax0.set_ylabel("Giá trị thông tin (AIC / BIC)")
+    ax0.set_title("Biểu đồ Cột (Bar Plot)", fontsize=10.8, fontweight="bold")
+    ax0.set_ylim(0, max(aics + bics) * 1.15)
+    ax0.grid(axis="y", alpha=0.25)
+    ax0.legend(fontsize=8.5)
 
-    ax.set_xticks(x)
-    ax.set_xticklabels(labels, fontsize=8.2)
-    ax.set_ylabel("Giá trị thông tin (AIC / BIC)")
-    ax.set_title("5.2 · So sánh AIC và BIC: TH1 (ARIMA d=2) vs TH2 Nâng cao (SARIMA d=1, D=1, s=12)", fontsize=11, fontweight="bold")
-    ax.grid(axis="y", alpha=0.25)
-    ax.legend(fontsize=9)
-    fig.tight_layout()
+    # Right: Line plot with markers
+    ax1 = axes[1]
+    ax1.plot(x, aics, marker="o", ms=7, lw=2.2, color="#0284c7", label="AIC")
+    ax1.plot(x, bics, marker="s", ms=6.5, lw=2.2, ls="--", color="#0f766e", label="BIC")
+    for xi, av, bv in zip(x, aics, bics):
+        ax1.annotate(f"{av:.1f}", xy=(xi, av), xytext=(0, -14), textcoords="offset points",
+                     ha="center", va="top", fontsize=8.2, fontweight="bold", color="#0369a1")
+        ax1.annotate(f"{bv:.1f}", xy=(xi, bv), xytext=(0, 7), textcoords="offset points",
+                     ha="center", va="bottom", fontsize=8.2, fontweight="bold", color="#0f766e")
+    ax1.set_xticks(x)
+    ax1.set_xticklabels(short_labels, fontsize=8.0)
+    ax1.set_ylabel("Giá trị thông tin (AIC / BIC)")
+    ax1.set_title("Biểu đồ Đường (Line Plot)", fontsize=10.8, fontweight="bold")
+    ax1.set_ylim(min(aics + bics) * 0.78, max(aics + bics) * 1.12)
+    ax1.grid(True, alpha=0.25)
+    ax1.legend(fontsize=8.5)
+
+    fig.suptitle("5.2 · So sánh AIC và BIC: TH1 (ARIMA d=2) vs TH2 Nâng cao (SARIMA d=1, D=1, s=12)", fontsize=11.8, fontweight="bold")
+    fig.tight_layout(rect=(0, 0, 1, 0.94))
     fig.savefig(out_path)
     plt.close(fig)
 
