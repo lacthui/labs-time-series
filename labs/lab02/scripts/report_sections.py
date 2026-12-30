@@ -10,6 +10,11 @@ matplotlib.use("Agg")
 import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
 import numpy as np
+import statsmodels.api as sm
+from statsmodels.tsa.arima.model import ARIMA
+from statsmodels.tsa.statespace.sarimax import SARIMAX
+from statsmodels.tsa.stattools import adfuller
+from statsmodels.tsa.tsatools import lagmat
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src.datasets.loader import chronological_train_test_split, load_air_passengers
@@ -178,59 +183,148 @@ def _plot_split_bar(split_meta, out_path: Path) -> None:
     plt.close(fig)
 
 
-def _plot_aic_bic_compare(model_items, out_path: Path) -> None:
-    """Visualize AIC and BIC with both Bar plot (left) and Line plot (right)."""
+def _compute_adf_lag_ic(series) -> tuple:
+    """Replicate statsmodels adfuller(autolag='AIC') OLS regression across lags 0..maxlag."""
+    clean = np.asarray(series.dropna(), dtype="float64")
+    res = adfuller(clean, autolag="AIC", regresults=True)
+    used_lag = int(res[3].usedlag)
+    maxlag = int(res[3].maxlag)
+    xdiff = np.diff(clean)
+    xdall = lagmat(xdiff[:, None], maxlag, trim="both", original="in")
+    xshort = clean[maxlag:-1]
+    lags = list(range(0, maxlag + 1))
+    aics, bics = [], []
+    for k in lags:
+        exog = xshort[:, None] if k == 0 else np.column_stack([xshort, xdall[:, 1 : k + 1]])
+        fit = sm.OLS(xdall[:, 0], sm.add_constant(exog)).fit()
+        aics.append(float(fit.aic))
+        bics.append(float(fit.bic))
+    return lags, aics, bics, used_lag
+
+
+def _plot_adf_autolag_aic(raw_series, seas_series, out_path: Path, dataset_label: str = "AirPassengers") -> None:
+    """Plot internal ADF AIC/BIC vs lag k with dashed vertical line at Selected used_lag."""
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    short_labels = [m["model_name"].replace("x(1, 1, 1, 12)", "\nx(1,1,1,12)") for _, m in model_items]
+    fig, axes = plt.subplots(1, 2, figsize=(15.0, 5.2), dpi=150)
+
+    configs = [
+        (axes[0], raw_series, f"{dataset_label} · Chuỗi gốc (d=0)"),
+        (axes[1], seas_series, f"{dataset_label} · TH2 Mùa vụ (d=1, D=1, s=12)"),
+    ]
+    for ax, ser, title in configs:
+        lags, aics, bics, used_lag = _compute_adf_lag_ic(ser)
+        ax.plot(lags, aics, marker="o", ms=5.5, lw=2.0, color="#0284c7", label="AIC (nội bộ ADF)")
+        ax.plot(lags, bics, marker="s", ms=5.0, lw=1.8, ls="--", color="#ea580c", label="BIC (nội bộ ADF)")
+        ax.axvline(used_lag, color="#0f172a", ls="--", lw=1.8, label=f"Selected used_lag = {used_lag}")
+        ax.scatter([used_lag], [aics[used_lag]], color="#dc2626", s=85, zorder=6)
+        ax.set_title(title, fontsize=10.8, fontweight="bold")
+        ax.set_xlabel("Số độ trễ nội bộ trong phương trình ADF (lag k)")
+        ax.set_ylabel("Chỉ số AIC / BIC (Độ mất mát thông tin)")
+        ax.set_xticks(lags)
+        ax.grid(True, alpha=0.25)
+        ax.legend(fontsize=8.5)
+
+    fig.suptitle("Bài 3 · Cơ chế AIC tự động chọn số lag nội bộ (used_lag) của kiểm định ADF", fontsize=11.8, fontweight="bold")
+    fig.tight_layout(rect=(0, 0, 1, 0.94))
+    fig.savefig(out_path)
+    plt.close(fig)
+
+
+def _plot_model_selection_curve(train, out_path: Path, dataset_label: str = "AirPassengers") -> None:
+    """Plot Model Selection Curve (AIC & BIC + Selected dashed line) across (p, q) grid for TH1 & TH2."""
+    import warnings
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    grid = [(0, 1), (1, 0), (1, 1), (2, 0), (2, 1), (1, 2), (2, 2), (3, 1)]
+    labels = [f"({p},{q})" for p, q in grid]
+    x = np.arange(len(grid))
+
+    th1_aic, th1_bic, th2_aic, th2_bic = [], [], [], []
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        for p, q in grid:
+            f1 = ARIMA(train, order=(p, 2, q)).fit()
+            th1_aic.append(float(f1.aic))
+            th1_bic.append(float(f1.bic))
+            f2 = SARIMAX(
+                train,
+                order=(p, 1, q),
+                seasonal_order=(1, 1, 1, 12),
+                enforce_stationarity=True,
+                enforce_invertibility=True,
+            ).fit(disp=False)
+            th2_aic.append(float(f2.aic))
+            th2_bic.append(float(f2.bic))
+
+    fig, axes = plt.subplots(1, 2, figsize=(15.0, 5.4), dpi=150)
+
+    best_th1 = int(np.argmin(th1_bic))
+    ax0 = axes[0]
+    ax0.plot(x, th1_aic, marker="o", ms=6.5, lw=2.1, color="#0284c7", label="AIC criterion")
+    ax0.plot(x, th1_bic, marker="s", ms=6.0, lw=2.1, ls="--", color="#ea580c", label="BIC criterion")
+    ax0.axvline(best_th1, color="#0f172a", ls="--", lw=1.8, label=f"Selected (min BIC): {labels[best_th1]}")
+    ax0.scatter([best_th1], [th1_bic[best_th1]], color="#dc2626", s=90, zorder=6)
+    ax0.set_xticks(x)
+    ax0.set_xticklabels(labels, fontsize=9)
+    ax0.set_xlabel("Cấu hình (p, q) tăng dần độ phức tạp")
+    ax0.set_ylabel("Chỉ số AIC / BIC (Độ mất mát thông tin)")
+    ax0.set_title(f"{dataset_label} · TH1: Quét bậc ARIMA(p, 2, q)", fontsize=10.8, fontweight="bold")
+    ax0.grid(True, alpha=0.25)
+    ax0.legend(fontsize=8.5)
+
+    best_th2 = int(np.argmin(th2_aic))
+    ax1 = axes[1]
+    ax1.plot(x, th2_aic, marker="o", ms=6.5, lw=2.1, color="#0284c7", label="AIC criterion")
+    ax1.plot(x, th2_bic, marker="s", ms=6.0, lw=2.1, ls="--", color="#ea580c", label="BIC criterion")
+    ax1.axvline(best_th2, color="#0f172a", ls="--", lw=1.8, label=f"Selected (min AIC): {labels[best_th2]}")
+    ax1.scatter([best_th2], [th2_aic[best_th2]], color="#dc2626", s=90, zorder=6)
+    ax1.set_xticks(x)
+    ax1.set_xticklabels(labels, fontsize=9)
+    ax1.set_xlabel("Cấu hình (p, q) tăng dần độ phức tạp")
+    ax1.set_ylabel("Chỉ số AIC / BIC (Độ mất mát thông tin)")
+    ax1.set_title(f"{dataset_label} · TH2: Quét bậc SARIMA(p, 1, q)x(1, 1, 1, 12)", fontsize=10.8, fontweight="bold")
+    ax1.grid(True, alpha=0.25)
+    ax1.legend(fontsize=8.5)
+
+    fig.suptitle("5.2 · Đường cong chọn bậc mô hình tối ưu theo AIC & BIC (trong cùng bậc sai phân)", fontsize=11.8, fontweight="bold")
+    fig.tight_layout(rect=(0, 0, 1, 0.94))
+    fig.savefig(out_path)
+    plt.close(fig)
+
+
+def _plot_aic_bic_compare(model_items, out_path: Path) -> None:
+    """Visualize AIC and BIC as a clean grouped Bar plot for the 4 main models."""
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    labels = [f"{case}\n{m['model_name']}" for case, m in model_items]
     aics = [float(m["aic"]) for _, m in model_items]
     bics = [float(m["bic"]) for _, m in model_items]
 
-    x = np.arange(len(short_labels))
+    x = np.arange(len(labels))
     w = 0.36
-    fig, axes = plt.subplots(1, 2, figsize=(15.0, 5.4), dpi=150)
-
-    ax0 = axes[0]
-    b1 = ax0.bar(x - w / 2, aics, width=w, color="#0284c7", label="AIC (càng nhỏ càng tốt)")
-    b2 = ax0.bar(x + w / 2, bics, width=w, color="#0f766e", label="BIC (càng nhỏ càng tốt)")
+    fig, ax = plt.subplots(figsize=(13.2, 5.2), dpi=150)
+    b1 = ax.bar(x - w / 2, aics, width=w, color="#0284c7", label="AIC (càng nhỏ càng tốt)")
+    b2 = ax.bar(x + w / 2, bics, width=w, color="#0f766e", label="BIC (càng nhỏ càng tốt)")
     for bars in (b1, b2):
         for bar in bars:
             h = bar.get_height()
-            ax0.annotate(
+            ax.annotate(
                 f"{h:.1f}",
                 xy=(bar.get_x() + bar.get_width() / 2, h),
                 xytext=(0, 4),
                 textcoords="offset points",
                 ha="center",
                 va="bottom",
-                fontsize=8.2,
+                fontsize=8.5,
                 fontweight="bold",
             )
-    ax0.set_xticks(x)
-    ax0.set_xticklabels(short_labels, fontsize=8.0)
-    ax0.set_ylabel("Chỉ số AIC / BIC (Độ mất mát thông tin)")
-    ax0.set_title("Biểu đồ Cột (Bar Plot)", fontsize=10.8, fontweight="bold")
-    ax0.set_ylim(0, max(aics + bics) * 1.15)
-    ax0.grid(axis="y", alpha=0.25)
-    ax0.legend(fontsize=8.5)
-
-    ax1 = axes[1]
-    ax1.plot(x, aics, marker="o", ms=7, lw=2.2, color="#0284c7", label="AIC")
-    ax1.plot(x, bics, marker="s", ms=6.5, lw=2.2, ls="--", color="#0f766e", label="BIC")
-    for xi, av, bv in zip(x, aics, bics):
-        ax1.annotate(f"{av:.1f}", xy=(xi, av), xytext=(0, -14), textcoords="offset points",
-                     ha="center", va="top", fontsize=8.2, fontweight="bold", color="#0369a1")
-        ax1.annotate(f"{bv:.1f}", xy=(xi, bv), xytext=(0, 7), textcoords="offset points",
-                     ha="center", va="bottom", fontsize=8.2, fontweight="bold", color="#0f766e")
-    ax1.set_xticks(x)
-    ax1.set_xticklabels(short_labels, fontsize=8.0)
-    ax1.set_ylabel("Chỉ số AIC / BIC (Độ mất mát thông tin)")
-    ax1.set_title("Biểu đồ Đường (Line Plot)", fontsize=10.8, fontweight="bold")
-    ax1.set_ylim(min(aics + bics) * 0.88, max(aics + bics) * 1.08)
-    ax1.grid(True, alpha=0.25)
-    ax1.legend(fontsize=8.5)
-
-    fig.suptitle("5.2 · So sánh AIC và BIC trên AirPassengers: TH1 (ARIMA d=2) vs TH2 Nâng cao (SARIMA)", fontsize=11.8, fontweight="bold")
-    fig.tight_layout(rect=(0, 0, 1, 0.94))
+    ax.set_xticks(x)
+    ax.set_xticklabels(labels, fontsize=8.4)
+    ax.set_ylabel("Chỉ số AIC / BIC (Độ mất mát thông tin)")
+    ax.set_title("5.2 · So sánh cột AIC và BIC trên AirPassengers: TH1 (ARIMA d=2) vs TH2 Nâng cao (SARIMA)", fontsize=11.2, fontweight="bold")
+    ax.set_ylim(0, max(aics + bics) * 1.15)
+    ax.grid(axis="y", alpha=0.25)
+    ax.legend(fontsize=9)
+    fig.tight_layout()
     fig.savefig(out_path)
     plt.close(fig)
 
@@ -339,6 +433,7 @@ def build_sections(summary, table, card, integrity, duo=None, code_drawer=None):
     plot_differencing_and_adf(train, d1, adf_raw, adf_d1, assets_dir / "02_air_diff1_adf.png")
     _plot_diff2_adf(d1, d2, adf_d1, adf_d2, assets_dir / "02d_air_diff2_adf.png")
     plot_seasonal_diff_comparison(d1, ds, adf_d1, adf_ds, assets_dir / "02b_air_diff_seasonal_adf.png")
+    _plot_adf_autolag_aic(train, ds, assets_dir / "02e_air_adf_autolag_aic.png", dataset_label="AirPassengers")
     plot_acf_pacf_stationary(acf_d1, "AirPassengers (Sai phân d=1)", assets_dir / "03_air_acf_pacf_diff1.png")
     plot_acf_pacf_stationary(acf_ds, "AirPassengers TH2 (d=1, D=1, s=12)", assets_dir / "04_air_acf_pacf_seasonal.png")
     _plot_split_bar(split, assets_dir / "05_air_split_bar.png")
@@ -350,6 +445,7 @@ def build_sections(summary, table, card, integrity, duo=None, code_drawer=None):
         ("TH2 Nâng cao (d=1, D=1, s=12)", res_sarima_211),
     ]
     _plot_aic_bic_compare(bai5_models, assets_dir / "05a_air_aic_bic_compare.png")
+    _plot_model_selection_curve(train, assets_dir / "05d_air_model_selection_curve.png", dataset_label="AirPassengers")
     plot_residual_diagnostics(res_arima_121, assets_dir / "05c_air_arima_d2_residuals.png")
     plot_residual_diagnostics(res_sarima_111, assets_dir / "05b_air_sarima_residuals.png")
     _plot_th1_vs_th2_forecasts(
@@ -574,6 +670,12 @@ def build_sections(summary, table, card, integrity, duo=None, code_drawer=None):
             "TH2: d=1, D=1, s=12",
             f"ADF đạt p = {adf_ds['p_value']:.3e} < 0.05 và triệt tiêu đỉnh mùa vụ, hạ Var xuống {ds.var():.2f} (nhỏ hơn TH1 hơn 10.5 lần).",
         )
+        + hero(
+            "02e_air_adf_autolag_aic.png",
+            "Cơ chế nội bộ ADF: AIC tự động chọn số độ trễ used_lag trên AirPassengers",
+            "ADF AUTOLAG (AIC)",
+            "Minh họa đường cong AIC/BIC nội bộ của phương trình ADF và vạch Selected used_lag trước và sau khi khử mùa vụ.",
+        )
         + heading("Trả Lời 2 Câu Hỏi Bài 3", "HỎI ĐÁP")
         + qa_blocks(diff_qa),
     ))
@@ -717,9 +819,15 @@ def build_sections(summary, table, card, integrity, duo=None, code_drawer=None):
         + fit_table
         + hero(
             "05a_air_aic_bic_compare.png",
-            "Trực quan hóa so sánh AIC và BIC: TH1 (ARIMA d=2) vs TH2 Nâng cao (SARIMA d=1, D=1, s=12)",
-            "AIC / BIC",
+            "Biểu đồ cột so sánh AIC và BIC: TH1 (ARIMA d=2) vs TH2 Nâng cao (SARIMA d=1, D=1, s=12)",
+            "AIC / BIC BAR",
             "Cả 2 mô hình TH2 nâng cao (SARIMA AIC=758.3 và 760.2) giảm hơn 300 điểm AIC so với TH1 (ARIMA d=2 AIC=1065.2 và 1062.4).",
+        )
+        + hero(
+            "05d_air_model_selection_curve.png",
+            "Đường cong chọn bậc mô hình tối ưu theo AIC & BIC (quét lưới (p, q) trong cùng bậc sai phân)",
+            "MODEL SELECTION CURVE",
+            "Quét 8 cấu hình (p, q) trong cùng bậc sai phân cho TH1 và TH2 kèm vạch dọc Selected tại điểm đáy tối ưu.",
         )
         + heading("5.3. Chẩn đoán phần dư (Residual Diagnostics): TH1 vs TH2", "BƯỚC 3")
         + diag_table

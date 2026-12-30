@@ -163,8 +163,9 @@ def show_lab02_eda(lab_root: Path, artifact_dir: Path, summary, dataset: str = "
     }]))
 
     if dataset == "a10":
+        assets = lab_root / "report" / "assets"
         plot_paths = [
-            artifact_dir / "plots" / "01_a10_overview.png",
+            assets / "01_a10_overview.png",
             artifact_dir / "plots" / "01d_a10_decomposition_stl.png",
             artifact_dir / "plots" / "01g_a10_monthly_boxplot.png",
             artifact_dir / "plots" / "01c_a10_seasonal_heatmap.png",
@@ -236,11 +237,12 @@ def show_lab02_features(lab_root: Path, artifact_dir: Path, summary, dataset: st
     if dataset == "a10":
         plot_paths = [
             assets / "02a_a10_adf_raw_visual.png",
-            artifact_dir / "plots" / "02_a10_diff1_adf.png",
+            assets / "02_a10_diff1_adf.png",
             assets / "02d_a10_diff2_adf.png",
-            artifact_dir / "plots" / "02b_a10_diff_seasonal_adf.png",
-            artifact_dir / "plots" / "03_a10_acf_pacf_diff1.png",
-            artifact_dir / "plots" / "04_a10_acf_pacf_seasonal.png",
+            assets / "02b_a10_diff_seasonal_adf.png",
+            assets / "02e_a10_adf_autolag_aic.png",
+            assets / "03_a10_acf_pacf_diff1.png",
+            assets / "04_a10_acf_pacf_seasonal.png",
         ]
     else:
         plot_paths = [
@@ -248,6 +250,7 @@ def show_lab02_features(lab_root: Path, artifact_dir: Path, summary, dataset: st
             assets / "02_air_diff1_adf.png",
             assets / "02d_air_diff2_adf.png",
             assets / "02b_air_diff_seasonal_adf.png",
+            assets / "02e_air_adf_autolag_aic.png",
             assets / "03_air_acf_pacf_diff1.png",
             assets / "04_air_acf_pacf_seasonal.png",
         ]
@@ -311,8 +314,9 @@ def show_lab02_models(lab_root: Path, artifact_dir: Path, summary, dataset: str 
         plot_paths = [
             assets / "05_a10_split_bar.png",
             assets / "05a_a10_aic_bic_compare.png",
+            assets / "05d_a10_model_selection_curve.png",
             assets / "05c_a10_arima_d2_residuals.png",
-            artifact_dir / "plots" / "05b_a10_sarima_residuals.png",
+            assets / "05b_a10_sarima_residuals.png",
             assets / "06c_a10_th1_vs_th2_forecast.png",
             assets / "06d_a10_th1_vs_th2_metrics.png",
         ]
@@ -320,6 +324,7 @@ def show_lab02_models(lab_root: Path, artifact_dir: Path, summary, dataset: str 
         plot_paths = [
             assets / "05_air_split_bar.png",
             assets / "05a_air_aic_bic_compare.png",
+            assets / "05d_air_model_selection_curve.png",
             assets / "05c_air_arima_d2_residuals.png",
             assets / "05b_air_sarima_residuals.png",
             assets / "06c_air_th1_vs_th2_forecast.png",
