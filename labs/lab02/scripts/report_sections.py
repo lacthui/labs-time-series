@@ -7,13 +7,20 @@ from pathlib import Path
 import matplotlib
 
 matplotlib.use("Agg")
+import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src.datasets.loader import chronological_train_test_split, load_retail_sales_a10
 from src.evaluation.notebook_views import resolve_plot
-from src.evaluation.plots import plot_acf_pacf_stationary, plot_residual_diagnostics
+from src.evaluation.plots import (
+    plot_acf_pacf_stationary,
+    plot_differencing_and_adf,
+    plot_overview_eda,
+    plot_residual_diagnostics,
+    plot_seasonal_diff_comparison,
+)
 from src.models.arima_sarima import fit_evaluate_arima
 from src.models.stationarity import apply_differencing, compute_acf_pacf_values, run_adf_test
 
@@ -45,8 +52,10 @@ def _plot_adf_raw_visual(train, adf_raw, out_path: Path) -> None:
         label="Rolling Mean +/- 1 Std",
     )
     axes[0].set_title("Chuỗi gốc a10: Mean và Std đều tăng theo thời gian", fontsize=10.5, fontweight="bold")
-    axes[0].set_xlabel("Thời gian")
+    axes[0].set_xlabel("Năm")
     axes[0].set_ylabel("Doanh số")
+    axes[0].xaxis.set_major_locator(mdates.YearLocator(2))
+    axes[0].xaxis.set_major_formatter(mdates.DateFormatter("%Y"))
     axes[0].grid(alpha=0.25)
     axes[0].legend(fontsize=8.5)
 
@@ -107,8 +116,10 @@ def _plot_diff2_adf(diff1, diff2, adf_d1, adf_d2, out_path: Path) -> None:
         fontsize=10.5,
         fontweight="bold",
     )
-    axes[1].set_xlabel("Thời gian")
+    axes[1].set_xlabel("Năm")
     axes[1].set_ylabel("diff2")
+    axes[1].xaxis.set_major_locator(mdates.YearLocator(1))
+    axes[1].xaxis.set_major_formatter(mdates.DateFormatter("%Y"))
     axes[1].grid(alpha=0.25)
 
     fig.tight_layout()
@@ -136,8 +147,10 @@ def _plot_th1_vs_th2_forecasts(train, test, forecasts, out_path: Path, title: st
 
     ax.axvline(test.index[0], color="#64748b", ls="--", lw=1.1, alpha=0.8)
     ax.set_title(title or "a10 · So sánh dự báo trên tập Test (41 tháng)", fontsize=11, fontweight="bold")
-    ax.set_xlabel("Thời gian")
+    ax.set_xlabel("Năm")
     ax.set_ylabel("Doanh số")
+    ax.xaxis.set_major_locator(mdates.YearLocator(1))
+    ax.xaxis.set_major_formatter(mdates.DateFormatter("%Y"))
     ax.grid(alpha=0.25)
     ax.legend(loc="upper left", fontsize=8.8)
 
@@ -362,11 +375,15 @@ def build_sections(summary, table, card, integrity, duo=None, code_drawer=None):
     res_sarima_111 = fit_evaluate_sarima(a10_train, a10_test, order=(1, 1, 1), seasonal_order=(1, 1, 1, 12))
     res_sarima_211 = fit_evaluate_sarima(a10_train, a10_test, order=(2, 1, 1), seasonal_order=(1, 1, 1, 12))
 
+    plot_overview_eda(a10_train, assets_dir / "01_a10_overview.png")
     _plot_adf_raw_visual(a10_train, raw_a10, assets_dir / "02a_a10_adf_raw_visual.png")
+    plot_differencing_and_adf(a10_train, a10_d1_series, raw_a10, diff1_a10, assets_dir / "02_a10_diff1_adf.png")
     _plot_diff2_adf(a10_d1_series, a10_d2_series, diff1_a10, adf_d2_a10, assets_dir / "02d_a10_diff2_adf.png")
+    plot_seasonal_diff_comparison(a10_d1_series, a10_d1_D1_series, diff1_a10, diff1_12_a10, assets_dir / "02b_a10_diff_seasonal_adf.png")
     plot_acf_pacf_stationary(compute_acf_pacf_values(a10_d1_series, nlags=36), "Bài 4 (Sai phân d=1)", assets_dir / "03_a10_acf_pacf_diff1.png")
     plot_acf_pacf_stationary(compute_acf_pacf_values(a10_d1_D1_series, nlags=36), "TH2 Mùa vụ (d=1, D=1, s=12)", assets_dir / "04_a10_acf_pacf_seasonal.png")
     plot_residual_diagnostics(res_arima_121, assets_dir / "05c_a10_arima_d2_residuals.png")
+    plot_residual_diagnostics(res_sarima_111, assets_dir / "05b_a10_sarima_residuals.png")
     _plot_th1_vs_th2_forecasts(
         a10_train,
         a10_test,
@@ -423,7 +440,7 @@ def build_sections(summary, table, card, integrity, duo=None, code_drawer=None):
         )
         + eda_stats_table
         + hero(
-            "01_a10_overview.png",
+            "assets/01_a10_overview.png",
             "Đồ thị chuỗi thời gian gốc kèm Rolling Mean & Rolling Std (12 tháng)",
             "BIỂU ĐỒ CHUỖI",
             "Rolling Mean tăng đều và Rolling Std mở rộng theo thời gian, xác nhận trực quan chuỗi vừa có xu hướng vừa có phương sai tăng dần.",
@@ -529,7 +546,7 @@ def build_sections(summary, table, card, integrity, duo=None, code_drawer=None):
                   "Lần 1 (d=1) -> Lần 2 TH1 (d=2) và Lần 2 TH2 (d=1, D=1, s=12).")
         + bai3_table
         + hero(
-            "02_a10_diff1_adf.png",
+            "assets/02_a10_diff1_adf.png",
             "Lần 1 · Đồ thị & ADF sau sai phân bậc 1 (d=1)",
             "SAI PHÂN LẦN 1 (d=1)",
             f"Trung bình về quanh 0 nhưng ADF p = {diff1_a10['p_value']:.4f} >= 0.05 (chưa dừng do còn các đỉnh mùa vụ 12 tháng).",
@@ -541,7 +558,7 @@ def build_sections(summary, table, card, integrity, duo=None, code_drawer=None):
             f"ADF đạt p = {adf_d2_a10['p_value']:.3e} < 0.05 (dừng theo ADF), nhưng biên độ giật 2 chiều mạnh hơn làm Var tăng {a10_d2_series.var()/a10_d1_series.var():.2f}x.",
         )
         + hero(
-            "02b_a10_diff_seasonal_adf.png",
+            "assets/02b_a10_diff_seasonal_adf.png",
             "Lần 2 (TH2) · Đồ thị & ADF sau sai phân thường + mùa vụ (d=1, D=1, s=12)",
             "TH2: d=1, D=1, s=12",
             f"ADF đạt p = {diff1_12_a10['p_value']:.3e} < 0.05 và triệt tiêu đỉnh mùa vụ, hạ Var xuống {a10_d1_D1_series.var():.4f} (nhỏ hơn TH1 hơn 12 lần).",
@@ -727,7 +744,7 @@ def build_sections(summary, table, card, integrity, duo=None, code_drawer=None):
             f"Phần dư ARIMA(1,2,1) còn gai mùa vụ rất lớn ở lag 12, 24 (LB20 p = {res_arima_121['diagnostics']['lb_lag_20_pval']:.2e} -> Không phải White Noise).",
         )
         + hero(
-            "05b_a10_sarima_residuals.png",
+            "assets/05b_a10_sarima_residuals.png",
             "TH2 Nâng cao · Chẩn đoán phần dư 2x2: SARIMA(1, 1, 1)x(1, 1, 1, 12) (d=1, D=1, s=12)",
             "PHẦN DƯ TH2 (SARIMA)",
             "Phần dư dao động quanh 0, không còn gai lag 12, Ljung-Box lag 10 (0.093) và lag 20 (0.646) đều >= 0.05 -> Đạt White Noise.",
