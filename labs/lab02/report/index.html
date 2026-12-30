@@ -218,8 +218,8 @@
 
     <div class="table-responsive" id="table-adf-a10-raw">
         <table>
-            <thead><tr><th>Chuỗi kiểm định</th><th>Số quan sát (N)</th><th>ADF Statistic</th><th>Ngưỡng tới hạn 5%</th><th>p-value</th><th>Kết luận (alpha = 0.05)</th></tr></thead>
-            <tbody><tr><td>Chuỗi gốc (d=0)</td><td>163</td><td>2.2309</td><td>-2.8813</td><td>0.9989</td><td>Chưa bác bỏ H0 -&gt; Không dừng</td></tr></tbody>
+            <thead><tr><th>Chuỗi kiểm định</th><th>Số mẫu</th><th>used_lag</th><th>N (ADF)</th><th>ADF Statistic</th><th>Ngưỡng tới hạn 5%</th><th>p-value</th><th>Kết luận (alpha = 0.05)</th></tr></thead>
+            <tbody><tr><td>Chuỗi gốc (d=0)</td><td>163</td><td>14</td><td>148</td><td>2.2309</td><td>-2.8813</td><td>0.9989</td><td>Chưa bác bỏ H0 -&gt; Không dừng</td></tr></tbody>
         </table>
     </div>
 
@@ -251,11 +251,11 @@
           <p>Thực hiện kiểm tra Mean/Variance theo thời gian và chạy kiểm định ADF kèm đồ thị sau từng bước sai phân: Lần 1 (d=1) -&gt; Lần 2 TH1 (d=2) và Lần 2 TH2 (d=1, D=1, s=12).</p>
     <div class="table-responsive" id="table-adf-a10-diff-compare">
         <table>
-            <thead><tr><th>Chuỗi kiểm định (Train a10)</th><th>N</th><th>Mean (Nửa 1 -&gt; 2)</th><th>Var (Nửa 1 -&gt; 2)</th><th>Var tổng</th><th>ADF Stat</th><th>ADF p-value</th><th>Kết luận ADF</th></tr></thead>
-            <tbody><tr><td>Chuỗi gốc (d=0)</td><td>148</td><td>5.3653 -&gt; 11.5499</td><td>2.3908 -&gt; 9.4328</td><td>15.5181</td><td>2.2309</td><td>0.9989</td><td>Chưa dừng (p &gt;= 0.05)</td></tr>
-<tr><td>Lần 1: Sai phân bậc 1 (d=1)</td><td>148</td><td>0.0389 -&gt; 0.1741</td><td>1.1029 -&gt; 4.0086</td><td>2.5445</td><td>-1.7061</td><td>0.428</td><td>Chưa dừng (p &gt;= 0.05)</td></tr>
-<tr><td>Lần 2 - TH1: Sai phân bậc 2 (d=2)</td><td>146</td><td>0.0061 -&gt; 0.0218</td><td>2.5664 -&gt; 10.9310</td><td>6.7327</td><td>-8.7994</td><td>2.133e-14</td><td>Dừng (p &lt; 0.05)</td></tr>
-<tr><td>Lần 2 - TH2: Sai phân thường + mùa vụ (d=1, D=1, s=12)</td><td>145</td><td>0.0031 -&gt; 0.0311</td><td>0.2244 -&gt; 0.8655</td><td>0.5415</td><td>-8.7879</td><td>2.283e-14</td><td>Dừng (p &lt; 0.05)</td></tr></tbody>
+            <thead><tr><th>Chuỗi kiểm định (Train a10)</th><th>Số mẫu</th><th>used_lag</th><th>N (ADF)</th><th>Mean (Nửa 1 -&gt; 2)</th><th>Var (Nửa 1 -&gt; 2)</th><th>Var tổng</th><th>ADF Stat</th><th>ADF p-value</th><th>Kết luận ADF</th></tr></thead>
+            <tbody><tr><td>Chuỗi gốc (d=0)</td><td>163</td><td>14</td><td>148</td><td>5.3653 -&gt; 11.5499</td><td>2.3908 -&gt; 9.4328</td><td>15.5181</td><td>2.2309</td><td>0.9989</td><td>Chưa dừng (p &gt;= 0.05)</td></tr>
+<tr><td>Lần 1: Sai phân bậc 1 (d=1)</td><td>162</td><td>13</td><td>148</td><td>0.0389 -&gt; 0.1741</td><td>1.1029 -&gt; 4.0086</td><td>2.5445</td><td>-1.7061</td><td>0.428</td><td>Chưa dừng (p &gt;= 0.05)</td></tr>
+<tr><td>Lần 2 - TH1: Sai phân bậc 2 (d=2)</td><td>161</td><td>14</td><td>146</td><td>0.0061 -&gt; 0.0218</td><td>2.5664 -&gt; 10.9310</td><td>6.7327</td><td>-8.7994</td><td>2.133e-14</td><td>Dừng (p &lt; 0.05)</td></tr>
+<tr><td>Lần 2 - TH2: Sai phân thường + mùa vụ (d=1, D=1, s=12)</td><td>150</td><td>4</td><td>145</td><td>0.0031 -&gt; 0.0311</td><td>0.2244 -&gt; 0.8655</td><td>0.5415</td><td>-8.7879</td><td>2.283e-14</td><td>Dừng (p &lt; 0.05)</td></tr></tbody>
         </table>
     </div>
 
