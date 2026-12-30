@@ -433,7 +433,6 @@ def build_sections(summary, table, card, integrity, duo=None, code_drawer=None):
     plot_differencing_and_adf(train, d1, adf_raw, adf_d1, assets_dir / "02_air_diff1_adf.png")
     _plot_diff2_adf(d1, d2, adf_d1, adf_d2, assets_dir / "02d_air_diff2_adf.png")
     plot_seasonal_diff_comparison(d1, ds, adf_d1, adf_ds, assets_dir / "02b_air_diff_seasonal_adf.png")
-    _plot_adf_autolag_aic(train, ds, assets_dir / "02e_air_adf_autolag_aic.png", dataset_label="AirPassengers")
     plot_acf_pacf_stationary(acf_d1, "AirPassengers (Sai phân d=1)", assets_dir / "03_air_acf_pacf_diff1.png")
     plot_acf_pacf_stationary(acf_ds, "AirPassengers TH2 (d=1, D=1, s=12)", assets_dir / "04_air_acf_pacf_seasonal.png")
     _plot_split_bar(split, assets_dir / "05_air_split_bar.png")
@@ -568,12 +567,10 @@ def build_sections(summary, table, card, integrity, duo=None, code_drawer=None):
     # BAI 2: ADF TREN CHUOI GOC
     # ------------------------------------------------------------------
     adf_raw_table = table(
-        ["Chuỗi kiểm định", "Số mẫu", "used_lag", "N (ADF)", "ADF Statistic", "Ngưỡng tới hạn 5%", "p-value", "Kết luận (alpha = 0.05)"],
+        ["Chuỗi kiểm định", "N", "ADF Statistic", "Ngưỡng tới hạn 5%", "p-value", "Kết luận (alpha = 0.05)"],
         [[
             LABELS_VI["raw"],
             int(len(train)),
-            int(adf_raw["used_lag"]),
-            int(adf_raw["n_obs"]),
             adf_raw["adf_stat"],
             adf_raw["crit_5pct"],
             f"{adf_raw['p_value']:.4g}",
@@ -617,8 +614,6 @@ def build_sections(summary, table, card, integrity, duo=None, code_drawer=None):
         return [
             label,
             int(len(ser)),
-            int(adf_res["used_lag"]),
-            int(adf_res["n_obs"]),
             f"{h1.mean():.2f} -> {h2.mean():.2f}",
             f"{h1.var():.2f} -> {h2.var():.2f}",
             f"{ser.var():.2f}",
@@ -628,7 +623,7 @@ def build_sections(summary, table, card, integrity, duo=None, code_drawer=None):
         ]
 
     bai3_table = table(
-        ["Chuỗi kiểm định (Train AirPassengers)", "Số mẫu", "used_lag", "N (ADF)", "Mean (Nửa 1 -> 2)", "Var (Nửa 1 -> 2)", "Var tổng", "ADF Stat", "ADF p-value", "Kết luận ADF"],
+        ["Chuỗi kiểm định (Train AirPassengers)", "N", "Mean (Nửa 1 -> 2)", "Var (Nửa 1 -> 2)", "Var tổng", "ADF Stat", "ADF p-value", "Kết luận ADF"],
         [
             _mean_var_adf_row("Chuỗi gốc (d=0)", train, adf_raw),
             _mean_var_adf_row("Lần 1: Sai phân bậc 1 (d=1)", d1, adf_d1),
@@ -673,12 +668,6 @@ def build_sections(summary, table, card, integrity, duo=None, code_drawer=None):
             "Lần 2 (TH2) · Đồ thị & ADF sau sai phân thường + mùa vụ (d=1, D=1, s=12)",
             "TH2: d=1, D=1, s=12",
             f"ADF đạt p = {adf_ds['p_value']:.3e} < 0.05 và triệt tiêu đỉnh mùa vụ, hạ Var xuống {ds.var():.2f} (nhỏ hơn TH1 hơn 10.5 lần).",
-        )
-        + hero(
-            "02e_air_adf_autolag_aic.png",
-            "Cơ chế nội bộ ADF: AIC tự động chọn số độ trễ used_lag trên AirPassengers",
-            "ADF AUTOLAG (AIC)",
-            "Minh họa đường cong AIC/BIC nội bộ của phương trình ADF và vạch Selected used_lag trước và sau khi khử mùa vụ.",
         )
         + heading("Trả Lời 2 Câu Hỏi Bài 3", "HỎI ĐÁP")
         + qa_blocks(diff_qa),

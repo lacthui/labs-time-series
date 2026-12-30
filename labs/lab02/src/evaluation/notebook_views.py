@@ -203,9 +203,7 @@ def show_lab02_features(lab_root: Path, artifact_dir: Path, summary, dataset: st
         adf = run_adf_test(s, label)
         rows.append({
             "Chuoi": label,
-            "So mau": int(len(s)),
-            "used_lag": int(adf["used_lag"]),
-            "N (ADF)": int(adf["n_obs"]),
+            "N": int(len(s)),
             "Mean (H1 -> H2)": f"{h1.mean():.4f} -> {h2.mean():.4f}",
             "Var (H1 -> H2)": f"{h1.var():.4f} -> {h2.var():.4f}",
             "Var tong": round(float(s.var()), 4),
@@ -242,7 +240,6 @@ def show_lab02_features(lab_root: Path, artifact_dir: Path, summary, dataset: st
             assets / "02_a10_diff1_adf.png",
             assets / "02d_a10_diff2_adf.png",
             assets / "02b_a10_diff_seasonal_adf.png",
-            assets / "02e_a10_adf_autolag_aic.png",
             assets / "03_a10_acf_pacf_diff1.png",
             assets / "04_a10_acf_pacf_seasonal.png",
         ]
@@ -252,7 +249,6 @@ def show_lab02_features(lab_root: Path, artifact_dir: Path, summary, dataset: st
             assets / "02_air_diff1_adf.png",
             assets / "02d_air_diff2_adf.png",
             assets / "02b_air_diff_seasonal_adf.png",
-            assets / "02e_air_adf_autolag_aic.png",
             assets / "03_air_acf_pacf_diff1.png",
             assets / "04_air_acf_pacf_seasonal.png",
         ]
