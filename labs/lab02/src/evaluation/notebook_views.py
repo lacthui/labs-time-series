@@ -240,6 +240,7 @@ def show_lab02_features(lab_root: Path, artifact_dir: Path, summary, dataset: st
             assets / "02_a10_diff1_adf.png",
             assets / "02d_a10_diff2_adf.png",
             assets / "02b_a10_diff_seasonal_adf.png",
+            assets / "02e_a10_adf_autolag_aic.png",
             assets / "03_a10_acf_pacf_diff1.png",
             assets / "04_a10_acf_pacf_seasonal.png",
         ]
@@ -249,6 +250,7 @@ def show_lab02_features(lab_root: Path, artifact_dir: Path, summary, dataset: st
             assets / "02_air_diff1_adf.png",
             assets / "02d_air_diff2_adf.png",
             assets / "02b_air_diff_seasonal_adf.png",
+            assets / "02e_air_adf_autolag_aic.png",
             assets / "03_air_acf_pacf_diff1.png",
             assets / "04_air_acf_pacf_seasonal.png",
         ]
@@ -312,6 +314,7 @@ def show_lab02_models(lab_root: Path, artifact_dir: Path, summary, dataset: str 
         plot_paths = [
             assets / "05_a10_split_bar.png",
             assets / "05a_a10_aic_bic_compare.png",
+            assets / "05d_a10_model_selection_curve.png",
             assets / "05c_a10_arima_d2_residuals.png",
             assets / "05b_a10_sarima_residuals.png",
             assets / "06c_a10_th1_vs_th2_forecast.png",
@@ -321,6 +324,7 @@ def show_lab02_models(lab_root: Path, artifact_dir: Path, summary, dataset: str 
         plot_paths = [
             assets / "05_air_split_bar.png",
             assets / "05a_air_aic_bic_compare.png",
+            assets / "05d_air_model_selection_curve.png",
             assets / "05c_air_arima_d2_residuals.png",
             assets / "05b_air_sarima_residuals.png",
             assets / "06c_air_th1_vs_th2_forecast.png",
