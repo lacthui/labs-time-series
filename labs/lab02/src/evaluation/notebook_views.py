@@ -119,3 +119,212 @@ def show_models(artifact_dir: Path, summary):
         "05_a10_arima_residuals.png", "05b_a10_sarima_residuals.png", "06_a10_forecasts_compare.png",
         "06b_a10_model_metrics_compare.png", "airpassengers_forecasts_compare.png",
     ])
+
+
+def _load_target_series(lab_root: Path, dataset: str):
+    from src.datasets.loader import chronological_train_test_split, load_air_passengers, load_retail_sales_a10
+
+    if dataset == "a10":
+        series = load_retail_sales_a10(cache_path=lab_root / "outputs" / "cache" / "a10.csv")
+    elif dataset == "airpassengers":
+        series = load_air_passengers(cache_path=lab_root / "outputs" / "cache" / "airline-passengers.csv")
+    else:
+        raise ValueError(f"Unsupported dataset: {dataset!r}")
+    train, test, split_meta = chronological_train_test_split(series, train_ratio=0.8)
+    return train, test, split_meta
+
+
+def _display_images(paths):
+    from IPython.display import Image, display
+
+    for p in paths:
+        path = Path(p)
+        if path.is_file():
+            display(Image(filename=str(path)))
+
+
+def show_lab02_eda(lab_root: Path, artifact_dir: Path, summary, dataset: str = "a10"):
+    """Display Bài 1 EDA stats and focused visuals for the selected dataset (no KPSS)."""
+    from IPython.display import display
+
+    data = summary["datasets"][dataset]
+    eda = data["eda"]
+    split = data["split"]
+    print(f"[INFO] Dataset: {dataset} | Train 80%: {split['train_size']} thang ({split['train_start']} -> {split['train_end']})")
+    display(pd.DataFrame([{
+        "Dataset": dataset,
+        "N (thang)": eda["n_obs"],
+        "Missing": eda["missing_count"],
+        "Min": eda["min"],
+        "Median": eda["median"],
+        "Mean": eda["mean"],
+        "Std": eda["std"],
+        "Max": eda["max"],
+    }]))
+
+    if dataset == "a10":
+        plot_paths = [
+            artifact_dir / "plots" / "01_a10_overview.png",
+            artifact_dir / "plots" / "01d_a10_decomposition_stl.png",
+            artifact_dir / "plots" / "01g_a10_monthly_boxplot.png",
+            artifact_dir / "plots" / "01c_a10_seasonal_heatmap.png",
+        ]
+    else:
+        assets = lab_root / "report" / "assets"
+        plot_paths = [
+            assets / "01_air_overview.png",
+            assets / "01d_air_decomposition_stl.png",
+            assets / "01g_air_monthly_boxplot.png",
+            assets / "01c_air_seasonal_heatmap.png",
+        ]
+    _display_images(plot_paths)
+
+
+def show_lab02_features(lab_root: Path, artifact_dir: Path, summary, dataset: str = "a10"):
+    """Display Bài 2 (ADF raw), Bài 3 (d=1, TH1 d=2, TH2 d=1 D=1 s=12), and Bài 4 (ACF/PACF)."""
+    from IPython.display import display
+    from src.models.stationarity import apply_differencing, compute_acf_pacf_values, run_adf_test
+
+    train, _, _ = _load_target_series(lab_root, dataset)
+    d1 = apply_differencing(train, d=1, D=0)
+    d2 = apply_differencing(train, d=2, D=0)
+    ds = apply_differencing(train, d=1, D=1, s=12)
+
+    rows = []
+    for label, s in [
+        ("Chuoi goc (d=0)", train),
+        ("Lan 1: Sai phan bac 1 (d=1)", d1),
+        ("Lan 2 - TH1: Sai phan bac 2 (d=2)", d2),
+        ("Lan 2 - TH2: Sai phan thuong + mua vu (d=1, D=1, s=12)", ds),
+    ]:
+        mid = len(s) // 2
+        h1, h2 = s.iloc[:mid], s.iloc[mid:]
+        adf = run_adf_test(s, label)
+        rows.append({
+            "Chuoi": label,
+            "N": adf["n_obs"],
+            "Mean (H1 -> H2)": f"{h1.mean():.4f} -> {h2.mean():.4f}",
+            "Var (H1 -> H2)": f"{h1.var():.4f} -> {h2.var():.4f}",
+            "Var tong": round(float(s.var()), 4),
+            "ADF Stat": adf["adf_stat"],
+            "Crit 5%": adf["crit_5pct"],
+            "ADF p-value": f"{adf['p_value']:.4g}",
+            "Ket luan": "Dung (p < 0.05)" if adf["is_stationary"] else "Chua dung (p >= 0.05)",
+        })
+    print(f"[INFO] Bai 2 & Bai 3 — Mean/Var & ADF ({dataset})")
+    display(pd.DataFrame(rows))
+
+    acf_d1 = compute_acf_pacf_values(d1, nlags=36)
+    acf_ds = compute_acf_pacf_values(ds, nlags=36)
+    print(f"[INFO] Bai 4 — ACF/PACF ({dataset})")
+    display(pd.DataFrame([
+        {
+            "Chuoi": "Sai phan bac 1 (d=1)",
+            "Nguong 95%": acf_d1["conf_bound"],
+            "ACF vuot nguong phang": acf_d1["sig_acf_lags"][:10],
+            "ACF vuot Bartlett": acf_d1["sig_acf_bartlett_lags"][:10],
+            "PACF vuot nguong": acf_d1["sig_pacf_lags"][:10],
+        },
+        {
+            "Chuoi": "TH2: Sai phan thuong + mua vu (d=1, D=1, s=12)",
+            "Nguong 95%": acf_ds["conf_bound"],
+            "ACF vuot nguong phang": acf_ds["sig_acf_lags"][:10],
+            "ACF vuot Bartlett": acf_ds["sig_acf_bartlett_lags"][:10],
+            "PACF vuot nguong": acf_ds["sig_pacf_lags"][:10],
+        },
+    ]))
+
+    assets = lab_root / "report" / "assets"
+    if dataset == "a10":
+        plot_paths = [
+            assets / "02a_a10_adf_raw_visual.png",
+            artifact_dir / "plots" / "02_a10_diff1_adf.png",
+            assets / "02d_a10_diff2_adf.png",
+            artifact_dir / "plots" / "02b_a10_diff_seasonal_adf.png",
+            artifact_dir / "plots" / "03_a10_acf_pacf_diff1.png",
+            artifact_dir / "plots" / "04_a10_acf_pacf_seasonal.png",
+        ]
+    else:
+        plot_paths = [
+            assets / "02a_air_adf_raw_visual.png",
+            assets / "02_air_diff1_adf.png",
+            assets / "02d_air_diff2_adf.png",
+            assets / "02b_air_diff_seasonal_adf.png",
+            assets / "03_air_acf_pacf_diff1.png",
+            assets / "04_air_acf_pacf_seasonal.png",
+        ]
+    _display_images(plot_paths)
+
+
+def show_lab02_models(lab_root: Path, artifact_dir: Path, summary, dataset: str = "a10"):
+    """Display Bài 5 (5.1 -> 5.5) comparing TH1 (ARIMA d=2) vs TH2 Advanced (SARIMA d=1, D=1, s=12)."""
+    from IPython.display import display
+    from src.models.arima_sarima import fit_evaluate_arima, fit_evaluate_sarima
+
+    train, test, split = _load_target_series(lab_root, dataset)
+    print(f"[INFO] 5.1 Chronological Split 80/20 ({dataset})")
+    display(pd.DataFrame([
+        {"Phan vung": "Train", "Ty le": "80%", "So thang": split["train_size"], "Bat dau": split["train_start"], "Ket thuc": split["train_end"]},
+        {"Phan vung": "Test", "Ty le": "20%", "So thang": split["test_size"], "Bat dau": split["test_start"], "Ket thuc": split["test_end"]},
+    ]))
+
+    models = [
+        ("TH1 (d=2)", fit_evaluate_arima(train, test, order=(1, 2, 1))),
+        ("TH1 (d=2)", fit_evaluate_arima(train, test, order=(2, 2, 1))),
+        ("TH2 Nang cao (d=1, D=1, s=12)", fit_evaluate_sarima(train, test, order=(1, 1, 1), seasonal_order=(1, 1, 1, 12))),
+        ("TH2 Nang cao (d=1, D=1, s=12)", fit_evaluate_sarima(train, test, order=(2, 1, 1), seasonal_order=(1, 1, 1, 12))),
+    ]
+
+    print("[INFO] 5.2 AIC / BIC & Hoi tu")
+    display(pd.DataFrame([
+        {"Truong hop": case, "Mo hinh": m["model_name"], "Hoi tu": m["converged"], "AIC": m["aic"], "BIC": m["bic"]}
+        for case, m in models
+    ]))
+
+    print("[INFO] 5.3 Chan doan phan du (White Noise & Ljung-Box)")
+    display(pd.DataFrame([
+        {
+            "Truong hop": case,
+            "Mo hinh": m["model_name"],
+            "Mean du": m["diagnostics"]["resid_mean"],
+            "LB10 p": round(float(m["diagnostics"]["lb_lag_10_pval"]), 4),
+            "LB20 p": f"{m['diagnostics']['lb_lag_20_pval']:.4g}",
+            "White Noise": m["diagnostics"]["is_white_noise"],
+        }
+        for case, m in models
+    ]))
+
+    print("[INFO] 5.5 Danh gia MAE, RMSE, MAPE tren Test")
+    display(pd.DataFrame([
+        {
+            "Truong hop": case,
+            "Mo hinh": m["model_name"],
+            "MAE": m["MAE"],
+            "RMSE": m["RMSE"],
+            "MAPE (%)": m["MAPE"],
+            "Max Abs Error": m["max_abs_error"],
+            "Max Error Date": m["max_error_date"],
+        }
+        for case, m in models
+    ]))
+
+    assets = lab_root / "report" / "assets"
+    if dataset == "a10":
+        plot_paths = [
+            assets / "05_a10_split_bar.png",
+            assets / "05a_a10_aic_bic_compare.png",
+            assets / "05c_a10_arima_d2_residuals.png",
+            artifact_dir / "plots" / "05b_a10_sarima_residuals.png",
+            assets / "06c_a10_th1_vs_th2_forecast.png",
+            assets / "06d_a10_th1_vs_th2_metrics.png",
+        ]
+    else:
+        plot_paths = [
+            assets / "05_air_split_bar.png",
+            assets / "05a_air_aic_bic_compare.png",
+            assets / "05c_air_arima_d2_residuals.png",
+            assets / "05b_air_sarima_residuals.png",
+            assets / "06c_air_th1_vs_th2_forecast.png",
+            assets / "06d_air_th1_vs_th2_metrics.png",
+        ]
+    _display_images(plot_paths)
