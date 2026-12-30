@@ -132,12 +132,10 @@ def plot_acf_pacf_stationary(
     out_path: Path,
     compact: bool = False,
 ) -> None:
-    """Plot ACF/PACF stems: flat White Noise band and Bartlett funnel band for ACF."""
+    """Plot ACF/PACF stems with flat 95% White Noise confidence band (+/- 1.96/sqrt(N))."""
     acf_vals = acf_pacf_info["acf"]
     pacf_vals = acf_pacf_info["pacf"]
     bound = float(acf_pacf_info["conf_bound"])
-    bartlett_lower = acf_pacf_info.get("bartlett_lower")
-    bartlett_upper = acf_pacf_info.get("bartlett_upper")
     lags = np.arange(len(acf_vals))
 
     fig, axes = plt.subplots(1, 2, figsize=(13, 5.2), dpi=150)
@@ -151,16 +149,10 @@ def plot_acf_pacf_stationary(
     ]:
         ax.stem(lags, vals, linefmt="#0F4C5C", markerfmt="o", basefmt=" ")
         ax.axhline(0.0, color="#1C1917", linewidth=1.0)
-        ax.axhspan(-bound, bound, color="#0F4C5C", alpha=0.14, label=f"Dải phẳng White Noise 95% (+/-{bound})")
-        if ax is axes[0] and bartlett_lower is not None and bartlett_upper is not None:
-            bl = np.asarray(bartlett_lower, dtype="float64")
-            bu = np.asarray(bartlett_upper, dtype="float64")
-            ax.fill_between(lags, bl, bu, color="#D95D39", alpha=0.10, label="Dải Bartlett 95% (dải phễu)")
-            ax.plot(lags, bu, color="#D95D39", linestyle="--", linewidth=1.1)
-            ax.plot(lags, bl, color="#D95D39", linestyle="--", linewidth=1.1)
+        ax.axhspan(-bound, bound, color="#0F4C5C", alpha=0.16, label=f"Dải tin cậy 95% (+/-{bound})")
         _style_ax(ax, name, "Độ trễ (Lag)", "Hệ số tương quan")
         ax.set_ylim(-1.05, 1.05)
-        ax.legend(loc="upper right", fontsize=8)
+        ax.legend(loc="upper right", fontsize=8.5)
 
     fig.suptitle(title_prefix, fontsize=14 if compact else 13, fontweight="bold")
     fig.tight_layout(rect=(0, 0, 1, 0.93))

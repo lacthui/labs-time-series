@@ -221,15 +221,13 @@ def show_lab02_features(lab_root: Path, artifact_dir: Path, summary, dataset: st
         {
             "Chuoi": "Sai phan bac 1 (d=1)",
             "Nguong 95%": acf_d1["conf_bound"],
-            "ACF vuot nguong phang": acf_d1["sig_acf_lags"][:10],
-            "ACF vuot Bartlett": acf_d1["sig_acf_bartlett_lags"][:10],
+            "ACF vuot nguong": acf_d1["sig_acf_lags"][:10],
             "PACF vuot nguong": acf_d1["sig_pacf_lags"][:10],
         },
         {
             "Chuoi": "TH2: Sai phan thuong + mua vu (d=1, D=1, s=12)",
             "Nguong 95%": acf_ds["conf_bound"],
-            "ACF vuot nguong phang": acf_ds["sig_acf_lags"][:10],
-            "ACF vuot Bartlett": acf_ds["sig_acf_bartlett_lags"][:10],
+            "ACF vuot nguong": acf_ds["sig_acf_lags"][:10],
             "PACF vuot nguong": acf_ds["sig_pacf_lags"][:10],
         },
     ]))

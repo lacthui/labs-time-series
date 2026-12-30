@@ -557,8 +557,8 @@ def build_sections(summary, table, card, integrity, duo=None, code_drawer=None):
     # BAI 4: ACF & PACF
     # ------------------------------------------------------------------
     acf_rows = [
-        [LABELS_VI["diff1"], acf_d1["conf_bound"], acf_d1["sig_acf_lags"][:12], acf_d1["sig_acf_bartlett_lags"][:12], acf_d1["sig_pacf_lags"][:12]],
-        [LABELS_VI["diff1_diff12"], acf_ds["conf_bound"], acf_ds["sig_acf_lags"][:12], acf_ds["sig_acf_bartlett_lags"][:12], acf_ds["sig_pacf_lags"][:12]],
+        [LABELS_VI["diff1"], acf_d1["conf_bound"], acf_d1["sig_acf_lags"][:12], acf_d1["sig_pacf_lags"][:12]],
+        [LABELS_VI["diff1_diff12"], acf_ds["conf_bound"], acf_ds["sig_acf_lags"][:12], acf_ds["sig_pacf_lags"][:12]],
     ]
 
     acf_qa = [
@@ -578,7 +578,7 @@ def build_sections(summary, table, card, integrity, duo=None, code_drawer=None):
         "section-acf",
         "Bài 4. Phân Tích ACF & PACF, Đề Xuất Tham Số Cho TH1 & TH2 (AirPassengers)",
         "BÀI 4 • AIRPASSENGERS",
-        table(["Chuỗi phân tích", "Ngưỡng 95%", "ACF vượt ngưỡng phẳng", "ACF vượt Bartlett", "PACF vượt ngưỡng"], acf_rows, "table-acf-air")
+        table(["Chuỗi phân tích", "Ngưỡng 95% (dải phẳng)", "ACF vượt ngưỡng", "PACF vượt ngưỡng"], acf_rows, "table-acf-air")
         + hero(
             "03_air_acf_pacf_diff1.png",
             "AirPassengers · ACF & PACF sau sai phân bậc 1 (d=1)",
