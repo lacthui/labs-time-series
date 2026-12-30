@@ -1,4 +1,4 @@
-"""Render Lab 2 HTML report following DESCRIPTION.md with TH1 (d=2) vs TH2 (d=1, D=1, s=12)."""
+"""Render Lab 2 AirPassengers HTML report using the exact 5-exercise TH1 (d=2) vs TH2 (SARIMA) pipeline."""
 
 import html
 import sys
@@ -11,11 +11,19 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from src.datasets.loader import chronological_train_test_split, load_retail_sales_a10
-from src.evaluation.notebook_views import resolve_plot
-from src.evaluation.plots import plot_residual_diagnostics
-from src.models.arima_sarima import fit_evaluate_arima
-from src.models.stationarity import apply_differencing, run_adf_test
+from src.datasets.loader import chronological_train_test_split, load_air_passengers
+from src.evaluation.plots import (
+    plot_acf_pacf_stationary,
+    plot_differencing_and_adf,
+    plot_monthly_calendar_boxplot,
+    plot_overview_eda,
+    plot_residual_diagnostics,
+    plot_seasonal_and_heatmap,
+    plot_seasonal_diff_comparison,
+    plot_stl_decomposition,
+)
+from src.models.arima_sarima import fit_evaluate_arima, fit_evaluate_sarima
+from src.models.stationarity import apply_differencing, compute_acf_pacf_values, run_adf_test
 
 plt.rcParams["axes.unicode_minus"] = False
 
@@ -28,7 +36,7 @@ LABELS_VI = {
 
 
 def _plot_adf_raw_visual(train, adf_raw, out_path: Path) -> None:
-    """Visualize raw series rolling stats alongside ADF statistic vs critical values."""
+    """Visualize raw AirPassengers rolling stats alongside ADF statistic vs critical values."""
     out_path.parent.mkdir(parents=True, exist_ok=True)
     fig, axes = plt.subplots(1, 2, figsize=(13.5, 4.8), dpi=150, gridspec_kw={"width_ratios": [1.35, 1.0]})
 
@@ -44,9 +52,9 @@ def _plot_adf_raw_visual(train, adf_raw, out_path: Path) -> None:
         alpha=0.14,
         label="Rolling Mean +/- 1 Std",
     )
-    axes[0].set_title("Chuỗi gốc a10: Mean và Std đều tăng theo thời gian", fontsize=10.5, fontweight="bold")
+    axes[0].set_title("AirPassengers gốc: Mean và Std đều tăng theo thời gian", fontsize=10.5, fontweight="bold")
     axes[0].set_xlabel("Thời gian")
-    axes[0].set_ylabel("Doanh số")
+    axes[0].set_ylabel("Số hành khách")
     axes[0].grid(alpha=0.25)
     axes[0].legend(fontsize=8.5)
 
@@ -66,7 +74,7 @@ def _plot_adf_raw_visual(train, adf_raw, out_path: Path) -> None:
     axes[1].annotate(
         f"ADF = {stat:+.2f}\n(p = {adf_raw['p_value']:.4f})",
         xy=(stat, 0.5),
-        xytext=(stat - 1.65, 0.72),
+        xytext=(stat - 1.45, 0.72),
         fontsize=9,
         fontweight="bold",
         color="#991b1b",
@@ -93,7 +101,7 @@ def _plot_diff2_adf(diff1, diff2, adf_d1, adf_d2, out_path: Path) -> None:
     axes[0].plot(diff1.index, diff1.values, color="#0284c7", lw=1.3)
     axes[0].axhline(0, color="#64748b", ls="--", lw=1.0)
     axes[0].set_title(
-        f"Sau sai phân bậc 1 (d=1) | Var = {diff1.var():.4f} | ADF = {adf_d1['adf_stat']} (p = {adf_d1['p_value']:.4f} -> Chưa dừng)",
+        f"Sau sai phân bậc 1 (d=1) | Var = {diff1.var():.2f} | ADF = {adf_d1['adf_stat']} (p = {adf_d1['p_value']:.4f} -> Chưa dừng)",
         fontsize=10.5,
         fontweight="bold",
     )
@@ -103,7 +111,7 @@ def _plot_diff2_adf(diff1, diff2, adf_d1, adf_d2, out_path: Path) -> None:
     axes[1].plot(diff2.index, diff2.values, color="#dc2626", lw=1.3)
     axes[1].axhline(0, color="#64748b", ls="--", lw=1.0)
     axes[1].set_title(
-        f"TH1: Sau sai phân bậc 2 (d=2) | Var = {diff2.var():.4f} (tăng {diff2.var()/diff1.var():.2f}x) | ADF = {adf_d2['adf_stat']} (p = {adf_d2['p_value']:.3e} -> Dừng ADF)",
+        f"TH1: Sau sai phân bậc 2 (d=2) | Var = {diff2.var():.2f} (tăng {diff2.var()/diff1.var():.2f}x) | ADF = {adf_d2['adf_stat']} (p = {adf_d2['p_value']:.3e} -> Dừng ADF)",
         fontsize=10.5,
         fontweight="bold",
     )
@@ -116,38 +124,8 @@ def _plot_diff2_adf(diff1, diff2, adf_d1, adf_d2, out_path: Path) -> None:
     plt.close(fig)
 
 
-def _plot_th1_vs_th2_forecasts(train, test, forecasts, out_path: Path, title: str = "") -> None:
-    """Plot Train, Test actual, and candidate forecast lines."""
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    fig, ax = plt.subplots(figsize=(13.5, 5.4), dpi=150)
-    recent_train = train.iloc[-48:]
-    ax.plot(recent_train.index, recent_train.values, color="#475569", lw=1.6, label="Train (48 tháng cuối)")
-    ax.plot(test.index, test.values, color="#0f172a", lw=2.3, label="Test thực tế (41 tháng)")
-
-    styles = [
-        ("#dc2626", "--", 1.9),
-        ("#f97316", "-.", 1.8),
-        ("#0284c7", "--", 1.9),
-        ("#7c3aed", ":", 1.8),
-        ("#059669", "-", 2.3),
-    ]
-    for (label, series), (color, ls, lw) in zip(forecasts, styles):
-        ax.plot(series.index, series.values, color=color, ls=ls, lw=lw, label=label)
-
-    ax.axvline(test.index[0], color="#64748b", ls="--", lw=1.1, alpha=0.8)
-    ax.set_title(title or "a10 · So sánh dự báo trên tập Test (41 tháng)", fontsize=11, fontweight="bold")
-    ax.set_xlabel("Thời gian")
-    ax.set_ylabel("Doanh số")
-    ax.grid(alpha=0.25)
-    ax.legend(loc="upper left", fontsize=8.8)
-
-    fig.tight_layout()
-    fig.savefig(out_path)
-    plt.close(fig)
-
-
 def _plot_split_bar(split_meta, out_path: Path) -> None:
-    """Visualize chronological Train (80%) vs Test (20%) split as a clean horizontal stacked bar."""
+    """Visualize chronological Train (80%) vs Test (20%) split as a horizontal stacked bar."""
     out_path.parent.mkdir(parents=True, exist_ok=True)
     n_train = int(split_meta["train_size"])
     n_test = int(split_meta["test_size"])
@@ -156,8 +134,8 @@ def _plot_split_bar(split_meta, out_path: Path) -> None:
     pct_test = n_test / total * 100.0
 
     fig, ax = plt.subplots(figsize=(13.5, 2.6), dpi=150)
-    ax.barh([0], [n_train], color="#0284c7", height=0.52, edgecolor="white", lw=1.5, label=f"Train ({pct_train:.1f}%)")
-    ax.barh([0], [n_test], left=[n_train], color="#ea580c", height=0.52, edgecolor="white", lw=1.5, label=f"Test ({pct_test:.1f}%)")
+    ax.barh([0], [n_train], color="#0284c7", height=0.52, edgecolor="white", lw=1.5)
+    ax.barh([0], [n_test], left=[n_train], color="#ea580c", height=0.52, edgecolor="white", lw=1.5)
 
     ax.text(
         n_train / 2,
@@ -183,8 +161,8 @@ def _plot_split_bar(split_meta, out_path: Path) -> None:
     ax.set_xlim(0, total)
     ax.set_ylim(-0.55, 0.55)
     ax.set_yticks([])
-    ax.set_xlabel("Số tháng liên tục theo trục thời gian (Tổng = 204 tháng | Giữ nguyên thứ tự, KHÔNG shuffle)")
-    ax.set_title("5.1 · Phân chia dữ liệu theo thứ tự thời gian (Chronological Split 80/20)", fontsize=11.5, fontweight="bold")
+    ax.set_xlabel(f"Số tháng liên tục theo trục thời gian (Tổng = {total} tháng | Giữ nguyên thứ tự, KHÔNG shuffle)")
+    ax.set_title("5.1 · Phân chia AirPassengers theo thứ tự thời gian (Chronological Split 80/20)", fontsize=11.5, fontweight="bold")
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
     ax.spines["left"].set_visible(False)
@@ -196,7 +174,7 @@ def _plot_split_bar(split_meta, out_path: Path) -> None:
 
 
 def _plot_aic_bic_compare(model_items, out_path: Path) -> None:
-    """Visualize AIC and BIC comparison across TH1 (d=2), d=1 baseline, and TH2 (SARIMA)."""
+    """Visualize AIC and BIC comparison: TH1 (ARIMA d=2) vs TH2 Advanced (SARIMA)."""
     out_path.parent.mkdir(parents=True, exist_ok=True)
     labels = [f"{case}\n{m['model_name']}" for case, m in model_items]
     aics = [float(m["aic"]) for _, m in model_items]
@@ -212,25 +190,52 @@ def _plot_aic_bic_compare(model_items, out_path: Path) -> None:
     for bars in (b1, b2):
         for bar in bars:
             h = bar.get_height()
-            va = "bottom" if h >= 0 else "top"
-            offset = 12 if h >= 0 else -12
             ax.annotate(
                 f"{h:.1f}",
                 xy=(bar.get_x() + bar.get_width() / 2, h),
-                xytext=(0, offset / 3),
+                xytext=(0, 4),
                 textcoords="offset points",
                 ha="center",
-                va=va,
-                fontsize=8.2,
+                va="bottom",
+                fontsize=8.5,
                 fontweight="bold",
             )
 
     ax.set_xticks(x)
-    ax.set_xticklabels(labels, fontsize=8.2)
+    ax.set_xticklabels(labels, fontsize=8.4)
     ax.set_ylabel("Giá trị thông tin (AIC / BIC)")
-    ax.set_title("5.2 · So sánh AIC và BIC: TH1 (ARIMA d=2) vs TH2 Nâng cao (SARIMA d=1, D=1, s=12)", fontsize=11, fontweight="bold")
+    ax.set_title("5.2 · So sánh AIC và BIC trên AirPassengers: TH1 (ARIMA d=2) vs TH2 Nâng cao (SARIMA)", fontsize=11, fontweight="bold")
     ax.grid(axis="y", alpha=0.25)
     ax.legend(fontsize=9)
+    fig.tight_layout()
+    fig.savefig(out_path)
+    plt.close(fig)
+
+
+def _plot_th1_vs_th2_forecasts(train, test, forecasts, out_path: Path, title: str = "") -> None:
+    """Plot Train, Test actual, and candidate forecast lines."""
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    fig, ax = plt.subplots(figsize=(13.5, 5.4), dpi=150)
+    recent_train = train.iloc[-48:]
+    ax.plot(recent_train.index, recent_train.values, color="#475569", lw=1.6, label="Train (48 tháng cuối)")
+    ax.plot(test.index, test.values, color="#0f172a", lw=2.3, label="Test thực tế (29 tháng)")
+
+    styles = [
+        ("#dc2626", "--", 1.9),
+        ("#f97316", "-.", 1.8),
+        ("#059669", "-", 2.3),
+        ("#0284c7", "--", 1.9),
+    ]
+    for (label, series), (color, ls, lw) in zip(forecasts, styles):
+        ax.plot(series.index, series.values, color=color, ls=ls, lw=lw, label=label)
+
+    ax.axvline(test.index[0], color="#64748b", ls="--", lw=1.1, alpha=0.8)
+    ax.set_title(title or "5.4 · Dự báo AirPassengers trên Test (29 tháng): TH1 vs TH2 Nâng cao", fontsize=11, fontweight="bold")
+    ax.set_xlabel("Thời gian")
+    ax.set_ylabel("Số hành khách")
+    ax.grid(alpha=0.25)
+    ax.legend(loc="upper left", fontsize=8.8)
+
     fig.tight_layout()
     fig.savefig(out_path)
     plt.close(fig)
@@ -267,27 +272,78 @@ def _plot_th1_vs_th2_metrics(model_items, out_path: Path) -> None:
 
     axes[0].set_yticks(y)
     axes[0].set_yticklabels(labels, fontsize=8.4)
-    fig.suptitle("5.5 · So sánh sai số dự báo trên Test (MAE, RMSE, MAPE): TH1 vs TH2", fontsize=11.5, fontweight="bold")
+    fig.suptitle("5.5 · So sánh sai số dự báo AirPassengers trên Test (MAE, RMSE, MAPE): TH1 vs TH2", fontsize=11.5, fontweight="bold")
     fig.tight_layout()
     fig.savefig(out_path)
     plt.close(fig)
 
 
 def build_sections(summary, table, card, integrity, duo=None, code_drawer=None):
-    datasets = summary["datasets"]
     lab_root = Path(__file__).resolve().parents[1]
-    artifact_dir = lab_root / "outputs" / "published" / "lab02"
     assets_dir = lab_root / "report" / "assets"
+    assets_dir.mkdir(parents=True, exist_ok=True)
     run_id = summary["run_id"]
 
+    # Load AirPassengers and compute full 5-exercise pipeline live
+    series = load_air_passengers(cache_path=lab_root / "outputs" / "cache" / "airline-passengers.csv")
+    train, test, split = chronological_train_test_split(series, train_ratio=0.8)
+
+    d1 = apply_differencing(train, d=1, D=0)
+    d2 = apply_differencing(train, d=2, D=0)
+    ds = apply_differencing(train, d=1, D=1, s=12)
+
+    adf_raw = run_adf_test(train, name="raw")
+    adf_d1 = run_adf_test(d1, name="diff1")
+    adf_d2 = run_adf_test(d2, name="diff2")
+    adf_ds = run_adf_test(ds, name="diff1_diff12")
+
+    acf_d1 = compute_acf_pacf_values(d1, nlags=36)
+    acf_ds = compute_acf_pacf_values(ds, nlags=36)
+
+    res_arima_121 = fit_evaluate_arima(train, test, order=(1, 2, 1))
+    res_arima_221 = fit_evaluate_arima(train, test, order=(2, 2, 1))
+    res_sarima_111 = fit_evaluate_sarima(train, test, order=(1, 1, 1), seasonal_order=(1, 1, 1, 12))
+    res_sarima_211 = fit_evaluate_sarima(train, test, order=(2, 1, 1), seasonal_order=(1, 1, 1, 12))
+
+    # Generate all 16 AirPassengers visual artifacts
+    plot_overview_eda(train, assets_dir / "01_air_overview.png")
+    plot_stl_decomposition(train, assets_dir / "01d_air_decomposition_stl.png")
+    plot_monthly_calendar_boxplot(train, assets_dir / "01g_air_monthly_boxplot.png")
+    plot_seasonal_and_heatmap(train, assets_dir / "01c_air_seasonal_heatmap.png")
+    _plot_adf_raw_visual(train, adf_raw, assets_dir / "02a_air_adf_raw_visual.png")
+    plot_differencing_and_adf(train, d1, adf_raw, adf_d1, assets_dir / "02_air_diff1_adf.png")
+    _plot_diff2_adf(d1, d2, adf_d1, adf_d2, assets_dir / "02d_air_diff2_adf.png")
+    plot_seasonal_diff_comparison(d1, ds, adf_d1, adf_ds, assets_dir / "02b_air_diff_seasonal_adf.png")
+    plot_acf_pacf_stationary(acf_d1, "AirPassengers (Sai phân d=1)", assets_dir / "03_air_acf_pacf_diff1.png")
+    plot_acf_pacf_stationary(acf_ds, "AirPassengers TH2 (d=1, D=1, s=12)", assets_dir / "04_air_acf_pacf_seasonal.png")
+    _plot_split_bar(split, assets_dir / "05_air_split_bar.png")
+
+    bai5_models = [
+        ("TH1 (d=2)", res_arima_121),
+        ("TH1 (d=2)", res_arima_221),
+        ("TH2 Nâng cao (d=1, D=1, s=12)", res_sarima_111),
+        ("TH2 Nâng cao (d=1, D=1, s=12)", res_sarima_211),
+    ]
+    _plot_aic_bic_compare(bai5_models, assets_dir / "05a_air_aic_bic_compare.png")
+    plot_residual_diagnostics(res_arima_121, assets_dir / "05c_air_arima_d2_residuals.png")
+    plot_residual_diagnostics(res_sarima_111, assets_dir / "05b_air_sarima_residuals.png")
+    _plot_th1_vs_th2_forecasts(
+        train,
+        test,
+        [
+            (f"TH1: ARIMA(1,2,1) (RMSE={res_arima_121['RMSE']})", res_arima_121["forecast"]),
+            (f"TH1: ARIMA(2,2,1) (RMSE={res_arima_221['RMSE']})", res_arima_221["forecast"]),
+            (f"TH2 Nâng cao: SARIMA(1,1,1)x(1,1,1,12) (RMSE={res_sarima_111['RMSE']})", res_sarima_111["forecast"]),
+            (f"TH2 Nâng cao: SARIMA(2,1,1)x(1,1,1,12) (RMSE={res_sarima_211['RMSE']})", res_sarima_211["forecast"]),
+        ],
+        assets_dir / "06c_air_th1_vs_th2_forecast.png",
+        title="5.4 · Dự báo AirPassengers trên Test (29 tháng): TH1 (ARIMA d=2) vs TH2 Nâng cao (SARIMA)",
+    )
+    _plot_th1_vs_th2_metrics(bai5_models, assets_dir / "06d_air_th1_vs_th2_metrics.png")
+
     def hero(filename, title, tag, takeaway, scope="Train 80%"):
-        if filename.startswith("assets/"):
-            relative = filename
-            short_name = Path(filename).name
-        else:
-            path = resolve_plot(lab_root, artifact_dir, run_id, filename)
-            relative = "../" + path.relative_to(lab_root).as_posix()
-            short_name = filename
+        relative = filename if filename.startswith("assets/") else f"assets/{filename}"
+        short_name = Path(relative).name
         return card(relative, title, tag, html.escape(takeaway), [run_id, short_name, scope])
 
     def heading(title, badge):
@@ -320,281 +376,227 @@ def build_sections(summary, table, card, integrity, duo=None, code_drawer=None):
             )
         return '<div class="qa-list">' + "".join(rendered) + "</div>"
 
-    def adf_table(key, names):
-        rows = {row["name"]: row for row in datasets[key]["transformations"]}
-        return table(
-            ["Chuỗi kiểm định", "Số quan sát (N)", "ADF Statistic", "Ngưỡng tới hạn 5%", "p-value", "Kết luận (alpha = 0.05)"],
-            [
-                [
-                    LABELS_VI.get(name, name),
-                    rows[name]["count"],
-                    rows[name]["adf_stat"],
-                    rows[name]["crit_5pct"],
-                    f'{rows[name]["p_value"]:.4g}',
-                    "Bác bỏ H0 -> Chuỗi dừng" if rows[name]["is_stationary"] else "Chưa bác bỏ H0 -> Không dừng",
-                ]
-                for name in names
-                if name in rows
-            ],
-            f"table-adf-{key}-{'-'.join(names)}",
-        )
-
-    a10 = datasets["a10"]
-    split = a10["split"]
-    eda = a10["eda"]
-    raw_a10 = next(t for t in a10["transformations"] if t["name"] == "raw")
-    diff1_a10 = next(t for t in a10["transformations"] if t["name"] == "diff1")
-    diff1_12_a10 = next(t for t in a10["transformations"] if t["name"] == "diff1_diff12")
-
-    # Compute real TH1 (d=2) series, ADF, ARIMA(1,2,1), ARIMA(2,2,1) and visuals on a10
-    a10_series = load_retail_sales_a10(cache_path=lab_root / "outputs" / "cache" / "a10.csv")
-    a10_train, a10_test, _ = chronological_train_test_split(a10_series, train_ratio=float(split.get("train_ratio_config", 0.8)))
-    a10_d1_series = apply_differencing(a10_train, d=1, D=0)
-    a10_d2_series = apply_differencing(a10_train, d=2, D=0)
-    a10_d1_D1_series = apply_differencing(a10_train, d=1, D=1, s=12)
-    adf_d2_a10 = run_adf_test(a10_d2_series, name="diff2")
-
-    res_arima_121 = fit_evaluate_arima(a10_train, a10_test, order=(1, 2, 1))
-    res_arima_221 = fit_evaluate_arima(a10_train, a10_test, order=(2, 2, 1))
-
-    from src.models.arima_sarima import fit_evaluate_sarima
-
-    res_sarima_111 = fit_evaluate_sarima(a10_train, a10_test, order=(1, 1, 1), seasonal_order=(1, 1, 1, 12))
-    res_sarima_211 = fit_evaluate_sarima(a10_train, a10_test, order=(2, 1, 1), seasonal_order=(1, 1, 1, 12))
-
-    _plot_adf_raw_visual(a10_train, raw_a10, assets_dir / "02a_a10_adf_raw_visual.png")
-    _plot_diff2_adf(a10_d1_series, a10_d2_series, diff1_a10, adf_d2_a10, assets_dir / "02d_a10_diff2_adf.png")
-    plot_residual_diagnostics(res_arima_121, assets_dir / "05c_a10_arima_d2_residuals.png")
-    _plot_th1_vs_th2_forecasts(
-        a10_train,
-        a10_test,
-        [
-            (f"TH1: ARIMA(1,2,1) (RMSE={res_arima_121['RMSE']})", res_arima_121["forecast"]),
-            (f"TH1: ARIMA(2,2,1) (RMSE={res_arima_221['RMSE']})", res_arima_221["forecast"]),
-            (f"TH2 Nâng cao: SARIMA(1,1,1)x(1,1,1,12) (RMSE={res_sarima_111['RMSE']})", res_sarima_111["forecast"]),
-            (f"TH2 Nâng cao: SARIMA(2,1,1)x(1,1,1,12) (RMSE={res_sarima_211['RMSE']})", res_sarima_211["forecast"]),
-        ],
-        assets_dir / "06c_a10_th1_vs_th2_forecast.png",
-        title="5.4 · Dự báo trên Test (41 tháng): TH1 (ARIMA d=2) vs TH2 Nâng cao (SARIMA d=1, D=1, s=12)",
-    )
-
-    a10_models = {m["model_name"]: m for m in summary["models"] if m["dataset"] == "a10"}
-    sarima_a10 = a10_models["SARIMA(1, 1, 1)x(1, 1, 1, 12)"]
-
     # ------------------------------------------------------------------
-    # BAI 1: EDA (DATASET 1 - a10)
+    # BAI 1: EDA (AIRPASSENGERS)
     # ------------------------------------------------------------------
     eda_stats_table = table(
         ["Tập dữ liệu", "Số tháng (N)", "Missing", "Min", "Median", "Mean", "Std", "Max"],
         [[
-            f"a10 Train ({split['train_start']} đến {split['train_end']})",
-            eda["n_obs"],
-            eda["missing_count"],
-            eda["min"],
-            eda["median"],
-            eda["mean"],
-            eda["std"],
-            eda["max"],
+            f"AirPassengers Train ({split['train_start']} đến {split['train_end']})",
+            int(len(train)),
+            int(train.isna().sum()),
+            round(float(train.min()), 2),
+            round(float(train.median()), 2),
+            round(float(train.mean()), 2),
+            round(float(train.std()), 2),
+            round(float(train.max()), 2),
         ]],
-        "table-eda-stats-a10",
+        "table-eda-stats-air",
     )
 
     eda_qa = [
         ("Chuỗi có xu hướng không?",
-         "Có. Trên đồ thị chuỗi gốc và thành phần Trend của STL, doanh số tăng liên tục từ mức khoảng 3-4 (năm 1991) "
-         "lên hơn 16 ở đường Trend (và đỉnh 20.78 ở chuỗi gốc) vào đầu năm 2005."),
+         f"Có. Trên đồ thị chuỗi gốc và thành phần Trend của STL, lượng hành khách tăng đều từ mức {train.min():.0f} (1949) "
+         f"lên đỉnh {train.max():.0f} trên tập Train (1958)."),
         ("Có dấu hiệu mùa vụ không?",
-         "Có. Đồ thị mùa vụ, Heatmap năm x tháng và Monthly Boxplot đều cho thấy chu kỳ lặp lại đều đặn đúng 12 tháng: "
-         "đỉnh nhọn rơi vào tháng 12-1 rồi tụt mạnh ở tháng 2, đồng thời biên độ mùa vụ mở rộng dần theo thời gian."),
+         "Có. Đồ thị mùa vụ, Heatmap năm x tháng và Monthly Boxplot thể hiện rõ chu kỳ 12 tháng: "
+         "đỉnh mùa hè rơi vào tháng 7-8 và đáy rơi vào tháng 11, biên độ dao động mở rộng dần theo thời gian."),
         ("Chuỗi có khả năng dừng không?",
-         "Không. Chuỗi vi phạm cả hai điều kiện dừng yếu: trung bình (Rolling Mean / Trend) tăng liên tục theo thời gian "
-         "và phương sai (Rolling Std / biên độ mùa vụ) phình to dần về cuối kỳ. Kết luận này được kiểm chứng bằng ADF ở Bài 2."),
+         "Không. Rolling Mean tăng liên tục và Rolling Std mở rộng theo thời gian, vi phạm cả hai điều kiện dừng yếu. "
+         "Kết luận này được kiểm chứng bằng kiểm định ADF ở Bài 2."),
     ]
 
     parts = [section(
         "section-eda",
-        "Bài 1. Khám Phá Dữ Liệu (EDA - Monthly Retail Sales a10.csv)",
-        "BÀI 1 • DATASET 1",
+        "Bài 1. Khám Phá Dữ Liệu (EDA - AirPassengers airline-passengers.csv)",
+        "BÀI 1 • AIRPASSENGERS",
         paragraph(
-            "Load dữ liệu a10.csv, chuyển cột date sang DatetimeIndex theo tần suất tháng và khám phá trên tập Train 80% "
-            f"({split['train_size']} tháng: {split['train_start']} đến {split['train_end']}) để tránh rò rỉ dữ liệu Test."
+            "Load dữ liệu airline-passengers.csv (144 tháng, 1949-1960), chuyển cột tháng sang DatetimeIndex và khám phá trên tập Train 80% "
+            f"({split['train_size']} tháng: {split['train_start']} đến {split['train_end']}) để chống rò rỉ dữ liệu Test."
         )
         + eda_stats_table
         + hero(
-            "01_a10_overview.png",
-            "Đồ thị chuỗi thời gian gốc kèm Rolling Mean & Rolling Std (12 tháng)",
+            "01_air_overview.png",
+            "Đồ thị AirPassengers gốc kèm Rolling Mean & Rolling Std (12 tháng)",
             "BIỂU ĐỒ CHUỖI",
-            "Rolling Mean tăng đều và Rolling Std mở rộng theo thời gian, xác nhận trực quan chuỗi vừa có xu hướng vừa có phương sai tăng dần.",
+            "Rolling Mean đi lên liên tục và Rolling Std phình to dần, xác nhận trực quan chuỗi không dừng.",
         )
         + hero(
-            "01d_a10_decomposition_stl.png",
+            "01d_air_decomposition_stl.png",
             "Phân rã STL 4 thành phần (Observed, Trend, Seasonal, Residual)",
             "XU HƯỚNG & MÙA VỤ",
-            "Tách rõ đường Trend đi lên liên tục và thành phần Seasonal lặp lại đều đặn chu kỳ 12 tháng.",
+            "Tách rõ Trend tăng mượt và thành phần Seasonal lặp lại đều đặn chu kỳ 12 tháng.",
         )
         + hero(
-            "01g_a10_monthly_boxplot.png",
-            "Phân bố doanh số theo 12 tháng trong năm (Monthly Boxplot)",
+            "01g_air_monthly_boxplot.png",
+            "Phân bố hành khách theo 12 tháng trong năm (Monthly Boxplot)",
             "MÙA VỤ THEO THÁNG",
-            "Tháng 1 và tháng 12 cao vượt trội, tháng 2 giảm sâu ngay sau đỉnh đầu năm.",
+            "Đỉnh cao tập trung rõ rệt vào tháng 7 và tháng 8; đáy rơi vào tháng 11 và tháng 2.",
         )
         + hero(
-            "01c_a10_seasonal_heatmap.png",
+            "01c_air_seasonal_heatmap.png",
             "Biểu đồ mùa vụ đa năm & Heatmap (Năm x Tháng)",
             "HEATMAP",
-            "Các đỉnh mùa vụ tháng 12-1 lặp lại nhất quán qua mọi năm và tăng độ đậm dần từ 1991 đến 2005.",
+            "Cột màu tháng 7-8 luôn sáng nhất qua mọi năm và tăng đậm dần từ 1949 đến 1958.",
         )
         + heading("Trả Lời 3 Câu Hỏi Bài 1", "HỎI ĐÁP")
         + qa_blocks(eda_qa),
     )]
 
     # ------------------------------------------------------------------
-    # BAI 2: ADF TREN CHUOI GOC (CO BIEU DO TRUC QUAN NGUONG TOI HAN)
+    # BAI 2: ADF TREN CHUOI GOC
     # ------------------------------------------------------------------
+    adf_raw_table = table(
+        ["Chuỗi kiểm định", "Số quan sát (N)", "ADF Statistic", "Ngưỡng tới hạn 5%", "p-value", "Kết luận (alpha = 0.05)"],
+        [[
+            LABELS_VI["raw"],
+            adf_raw["n_obs"],
+            adf_raw["adf_stat"],
+            adf_raw["crit_5pct"],
+            f"{adf_raw['p_value']:.4g}",
+            "Chưa bác bỏ H0 -> Không dừng",
+        ]],
+        "table-adf-air-raw",
+    )
+
     adf_qa = [
         ("H0 của kiểm định ADF là gì?",
          "Giả thuyết không (H0) của kiểm định ADF là chuỗi thời gian có nghiệm đơn vị (unit root), tức là chuỗi KHÔNG dừng."),
         ("p-value và ngưỡng tới hạn (critical values) cho biết điều gì?",
-         "p-value là xác suất quan sát được thống kê ADF cực đoan như thực tế nếu H0 đúng. "
-         "Ngưỡng tới hạn 1% / 5% / 10% là các vạch mốc tương ứng: nếu ADF Statistic âm hơn (nằm bên trái) ngưỡng 5% (-2.88) "
-         "thì p-value < 0.05 -> bác bỏ H0 (chuỗi dừng); ngược lại chưa đủ bằng chứng bác bỏ H0."),
+         f"p-value là xác suất quan sát được thống kê ADF cực đoan như thực tế nếu H0 đúng. "
+         f"Ngưỡng tới hạn 5% là {adf_raw['crit_5pct']}: nếu ADF Statistic âm hơn (nằm bên trái) vạch này thì p-value < 0.05 -> bác bỏ H0 (chuỗi dừng)."),
         ("Chuỗi gốc có dừng không?",
-         f"Không dừng. Trên tập Train a10, ADF statistic = {raw_a10['adf_stat']} (dương hẳn, nằm tít bên phải ngưỡng tới hạn 5% là "
-         f"{raw_a10['crit_5pct']}) và p-value = {raw_a10['p_value']:.4f} >= 0.05 -> chưa thể bác bỏ H0."),
+         f"Không dừng. Trên Train AirPassengers, ADF statistic = {adf_raw['adf_stat']} (lớn hơn nhiều so với ngưỡng 5% là {adf_raw['crit_5pct']}) "
+         f"và p-value = {adf_raw['p_value']:.4f} >= 0.05 -> chưa thể bác bỏ H0."),
     ]
 
     parts.append(section(
         "section-adf",
-        "Bài 2. Kiểm Định ADF Trên Chuỗi Gốc",
-        "BÀI 2 • DATASET 1",
-        adf_table("a10", ["raw"])
+        "Bài 2. Kiểm Định ADF Trên Chuỗi Gốc (AirPassengers)",
+        "BÀI 2 • AIRPASSENGERS",
+        adf_raw_table
         + hero(
-            "assets/02a_a10_adf_raw_visual.png",
+            "02a_air_adf_raw_visual.png",
             "Trực quan hóa kiểm định ADF trên chuỗi gốc (Rolling Stats & Ngưỡng tới hạn 1% / 5% / 10%)",
             "ADF CHUỖI GỐC",
-            f"ADF Statistic = +{raw_a10['adf_stat']} nằm sâu trong vùng đỏ (bên phải ngưỡng 5% là {raw_a10['crit_5pct']}), xác nhận chuỗi gốc không dừng.",
+            f"ADF Statistic = {adf_raw['adf_stat']} nằm sâu trong vùng đỏ (bên phải ngưỡng 5% là {adf_raw['crit_5pct']}), xác nhận chuỗi gốc không dừng.",
         )
         + heading("Trả Lời 3 Câu Hỏi Bài 2", "HỎI ĐÁP")
         + qa_blocks(adf_qa),
     ))
 
     # ------------------------------------------------------------------
-    # BAI 3: SAI PHAN TUNG LAN (d=1 -> TH1 d=2 vs TH2 d=1, D=1, s=12)
+    # BAI 3: SAI PHAN & ADF SAU TUNG LAN (TH1 d=2 vs TH2 d=1, D=1, s=12)
     # ------------------------------------------------------------------
-    def _mean_var_adf_row(label, series, adf_res):
-        mid = len(series) // 2
-        h1, h2 = series.iloc[:mid], series.iloc[mid:]
+    def _mean_var_adf_row(label, ser, adf_res):
+        mid = len(ser) // 2
+        h1, h2 = ser.iloc[:mid], ser.iloc[mid:]
         return [
             label,
             adf_res["n_obs"],
-            f"{h1.mean():.4f} -> {h2.mean():.4f}",
-            f"{h1.var():.4f} -> {h2.var():.4f}",
-            f"{series.var():.4f}",
+            f"{h1.mean():.2f} -> {h2.mean():.2f}",
+            f"{h1.var():.2f} -> {h2.var():.2f}",
+            f"{ser.var():.2f}",
             adf_res["adf_stat"],
             f"{adf_res['p_value']:.4g}",
             "Dừng (p < 0.05)" if adf_res["is_stationary"] else "Chưa dừng (p >= 0.05)",
         ]
 
     bai3_table = table(
-        ["Chuỗi kiểm định (Train a10)", "N", "Mean (Nửa 1 -> 2)", "Var (Nửa 1 -> 2)", "Var tổng", "ADF Stat", "ADF p-value", "Kết luận ADF"],
+        ["Chuỗi kiểm định (Train AirPassengers)", "N", "Mean (Nửa 1 -> 2)", "Var (Nửa 1 -> 2)", "Var tổng", "ADF Stat", "ADF p-value", "Kết luận ADF"],
         [
-            _mean_var_adf_row("Chuỗi gốc (d=0)", a10_train, raw_a10),
-            _mean_var_adf_row("Lần 1: Sai phân bậc 1 (d=1)", a10_d1_series, diff1_a10),
-            _mean_var_adf_row("Lần 2 - TH1: Sai phân bậc 2 (d=2)", a10_d2_series, adf_d2_a10),
-            _mean_var_adf_row("Lần 2 - TH2: Sai phân thường + mùa vụ (d=1, D=1, s=12)", a10_d1_D1_series, diff1_12_a10),
+            _mean_var_adf_row("Chuỗi gốc (d=0)", train, adf_raw),
+            _mean_var_adf_row("Lần 1: Sai phân bậc 1 (d=1)", d1, adf_d1),
+            _mean_var_adf_row("Lần 2 - TH1: Sai phân bậc 2 (d=2)", d2, adf_d2),
+            _mean_var_adf_row("Lần 2 - TH2: Sai phân thường + mùa vụ (d=1, D=1, s=12)", ds, adf_ds),
         ],
-        "table-adf-a10-diff-compare",
+        "table-adf-air-diff-compare",
     )
 
     diff_qa = [
         ("Sau sai phân bậc 1, chuỗi đã dừng chưa? Khi sai phân tiếp lần 2 (TH1 vs TH2) ra sao?",
-         f"Sau sai phân bậc 1 (d=1), Mean đã về sát 0 và Var tổng giảm mạnh ({a10_train.var():.2f} -> {a10_d1_series.var():.2f}), "
-         f"nhưng ADF cho p-value = {diff1_a10['p_value']:.4f} (>= 0.05) -> chưa dừng hoàn toàn vì còn mùa vụ 12 tháng. "
-         f"Khi xử lý tiếp lần 2: TH1 (sai phân bậc 2, d=2) đạt ADF p = {adf_d2_a10['p_value']:.3e} (< 0.05) nhưng Var tổng phình ngược "
-         f"lên {a10_d2_series.var():.2f} (gấp {a10_d2_series.var()/a10_d1_series.var():.2f}x do over-differencing). "
-         f"Trong khi đó TH2 (d=1, D=1, s=12) vừa đạt ADF p = {diff1_12_a10['p_value']:.3e} (< 0.05) vừa hạ Var xuống thấp nhất ({a10_d1_D1_series.var():.4f})."),
+         f"Sau sai phân bậc 1 (d=1), Mean đã về sát 0 và Var tổng giảm mạnh ({train.var():.2f} -> {d1.var():.2f}), "
+         f"nhưng ADF cho p-value = {adf_d1['p_value']:.4f} (>= 0.05) -> chưa dừng hoàn toàn do còn mùa vụ 12 tháng. "
+         f"Ở lần 2: TH1 (d=2) đạt ADF p = {adf_d2['p_value']:.3e} (< 0.05) nhưng Var phình ngược lên {d2.var():.2f} (gấp {d2.var()/d1.var():.2f}x do over-differencing); "
+         f"còn TH2 (d=1, D=1, s=12) vừa đạt ADF p = {adf_ds['p_value']:.3e} (< 0.05) vừa kéo Var xuống chỉ còn {ds.var():.2f} (nhỏ hơn TH1 hơn 10.5 lần)."),
         ("Giá trị d (và D, s) được đề xuất cho Bài 5 là gì?",
          "Ta đưa cả 2 trường hợp đạt ADF p < 0.05 vào Bài 5 để đối chiếu: "
          "TH1 dùng d = 2 cho 2 mô hình ARIMA (ARIMA(1, 2, 1) và ARIMA(2, 2, 1)); "
-         "TH2 (mở rộng nâng cao SARIMA) dùng d = 1, D = 1, s = 12 cho 2 mô hình SARIMA(1, 1, 1)x(1, 1, 1, 12) và SARIMA(2, 1, 1)x(1, 1, 1, 12)."),
+         "TH2 (nâng cao SARIMA) dùng d = 1, D = 1, s = 12 cho 2 mô hình SARIMA(1, 1, 1)x(1, 1, 1, 12) và SARIMA(2, 1, 1)x(1, 1, 1, 12)."),
     ]
 
     parts.append(section(
         "section-features",
         "Bài 3. Sai Phân & Kiểm Định ADF Sau Mỗi Lần Sai Phân (TH1: d=2 vs TH2: d=1, D=1, s=12)",
         "BÀI 3 • 3 BIỂU ĐỒ",
-        paragraph("Thực hiện kiểm tra Mean/Variance theo thời gian và chạy kiểm định ADF kèm đồ thị sau từng bước sai phân: "
-                  "Lần 1 (d=1) -> Lần 2 TH1 (d=2) và Lần 2 TH2 (d=1, D=1, s=12).")
+        paragraph("Kiểm tra Mean/Variance theo thời gian và chạy kiểm định ADF kèm đồ thị sau từng bước sai phân trên AirPassengers.")
         + bai3_table
         + hero(
-            "02_a10_diff1_adf.png",
+            "02_air_diff1_adf.png",
             "Lần 1 · Đồ thị & ADF sau sai phân bậc 1 (d=1)",
             "SAI PHÂN LẦN 1 (d=1)",
-            f"Trung bình về quanh 0 nhưng ADF p = {diff1_a10['p_value']:.4f} >= 0.05 (chưa dừng do còn các đỉnh mùa vụ 12 tháng).",
+            f"Trung bình về quanh 0 nhưng ADF p = {adf_d1['p_value']:.4f} >= 0.05 (chưa dừng vì còn mùa vụ hè-đông chu kỳ 12 tháng).",
         )
         + hero(
-            "assets/02d_a10_diff2_adf.png",
+            "02d_air_diff2_adf.png",
             "Lần 2 (TH1) · Đồ thị & ADF sau sai phân bậc 2 (d=2)",
             "TH1: d=2",
-            f"ADF đạt p = {adf_d2_a10['p_value']:.3e} < 0.05 (dừng theo ADF), nhưng biên độ giật 2 chiều mạnh hơn làm Var tăng {a10_d2_series.var()/a10_d1_series.var():.2f}x.",
+            f"ADF đạt p = {adf_d2['p_value']:.3e} < 0.05, nhưng biên độ giật 2 chiều làm Var tăng {d2.var()/d1.var():.2f}x ({d1.var():.2f} -> {d2.var():.2f}).",
         )
         + hero(
-            "02b_a10_diff_seasonal_adf.png",
+            "02b_air_diff_seasonal_adf.png",
             "Lần 2 (TH2) · Đồ thị & ADF sau sai phân thường + mùa vụ (d=1, D=1, s=12)",
             "TH2: d=1, D=1, s=12",
-            f"ADF đạt p = {diff1_12_a10['p_value']:.3e} < 0.05 và triệt tiêu đỉnh mùa vụ, hạ Var xuống {a10_d1_D1_series.var():.4f} (nhỏ hơn TH1 hơn 12 lần).",
+            f"ADF đạt p = {adf_ds['p_value']:.3e} < 0.05 và triệt tiêu đỉnh mùa vụ, hạ Var xuống {ds.var():.2f} (nhỏ hơn TH1 hơn 10.5 lần).",
         )
         + heading("Trả Lời 2 Câu Hỏi Bài 3", "HỎI ĐÁP")
         + qa_blocks(diff_qa),
     ))
 
     # ------------------------------------------------------------------
-    # BAI 4: ACF & PACF (DATASET 1 - a10)
+    # BAI 4: ACF & PACF
     # ------------------------------------------------------------------
-    acf_d1 = a10["acf_pacf"]["diff1"]
-    acf_d1_12 = a10["acf_pacf"]["diff1_diff12"]
     acf_rows = [
-        [LABELS_VI["diff1"], acf_d1["conf_bound"], acf_d1["sig_acf_lags"], acf_d1["sig_acf_bartlett_lags"], acf_d1["sig_pacf_lags"]],
-        [LABELS_VI["diff1_diff12"], acf_d1_12["conf_bound"], acf_d1_12["sig_acf_lags"], acf_d1_12["sig_acf_bartlett_lags"], acf_d1_12["sig_pacf_lags"]],
+        [LABELS_VI["diff1"], acf_d1["conf_bound"], acf_d1["sig_acf_lags"][:12], acf_d1["sig_acf_bartlett_lags"][:12], acf_d1["sig_pacf_lags"][:12]],
+        [LABELS_VI["diff1_diff12"], acf_ds["conf_bound"], acf_ds["sig_acf_lags"][:12], acf_ds["sig_acf_bartlett_lags"][:12], acf_ds["sig_pacf_lags"][:12]],
     ]
 
     acf_qa = [
         ("ACF cắt cụt ở lag nào?",
-         f"Trên d = 1 (ngưỡng +-{acf_d1['conf_bound']}), ACF lặp đỉnh ở các bội số mùa vụ 12, 24, 36 "
-         f"(dải phẳng: {acf_d1['sig_acf_lags']}; Bartlett: {acf_d1['sig_acf_bartlett_lags']}) và có gai rõ tại lag 1 -> gợi ý q = 1. "
-         f"Trên chuỗi TH2 (d = 1, D = 1, s = 12), các đỉnh mùa vụ 12, 36 giảm mạnh và lag 1 vẫn rõ nhất -> củng cố q = 1."),
+         f"Trên d = 1 (ngưỡng +-{acf_d1['conf_bound']}), ACF lặp đỉnh mạnh tại các bội số mùa vụ 12, 24, 36 "
+         f"(dải phẳng: {acf_d1['sig_acf_lags'][:10]}). Trên chuỗi TH2 (d = 1, D = 1, s = 12, ngưỡng +-{acf_ds['conf_bound']}), "
+         f"các đỉnh 12, 24, 36 đã triệt tiêu mạnh và ACF chỉ còn nổi bật tại lag 1 ({acf_ds['sig_acf_lags'][:10]}) -> gợi ý q = 1."),
         ("PACF cắt cụt ở lag nào?",
-         f"Trên d = 1, PACF vượt ngưỡng rõ ở lag 1, 2 ({acf_d1['sig_pacf_lags']}). "
-         f"Trên TH2 (d = 1, D = 1, s = 12), PACF cũng nổi bật ở lag 1 và lag 2 ({acf_d1_12['sig_pacf_lags']}) -> gợi ý p = 1 hoặc p = 2."),
+         f"Trên d = 1, PACF vượt ngưỡng rõ ở lag 1 và vùng chu kỳ 12 ({acf_d1['sig_pacf_lags'][:10]}). "
+         f"Trên TH2 (d = 1, D = 1, s = 12), PACF nổi bật ở lag 1 ({acf_ds['sig_pacf_lags'][:10]}) -> gợi ý p = 1 và thử mở rộng p = 2 để so sánh."),
         ("Gợi ý tham số mô hình cho TH1 và TH2?",
-         "1) TH1 (d = 2 — ARIMA): từ PACF lag 1, 2 và ACF lag 1 -> ARIMA(1, 2, 1) và ARIMA(2, 2, 1). "
-         "2) TH2 (d = 1, D = 1, s = 12 — SARIMA nâng cao): áp dụng 2 bộ tham số gợi ý p = 1 và p = 2 cùng mùa vụ (1, 1, 1, 12) -> "
-         "SARIMA(1, 1, 1)x(1, 1, 1, 12) và SARIMA(2, 1, 1)x(1, 1, 1, 12)."),
+         "1) TH1 (d = 2 — ARIMA): ARIMA(1, 2, 1) và ARIMA(2, 2, 1). "
+         "2) TH2 (d = 1, D = 1, s = 12 — SARIMA nâng cao): SARIMA(1, 1, 1)x(1, 1, 1, 12) và SARIMA(2, 1, 1)x(1, 1, 1, 12)."),
     ]
 
     parts.append(section(
         "section-acf",
-        "Bài 4. Phân Tích ACF & PACF, Đề Xuất Tham Số Cho TH1 & TH2",
-        "BÀI 4 • DATASET 1",
-        table(["Chuỗi phân tích", "Ngưỡng 95%", "ACF vượt ngưỡng phẳng", "ACF vượt Bartlett", "PACF vượt ngưỡng"], acf_rows, "table-acf-a10")
+        "Bài 4. Phân Tích ACF & PACF, Đề Xuất Tham Số Cho TH1 & TH2 (AirPassengers)",
+        "BÀI 4 • AIRPASSENGERS",
+        table(["Chuỗi phân tích", "Ngưỡng 95%", "ACF vượt ngưỡng phẳng", "ACF vượt Bartlett", "PACF vượt ngưỡng"], acf_rows, "table-acf-air")
         + hero(
-            "03_a10_acf_pacf_diff1.png",
-            "ACF & PACF sau sai phân bậc 1 (d=1)",
+            "03_air_acf_pacf_diff1.png",
+            "AirPassengers · ACF & PACF sau sai phân bậc 1 (d=1)",
             "ACF/PACF d=1",
-            "Nổi bật ở lag 1-2 và các bội số mùa vụ 12, 24, 36; cho thấy vì sao cần mùa vụ s = 12.",
+            "Nổi bật các bội số mùa vụ 12, 24, 36 trên ACF và lag 12 trên PACF -> khẳng định cần mùa vụ s = 12.",
         )
         + hero(
-            "04_a10_acf_pacf_seasonal.png",
-            "ACF & PACF trên chuỗi TH2 (d=1, D=1, s=12)",
+            "04_air_acf_pacf_seasonal.png",
+            "AirPassengers · ACF & PACF trên chuỗi TH2 (d=1, D=1, s=12)",
             "ACF/PACF TH2",
-            "Các đỉnh mùa vụ 12, 24, 36 đã triệt tiêu mạnh, nổi bật ở lag 1-2 -> chọn p=1..2, q=1 và P=1, Q=1.",
+            "Các đỉnh mùa vụ 12, 24, 36 đã triệt tiêu mạnh, nổi bật ở lag 1 -> chọn p=1..2, q=1 và P=1, Q=1.",
         )
         + heading("Trả Lời 3 Câu Hỏi Bài 4", "HỎI ĐÁP")
         + qa_blocks(acf_qa),
     ))
 
     # ------------------------------------------------------------------
-    # BAI 5: SO SANH TH1 (d=2) vs TH2 (d=1, D=1, s=12) THEO 5.1 -> 5.5
+    # BAI 5: TH1 (ARIMA d=2) vs TH2 NANG CAO (SARIMA d=1, D=1, s=12)
     # ------------------------------------------------------------------
     split_table = table(
         ["Phân vùng", "Tỷ lệ", "Số tháng", "Từ ngày", "Đến ngày", "Ghi chú"],
@@ -602,38 +604,16 @@ def build_sections(summary, table, card, integrity, duo=None, code_drawer=None):
             ["Train", "80%", split["train_size"], split["train_start"], split["train_end"], "Huấn luyện mô hình (giữ đúng thứ tự thời gian)"],
             ["Test", "20%", split["test_size"], split["test_start"], split["test_end"], "Đánh giá dự báo ngoài mẫu (không shuffle)"],
         ],
-        "table-split-bai5",
+        "table-split-air-bai5",
     )
-
-    bai5_models = [
-        ("TH1 (d=2)", res_arima_121),
-        ("TH1 (d=2)", res_arima_221),
-        ("TH2 Nâng cao (d=1, D=1, s=12)", res_sarima_111),
-        ("TH2 Nâng cao (d=1, D=1, s=12)", res_sarima_211),
-    ]
-
-    _plot_split_bar(split, assets_dir / "05_a10_split_bar.png")
-    _plot_aic_bic_compare(bai5_models, assets_dir / "05a_a10_aic_bic_compare.png")
-    _plot_th1_vs_th2_metrics(bai5_models, assets_dir / "06d_a10_th1_vs_th2_metrics.png")
-
-    def _diag_val(model_dict, key):
-        if "diagnostics" in model_dict:
-            return model_dict["diagnostics"].get(key)
-        return model_dict.get(key)
 
     fit_table = table(
         ["Trường hợp", "Mô hình", "Hội tụ", "AIC", "BIC"],
         [
-            [
-                case_label,
-                m["model_name"],
-                "Pass" if m["converged"] else "Fail",
-                m["aic"],
-                m["bic"],
-            ]
+            [case_label, m["model_name"], "Pass" if m["converged"] else "Fail", m["aic"], m["bic"]]
             for case_label, m in bai5_models
         ],
-        "table-fit-bai5",
+        "table-fit-air-bai5",
     )
 
     diag_table = table(
@@ -642,14 +622,14 @@ def build_sections(summary, table, card, integrity, duo=None, code_drawer=None):
             [
                 case_label,
                 m["model_name"],
-                _diag_val(m, "resid_mean"),
-                f"{_diag_val(m, 'lb_lag_10_pval'):.4g}",
-                f"{_diag_val(m, 'lb_lag_20_pval'):.4g}",
-                "Đạt" if _diag_val(m, "is_white_noise") else "Không",
+                m["diagnostics"]["resid_mean"],
+                f"{m['diagnostics']['lb_lag_10_pval']:.4g}",
+                f"{m['diagnostics']['lb_lag_20_pval']:.4g}",
+                "Đạt" if m["diagnostics"]["is_white_noise"] else "Không",
             ]
             for case_label, m in bai5_models
         ],
-        "table-diag-bai5",
+        "table-diag-air-bai5",
     )
 
     metrics_table = table(
@@ -658,7 +638,7 @@ def build_sections(summary, table, card, integrity, duo=None, code_drawer=None):
             [case_label, m["model_name"], m["MAE"], m["RMSE"], m["MAPE"], m["max_abs_error"], m["max_error_date"]]
             for case_label, m in bai5_models
         ],
-        "table-metrics-bai5",
+        "table-metrics-air-bai5",
     )
 
     qa_bai5 = [
@@ -666,33 +646,33 @@ def build_sections(summary, table, card, integrity, duo=None, code_drawer=None):
          "Chuỗi thời gian có tính phụ thuộc tuần tự giữa quá khứ và hiện tại; shuffle sẽ phá vỡ cấu trúc tự tương quan và gây rò rỉ dữ liệu tương lai. "
          f"Tập Test ({split['test_size']} tháng cuối: {split['test_start']} đến {split['test_end']}, 20%) giữ nguyên thứ tự để đánh giá khách quan ngoài mẫu."),
         ("Ý nghĩa của p, d, q (TH1) và (P, D, Q, s) (TH2) đã chọn?",
-         f"p là bậc tự hồi quy (AR), d là bậc sai phân thường, q là bậc trung bình trượt (MA). "
-         f"Ở TH1 (d=2): ARIMA(1,2,1) (AIC={res_arima_121['aic']}, BIC={res_arima_121['bic']}) và ARIMA(2,2,1) (AIC={res_arima_221['aic']}, BIC={res_arima_221['bic']}). "
+         f"p là bậc AR, d là bậc sai phân thường, q là bậc MA. Ở TH1 (d=2): ARIMA(1,2,1) (AIC={res_arima_121['aic']}, BIC={res_arima_121['bic']}) "
+         f"và ARIMA(2,2,1) (AIC={res_arima_221['aic']}, BIC={res_arima_221['bic']}). "
          f"Ở TH2 nâng cao (d=1, D=1, s=12): SARIMA(1,1,1)x(1,1,1,12) (AIC={res_sarima_111['aic']}, BIC={res_sarima_111['bic']}) và "
-         f"SARIMA(2,1,1)x(1,1,1,12) (AIC={res_sarima_211['aic']}, BIC={res_sarima_211['bic']}) -> giảm AIC cực mạnh hơn 350 điểm."),
+         f"SARIMA(2,1,1)x(1,1,1,12) (AIC={res_sarima_211['aic']}, BIC={res_sarima_211['bic']})."),
         ("Các mô hình có hội tụ không?",
          "Có. Cả 2 mô hình ARIMA ở TH1 và 2 mô hình SARIMA nâng cao ở TH2 đều hội tụ hoàn toàn (converged=True)."),
         ("Residuals có phải white noise không?",
-         f"TH1 (ARIMA(1,2,1), ARIMA(2,2,1)): Ljung-Box lag 20 cho p = {res_arima_121['diagnostics']['lb_lag_20_pval']:.3e} (< 0.05) -> KHÔNG phải white noise vì vẫn còn gai mùa vụ lag 12, 24. "
-         f"Ngược lại, cả 2 mô hình TH2 nâng cao đều đạt White Noise: SARIMA(1,1,1)x(1,1,1,12) có LB10 p = {res_sarima_111['diagnostics']['lb_lag_10_pval']:.4f}, "
-         f"LB20 p = {res_sarima_111['diagnostics']['lb_lag_20_pval']:.4f}; SARIMA(2,1,1)x(1,1,1,12) có LB10 p = {res_sarima_211['diagnostics']['lb_lag_10_pval']:.4f}, "
-         f"LB20 p = {res_sarima_211['diagnostics']['lb_lag_20_pval']:.4f} (đều >= 0.05)."),
+         f"TH1 (ARIMA(1,2,1), ARIMA(2,2,1)): Ljung-Box lag 20 p = {res_arima_121['diagnostics']['lb_lag_20_pval']:.3e} (< 0.05) -> KHÔNG phải white noise vì còn gai mùa vụ lag 12, 24. "
+         f"Ngược lại, cả 2 mô hình TH2 nâng cao đều đạt White Noise: SARIMA(1,1,1)x(1,1,1,12) (LB10 p={res_sarima_111['diagnostics']['lb_lag_10_pval']:.4f}, "
+         f"LB20 p={res_sarima_111['diagnostics']['lb_lag_20_pval']:.4f}) và SARIMA(2,1,1)x(1,1,1,12) (LB10 p={res_sarima_211['diagnostics']['lb_lag_10_pval']:.4f}, "
+         f"LB20 p={res_sarima_211['diagnostics']['lb_lag_20_pval']:.4f})."),
         ("Nếu residuals còn tự tương quan -> điều chỉnh gì?",
          "Đọc ACF phần dư của TH1 thấy còn gai mùa vụ ở lag 12, 24 -> điều chỉnh bằng cách chuyển sang TH2 nâng cao: giữ d = 1 và bổ sung "
          "thành phần mùa vụ (P, D, Q, s=12) trong SARIMA để khử triệt để chu kỳ 12 tháng."),
         ("Dự đoán của TH1 và TH2 có bám sát xu hướng không?",
-         f"TH1 (ARIMA d=2) bị ngoại suy lệch và bỏ lỡ mùa vụ (ARIMA(1,2,1): RMSE={res_arima_121['RMSE']}, MAPE={res_arima_121['MAPE']}%; "
+         f"TH1 (ARIMA d=2) bỏ lỡ hoàn toàn nhịp mùa hè-đông và trôi sai số lớn (ARIMA(1,2,1): RMSE={res_arima_121['RMSE']}, MAPE={res_arima_121['MAPE']}%; "
          f"ARIMA(2,2,1): RMSE={res_arima_221['RMSE']}, MAPE={res_arima_221['MAPE']}%). "
-         f"TH2 nâng cao (SARIMA) bám sát cả xu hướng tăng lẫn đỉnh-đáy mùa vụ: SARIMA(1,1,1)x(1,1,1,12) đạt RMSE={res_sarima_111['RMSE']}, MAPE={res_sarima_111['MAPE']}%; "
+         f"TH2 nâng cao (SARIMA) bám sát cả xu hướng tăng lẫn đỉnh tháng 7-8 / đáy tháng 11: SARIMA(1,1,1)x(1,1,1,12) đạt RMSE={res_sarima_111['RMSE']}, MAPE={res_sarima_111['MAPE']}%; "
          f"SARIMA(2,1,1)x(1,1,1,12) đạt RMSE={res_sarima_211['RMSE']}, MAPE={res_sarima_211['MAPE']}%."),
         ("Sai lệch lớn nhất xảy ra ở đâu?",
-         f"Ở TH1 ARIMA(1,2,1), sai lệch cực đại là {res_arima_121['max_abs_error']} tại {res_arima_121['max_error_date']} (đỉnh mùa vụ tháng 1). "
-         f"Ở TH2 nâng cao SARIMA(1,1,1)x(1,1,1,12), sai số cực đại giảm mạnh xuống còn {res_sarima_111['max_abs_error']} tại {res_sarima_111['max_error_date']}."),
+         f"Ở TH1 ARIMA(1,2,1), sai lệch cực đại là {res_arima_121['max_abs_error']} tại {res_arima_121['max_error_date']}. "
+         f"Ở TH2 nâng cao SARIMA(2,1,1)x(1,1,1,12), sai số cực đại giảm mạnh xuống còn {res_sarima_211['max_abs_error']} tại {res_sarima_211['max_error_date']}."),
         ("Chỉ số nào nhạy với outlier nhất?",
-         "RMSE nhạy với outlier và sai số lớn nhất vì bình phương phần dư trước khi lấy trung bình, khuếch đại mạnh các điểm lệch lớn như đỉnh tháng 1."),
+         "RMSE nhạy với outlier và sai số lớn nhất vì bình phương phần dư trước khi lấy trung bình, khuếch đại mạnh các điểm lệch lớn ở đỉnh mùa hè."),
         ("RMSE lớn hay nhỏ nói lên điều gì?",
-         f"RMSE đo độ lớn sai số trên cùng đơn vị dữ liệu gốc. RMSE càng nhỏ thì dự báo càng sát thực tế: giảm từ {res_arima_121['RMSE']} / {res_arima_221['RMSE']} "
-         f"ở TH1 (ARIMA d=2) xuống còn {res_sarima_111['RMSE']} / {res_sarima_211['RMSE']} ở TH2 nâng cao (giảm hơn 53%)."),
+         f"RMSE đo độ lớn sai số trên cùng đơn vị số hành khách. RMSE giảm từ {res_arima_121['RMSE']} / {res_arima_221['RMSE']} (TH1) "
+         f"xuống còn {res_sarima_111['RMSE']} / {res_sarima_211['RMSE']} (TH2 nâng cao — giảm khoảng 74% đến 79% RMSE)."),
     ]
 
     parts.append(section(
@@ -702,58 +682,58 @@ def build_sections(summary, table, card, integrity, duo=None, code_drawer=None):
         heading("5.1. Chia tập Train (80%) / Test (20%) theo thứ tự thời gian", "BƯỚC 1")
         + split_table
         + hero(
-            "assets/05_a10_split_bar.png",
+            "05_air_split_bar.png",
             "Trực quan hóa phân chia Train (80%) / Test (20%) theo thứ tự thời gian",
             "CHRONOLOGICAL SPLIT",
-            "Giữ nguyên thứ tự liên tục 163 tháng Train đầu tiên và khóa 41 tháng Test cuối cùng, tuyệt đối không shuffle để chống rò rỉ dữ liệu.",
-            scope="Full 204 tháng",
+            "Giữ nguyên thứ tự liên tục 115 tháng Train đầu tiên và khóa 29 tháng Test cuối cùng, tuyệt đối không shuffle.",
+            scope="Full 144 tháng",
         )
         + heading("5.2. Huấn luyện TH1 (2 mô hình ARIMA d=2) & TH2 Nâng cao (2 mô hình SARIMA) — AIC / BIC", "BƯỚC 2")
         + fit_table
         + hero(
-            "assets/05a_a10_aic_bic_compare.png",
+            "05a_air_aic_bic_compare.png",
             "Trực quan hóa so sánh AIC và BIC: TH1 (ARIMA d=2) vs TH2 Nâng cao (SARIMA d=1, D=1, s=12)",
             "AIC / BIC",
-            "Cả 2 mô hình TH2 nâng cao (SARIMA AIC=245.4 và 246.4) vượt trội hoàn toàn so với TH1 (ARIMA d=2 AIC=601.6 và 597.0).",
+            "Cả 2 mô hình TH2 nâng cao (SARIMA AIC=758.3 và 760.2) giảm hơn 300 điểm AIC so với TH1 (ARIMA d=2 AIC=1065.2 và 1062.4).",
         )
         + heading("5.3. Chẩn đoán phần dư (Residual Diagnostics): TH1 vs TH2", "BƯỚC 3")
         + diag_table
         + hero(
-            "assets/05c_a10_arima_d2_residuals.png",
+            "05c_air_arima_d2_residuals.png",
             "TH1 · Chẩn đoán phần dư 2x2: ARIMA(1, 2, 1) (d=2)",
             "PHẦN DƯ TH1 (d=2)",
-            f"Phần dư ARIMA(1,2,1) còn gai mùa vụ rất lớn ở lag 12, 24 (LB20 p = {res_arima_121['diagnostics']['lb_lag_20_pval']:.2e} -> Không phải White Noise).",
+            f"Phần dư ARIMA(1,2,1) còn gai mùa vụ rất mạnh tại lag 12, 24 (LB20 p = {res_arima_121['diagnostics']['lb_lag_20_pval']:.2e} -> Không phải White Noise).",
         )
         + hero(
-            "05b_a10_sarima_residuals.png",
+            "05b_air_sarima_residuals.png",
             "TH2 Nâng cao · Chẩn đoán phần dư 2x2: SARIMA(1, 1, 1)x(1, 1, 1, 12) (d=1, D=1, s=12)",
             "PHẦN DƯ TH2 (SARIMA)",
-            "Phần dư dao động quanh 0, không còn gai lag 12, Ljung-Box lag 10 (0.093) và lag 20 (0.646) đều >= 0.05 -> Đạt White Noise.",
+            f"Phần dư bám sát 0, không còn gai lag 12, LB10 ({res_sarima_111['diagnostics']['lb_lag_10_pval']:.3f}) và LB20 ({res_sarima_111['diagnostics']['lb_lag_20_pval']:.3f}) đều >= 0.05 -> Đạt White Noise.",
         )
         + heading("5.4. Dự đoán trên Test & Biểu đồ Train / Test / Forecast (TH1 vs TH2)", "BƯỚC 4")
         + hero(
-            "assets/06c_a10_th1_vs_th2_forecast.png",
-            "Đối chiếu dự báo trên Test (41 tháng): TH1 (ARIMA d=2) vs TH2 Nâng cao (SARIMA)",
+            "06c_air_th1_vs_th2_forecast.png",
+            "Đối chiếu dự báo AirPassengers trên Test (29 tháng): TH1 (ARIMA d=2) vs TH2 Nâng cao (SARIMA)",
             "FORECAST TH1 vs TH2",
-            "Cả 2 mô hình TH1 (ARIMA d=2) đều bỏ lỡ mùa vụ; cả 2 mô hình TH2 nâng cao (SARIMA) bám sát xu hướng tăng lẫn đỉnh tháng 1 / đáy tháng 2.",
+            "TH1 (ARIMA d=2) trôi lệch và không có mùa vụ; TH2 nâng cao (SARIMA) bám sát cả xu hướng tăng lẫn đỉnh mùa hè / đáy mùa đông.",
             scope="Train 80% / Test 20%",
         )
         + heading("5.5. Đánh giá MAE, RMSE, MAPE & Trả lời 9 câu hỏi phân tích", "BƯỚC 5")
         + metrics_table
         + hero(
-            "assets/06d_a10_th1_vs_th2_metrics.png",
+            "06d_air_th1_vs_th2_metrics.png",
             "Trực quan hóa MAE, RMSE và MAPE (%) trên tập Test: TH1 vs TH2 Nâng cao",
             "METRICS TH1 vs TH2",
-            "TH2 nâng cao (SARIMA(1,1,1)x(1,1,1,12) và SARIMA(2,1,1)x(1,1,1,12)) giảm hơn 53% RMSE và hơn 56% MAPE so với TH1.",
+            "TH2 nâng cao (SARIMA) giảm ~74% đến 79% RMSE và đưa MAPE xuống còn ~4.93% - 5.05% (so với 25.8% - 32.0% ở TH1).",
             scope="Test 20%",
         )
         + heading("Trả Lời 9 Câu Hỏi Bài 5", "HỎI ĐÁP")
         + qa_blocks(qa_bai5)
         + (
             code_drawer(
-                "Lệnh tái lập toàn bộ Pipeline, Báo cáo HTML & Kiểm thử",
-                "python labs/lab02/scripts/reproduce_results.py\n"
+                "Lệnh tái lập toàn bộ Pipeline, Báo cáo HTML, Notebooks & Kiểm thử (AirPassengers)",
                 "python labs/lab02/scripts/generate_html_report.py\n"
+                "python labs/lab02/scripts/sync_notebooks.py --dataset airpassengers --execute\n"
                 "pytest labs/lab02/tests -v",
                 language="bash",
             )

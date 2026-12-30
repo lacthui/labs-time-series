@@ -25,16 +25,16 @@ from typing import Dict, List, Optional
 # 1. PROJECT CONFIGURATION (Cap nhat thong tin du an tai day)
 # ==============================================================================
 PROJECT_CONFIG = {
-    "project_name": "Lab 2 - ADF, ARIMA & SARIMA",
-    "title": "Báo Cáo Thực Hành - Lab 2: Kiểm Định ADF, ARIMA & SARIMA",
-    "subtitle": "Dataset: Monthly Retail Sales (a10.csv) | EDA, ADF, Sai phân (TH1 d=2 vs TH2 d=1, D=1, s=12), ACF/PACF, ARIMA & SARIMA",
+    "project_name": "Lab 2 - AirPassengers (ADF, ARIMA & SARIMA)",
+    "title": "Báo Cáo Thực Hành - Lab 2: Kiểm Định ADF, ARIMA & SARIMA (AirPassengers)",
+    "subtitle": "Dataset: AirPassengers (airline-passengers.csv) | EDA, ADF, Sai phân (TH1 d=2 vs TH2 d=1, D=1, s=12), ACF/PACF, ARIMA & SARIMA",
     "author": "Time-Series Lab Team",
     "python_ver": "Python >=3.10 (Tested 3.13)",
     "framework_ver": "pandas + statsmodels + matplotlib",
-    "dataset_info": "Monthly Retail Sales a10.csv (204 tháng)",
+    "dataset_info": "AirPassengers airline-passengers.csv (144 tháng)",
     "test_passed": "25/25 Pytest Passed",
     "primary_metric": "ARIMA vs SARIMA | Chronological 80/20",
-    "footer_org": "Lab 2 Technical Report - Monthly Retail Sales (a10.csv)",
+    "footer_org": "Lab 2 Technical Report - AirPassengers (airline-passengers.csv)",
 }
 
 STEP_GRADIENTS = [
@@ -47,7 +47,7 @@ STEP_GRADIENTS = [
 ]
 
 PIPELINE_STEPS = [
-    {"num": "01", "title": "Bài 1. EDA", "desc": "Khám phá chuỗi a10, xu hướng & mùa vụ", "anchor": "#section-eda"},
+    {"num": "01", "title": "Bài 1. EDA", "desc": "Khám phá AirPassengers, xu hướng & mùa vụ", "anchor": "#section-eda"},
     {"num": "02", "title": "Bài 2. ADF gốc", "desc": "Kiểm định ADF chuỗi gốc & ngưỡng tới hạn", "anchor": "#section-adf"},
     {"num": "03", "title": "Bài 3. Sai phân", "desc": "TH1 (d=2) vs TH2 (d=1, D=1, s=12)", "anchor": "#section-features"},
     {"num": "04", "title": "Bài 4. ACF/PACF", "desc": "Đọc độ trễ & chọn 2 mô hình mỗi TH", "anchor": "#section-acf"},
@@ -470,13 +470,13 @@ def main() -> None:
         duo=render_duo_cards,
         code_drawer=render_code_drawer,
     )
-    sarima_a10 = next(
+    sarima_air = next(
         m for m in summary["models"]
-        if m["dataset"] == "a10" and m["model_name"] == "SARIMA(1, 1, 1)x(1, 1, 1, 12)"
+        if m["dataset"] == "airpassengers" and m["model_name"] == "SARIMA(1, 1, 1)x(1, 1, 1, 12)"
     )
     config = {
         **PROJECT_CONFIG,
-        "primary_metric": f"Nâng cao {sarima_a10['model_name']}: RMSE {sarima_a10['RMSE']} | MAPE {sarima_a10['MAPE']}%",
+        "primary_metric": f"TH2 Nâng cao {sarima_air['model_name']}: RMSE {sarima_air['RMSE']} | MAPE {sarima_air['MAPE']}%",
     }
     output = build_html_report(lab_root / "report" / "index.html", sections, config)
     print(f"[INFO] HTML report generated at: {output}")
