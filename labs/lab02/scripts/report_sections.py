@@ -13,9 +13,9 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src.datasets.loader import chronological_train_test_split, load_retail_sales_a10
 from src.evaluation.notebook_views import resolve_plot
-from src.evaluation.plots import plot_residual_diagnostics
+from src.evaluation.plots import plot_acf_pacf_stationary, plot_residual_diagnostics
 from src.models.arima_sarima import fit_evaluate_arima
-from src.models.stationarity import apply_differencing, run_adf_test
+from src.models.stationarity import apply_differencing, compute_acf_pacf_values, run_adf_test
 
 plt.rcParams["axes.unicode_minus"] = False
 
@@ -364,6 +364,8 @@ def build_sections(summary, table, card, integrity, duo=None, code_drawer=None):
 
     _plot_adf_raw_visual(a10_train, raw_a10, assets_dir / "02a_a10_adf_raw_visual.png")
     _plot_diff2_adf(a10_d1_series, a10_d2_series, diff1_a10, adf_d2_a10, assets_dir / "02d_a10_diff2_adf.png")
+    plot_acf_pacf_stationary(compute_acf_pacf_values(a10_d1_series, nlags=36), "Bài 4 (Sai phân d=1)", assets_dir / "03_a10_acf_pacf_diff1.png")
+    plot_acf_pacf_stationary(compute_acf_pacf_values(a10_d1_D1_series, nlags=36), "TH2 Mùa vụ (d=1, D=1, s=12)", assets_dir / "04_a10_acf_pacf_seasonal.png")
     plot_residual_diagnostics(res_arima_121, assets_dir / "05c_a10_arima_d2_residuals.png")
     _plot_th1_vs_th2_forecasts(
         a10_train,
@@ -554,14 +556,14 @@ def build_sections(summary, table, card, integrity, duo=None, code_drawer=None):
     acf_d1 = a10["acf_pacf"]["diff1"]
     acf_d1_12 = a10["acf_pacf"]["diff1_diff12"]
     acf_rows = [
-        [LABELS_VI["diff1"], acf_d1["conf_bound"], acf_d1["sig_acf_lags"], acf_d1["sig_acf_bartlett_lags"], acf_d1["sig_pacf_lags"]],
-        [LABELS_VI["diff1_diff12"], acf_d1_12["conf_bound"], acf_d1_12["sig_acf_lags"], acf_d1_12["sig_acf_bartlett_lags"], acf_d1_12["sig_pacf_lags"]],
+        [LABELS_VI["diff1"], acf_d1["conf_bound"], acf_d1["sig_acf_lags"], acf_d1["sig_pacf_lags"]],
+        [LABELS_VI["diff1_diff12"], acf_d1_12["conf_bound"], acf_d1_12["sig_acf_lags"], acf_d1_12["sig_pacf_lags"]],
     ]
 
     acf_qa = [
         ("ACF cắt cụt ở lag nào?",
-         f"Trên d = 1 (ngưỡng +-{acf_d1['conf_bound']}), ACF lặp đỉnh ở các bội số mùa vụ 12, 24, 36 "
-         f"(dải phẳng: {acf_d1['sig_acf_lags']}; Bartlett: {acf_d1['sig_acf_bartlett_lags']}) và có gai rõ tại lag 1 -> gợi ý q = 1. "
+         f"Trên d = 1 (dải phẳng +-{acf_d1['conf_bound']}), ACF lặp đỉnh ở các bội số mùa vụ 12, 24, 36 "
+         f"(các lag vượt ngưỡng: {acf_d1['sig_acf_lags']}) và có gai rõ tại lag 1 -> gợi ý q = 1. "
          f"Trên chuỗi TH2 (d = 1, D = 1, s = 12), các đỉnh mùa vụ 12, 36 giảm mạnh và lag 1 vẫn rõ nhất -> củng cố q = 1."),
         ("PACF cắt cụt ở lag nào?",
          f"Trên d = 1, PACF vượt ngưỡng rõ ở lag 1, 2 ({acf_d1['sig_pacf_lags']}). "
@@ -576,15 +578,15 @@ def build_sections(summary, table, card, integrity, duo=None, code_drawer=None):
         "section-acf",
         "Bài 4. Phân Tích ACF & PACF, Đề Xuất Tham Số Cho TH1 & TH2",
         "BÀI 4 • DATASET 1",
-        table(["Chuỗi phân tích", "Ngưỡng 95%", "ACF vượt ngưỡng phẳng", "ACF vượt Bartlett", "PACF vượt ngưỡng"], acf_rows, "table-acf-a10")
+        table(["Chuỗi phân tích", "Ngưỡng 95% (dải phẳng)", "ACF vượt ngưỡng", "PACF vượt ngưỡng"], acf_rows, "table-acf-a10")
         + hero(
-            "03_a10_acf_pacf_diff1.png",
+            "assets/03_a10_acf_pacf_diff1.png",
             "ACF & PACF sau sai phân bậc 1 (d=1)",
             "ACF/PACF d=1",
             "Nổi bật ở lag 1-2 và các bội số mùa vụ 12, 24, 36; cho thấy vì sao cần mùa vụ s = 12.",
         )
         + hero(
-            "04_a10_acf_pacf_seasonal.png",
+            "assets/04_a10_acf_pacf_seasonal.png",
             "ACF & PACF trên chuỗi TH2 (d=1, D=1, s=12)",
             "ACF/PACF TH2",
             "Các đỉnh mùa vụ 12, 24, 36 đã triệt tiêu mạnh, nổi bật ở lag 1-2 -> chọn p=1..2, q=1 và P=1, Q=1.",

@@ -36,7 +36,7 @@ NOTEBOOKS = {
         "show_lab02_features",
         "| 1 | Bài 2: ADF chuỗi gốc | Kiểm định ADF + đối chiếu ngưỡng tới hạn 1%/5%/10% | stationarity.py | Bảng ADF & PNG |\n"
         "| 2 | Bài 3: Sai phân & Mean/Var | So sánh d=0, d=1, TH1 (d=2) và TH2 (d=1, D=1, s=12) | stationarity.py | Bảng & 3 PNG |\n"
-        "| 3 | Bài 4: ACF & PACF | Đọc lag vượt ngưỡng 95% (phẳng + Bartlett) -> chọn tham số | stationarity.py | Bảng lag & 2 PNG |",
+        "| 3 | Bài 4: ACF & PACF | Đọc lag vượt ngưỡng 95% (dải phẳng) -> chọn tham số | stationarity.py | Bảng lag & 2 PNG |",
         "Kết luận Bài 2-4: Chuỗi gốc và d=1 chưa dừng theo ADF (p >= 0.05). Cả TH1 (d=2) và TH2 (d=1, D=1, s=12) đều đạt ADF p < 0.05; "
         "ACF cắt cụt ở lag 1 (q=1), PACF nổi bật ở lag 1-2 (p=1, 2).",
     ),
