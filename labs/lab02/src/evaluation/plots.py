@@ -6,6 +6,7 @@ from typing import Dict, List
 import matplotlib
 
 matplotlib.use("Agg")
+import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
@@ -13,6 +14,13 @@ import pandas as pd
 from src.models.stationarity import format_kpss_pvalue
 
 plt.rcParams["axes.unicode_minus"] = False
+
+
+def _format_year_xaxis(ax) -> None:
+    """Display every year clearly on datetime x-axes."""
+    ax.xaxis.set_major_locator(mdates.YearLocator(1))
+    ax.xaxis.set_major_formatter(mdates.DateFormatter("%Y"))
+    ax.tick_params(axis="x", labelsize=9)
 
 
 def plot_raw_series(train: pd.Series, title: str, out_path: Path, ylabel: str) -> None:
@@ -84,7 +92,8 @@ def plot_overview_eda(series: pd.Series, out_path: Path) -> None:
     ax.plot(series.index, series.values, color="#0F4C5C", linewidth=1.8, label="Doanh số gốc (a10.csv)")
     ax.plot(rm.index, rm.values, color="#D95D39", linewidth=2.2, label="Trung bình trượt 12 tháng (Rolling Mean)")
     ax.fill_between(rm.index, rm - rs, rm + rs, color="#D95D39", alpha=0.14, label="Dải +/- 1 Std (12 tháng)")
-    _style_ax(ax, "Bài 1: Khám phá Chuỗi Thời gian Monthly Retail Sales (a10.csv)", "Thời gian (Tháng)", "Doanh số")
+    _style_ax(ax, "Bài 1: Khám phá Chuỗi Thời gian Monthly Retail Sales (a10.csv)", "Năm", "Doanh số")
+    _format_year_xaxis(ax)
     ax.legend(loc="upper left", frameon=True)
     plt.tight_layout()
     plt.savefig(out_path, dpi=150)
@@ -108,18 +117,20 @@ def plot_differencing_and_adf(
     _style_ax(
         axes[0],
         f"Bài 2: Chuỗi Gốc (ADF = {adf_raw['adf_stat']}, p-value = {adf_raw['p_value_rounded']} -> {raw_status})",
-        "Thời gian",
+        "Năm",
         "Giá trị gốc",
     )
+    _format_year_xaxis(axes[0])
 
     axes[1].plot(diff1_series.index, diff1_series.values, color="#D95D39", linewidth=1.5)
     axes[1].axhline(0.0, color="#1C1917", linestyle="--", linewidth=1.0, alpha=0.7)
     _style_ax(
         axes[1],
         f"Bài 3: Sau Sai phân Bậc 1 d=1 (ADF = {adf_diff1['adf_stat']}, p-value = {adf_diff1['p_value_rounded']} -> {diff1_status})",
-        "Thời gian",
+        "Năm",
         "Sai phân bậc 1",
     )
+    _format_year_xaxis(axes[1])
 
     plt.tight_layout()
     plt.savefig(out_path, dpi=150)
@@ -132,16 +143,16 @@ def plot_acf_pacf_stationary(
     out_path: Path,
     compact: bool = False,
 ) -> None:
-    """Plot ACF/PACF stems with flat 95% White Noise confidence band (+/- 1.96/sqrt(N))."""
-    acf_vals = acf_pacf_info["acf"]
-    pacf_vals = acf_pacf_info["pacf"]
+    """Plot ACF/PACF stems (lag >= 1, excluding lag 0) with flat 95% confidence band."""
+    acf_vals = np.asarray(acf_pacf_info["acf"], dtype="float64")[1:]
+    pacf_vals = np.asarray(acf_pacf_info["pacf"], dtype="float64")[1:]
     bound = float(acf_pacf_info["conf_bound"])
-    lags = np.arange(len(acf_vals))
+    lags = np.arange(1, len(acf_vals) + 1)
 
     fig, axes = plt.subplots(1, 2, figsize=(13, 5.2), dpi=150)
     titles = ("ACF", "PACF") if compact else (
-        "Hàm Tự tương quan (ACF)",
-        "Hàm Tự tương quan Riêng phần (PACF)",
+        "Hàm Tự tương quan (ACF, bỏ lag 0)",
+        "Hàm Tự tương quan Riêng phần (PACF, bỏ lag 0)",
     )
     for ax, vals, name in [
         (axes[0], acf_vals, titles[0]),
@@ -150,7 +161,8 @@ def plot_acf_pacf_stationary(
         ax.stem(lags, vals, linefmt="#0F4C5C", markerfmt="o", basefmt=" ")
         ax.axhline(0.0, color="#1C1917", linewidth=1.0)
         ax.axhspan(-bound, bound, color="#0F4C5C", alpha=0.16, label=f"Dải tin cậy 95% (+/-{bound})")
-        _style_ax(ax, name, "Độ trễ (Lag)", "Hệ số tương quan")
+        _style_ax(ax, name, "Độ trễ (Lag >= 1)", "Hệ số tương quan")
+        ax.set_xlim(0.4, len(lags) + 0.6)
         ax.set_ylim(-1.05, 1.05)
         ax.legend(loc="upper right", fontsize=8.5)
 
@@ -180,19 +192,23 @@ def plot_residual_diagnostics(
     _style_ax(
         axes[0, 0],
         f"Phần dư {model_res['model_name']} (Mean={diag['resid_mean']})",
-        "Thời gian",
+        "Năm",
         "Residual",
     )
+    _format_year_xaxis(axes[0, 0])
 
-    axes[0, 1].stem(lags, acf_vals, linefmt="#0F4C5C", markerfmt="o", basefmt=" ")
+    resid_acf = np.asarray(acf_vals, dtype="float64")[1:]
+    resid_lags = np.arange(1, len(resid_acf) + 1)
+    axes[0, 1].stem(resid_lags, resid_acf, linefmt="#0F4C5C", markerfmt="o", basefmt=" ")
     axes[0, 1].axhline(0.0, color="#1C1917", linewidth=1.0)
     axes[0, 1].axhspan(-bound, bound, color="#0F4C5C", alpha=0.14, label=f"+/-{bound}")
     _style_ax(
         axes[0, 1],
-        f"ACF Phần dư (Ljung-Box p={diag.get('lb_lag_10_pval', 'N/A')})",
-        "Lag",
+        f"ACF Phần dư (bỏ lag 0 | LB10 p={round(float(diag.get('lb_lag_10_pval', 0.0)), 4)})",
+        "Lag (>= 1)",
         "ACF",
     )
+    axes[0, 1].set_xlim(0.4, len(resid_lags) + 0.6)
     axes[0, 1].set_ylim(-1.05, 1.05)
     axes[0, 1].legend(loc="upper right", fontsize=9)
 
@@ -460,9 +476,11 @@ def plot_seasonal_diff_comparison(
     _style_ax(
         axes[1],
         f"Sai phân d=1, D=1, s=12 (ADF = {adf_seas['adf_stat']}, p = {adf_seas['p_value_rounded']} -> Đạt dừng mạnh)",
-        "Thời gian",
+        "Năm",
         "Diff(1) + Seasonal(12)",
     )
+    _format_year_xaxis(axes[0])
+    _format_year_xaxis(axes[1])
     plt.tight_layout()
     plt.savefig(out_path, dpi=150)
     plt.close(fig)

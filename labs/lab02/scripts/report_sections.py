@@ -7,6 +7,7 @@ from pathlib import Path
 import matplotlib
 
 matplotlib.use("Agg")
+import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
 import numpy as np
 
@@ -53,8 +54,10 @@ def _plot_adf_raw_visual(train, adf_raw, out_path: Path) -> None:
         label="Rolling Mean +/- 1 Std",
     )
     axes[0].set_title("AirPassengers gốc: Mean và Std đều tăng theo thời gian", fontsize=10.5, fontweight="bold")
-    axes[0].set_xlabel("Thời gian")
+    axes[0].set_xlabel("Năm")
     axes[0].set_ylabel("Số hành khách")
+    axes[0].xaxis.set_major_locator(mdates.YearLocator(1))
+    axes[0].xaxis.set_major_formatter(mdates.DateFormatter("%Y"))
     axes[0].grid(alpha=0.25)
     axes[0].legend(fontsize=8.5)
 
@@ -115,8 +118,10 @@ def _plot_diff2_adf(diff1, diff2, adf_d1, adf_d2, out_path: Path) -> None:
         fontsize=10.5,
         fontweight="bold",
     )
-    axes[1].set_xlabel("Thời gian")
+    axes[1].set_xlabel("Năm")
     axes[1].set_ylabel("diff2")
+    axes[1].xaxis.set_major_locator(mdates.YearLocator(1))
+    axes[1].xaxis.set_major_formatter(mdates.DateFormatter("%Y"))
     axes[1].grid(alpha=0.25)
 
     fig.tight_layout()
@@ -231,8 +236,10 @@ def _plot_th1_vs_th2_forecasts(train, test, forecasts, out_path: Path, title: st
 
     ax.axvline(test.index[0], color="#64748b", ls="--", lw=1.1, alpha=0.8)
     ax.set_title(title or "5.4 · Dự báo AirPassengers trên Test (29 tháng): TH1 vs TH2 Nâng cao", fontsize=11, fontweight="bold")
-    ax.set_xlabel("Thời gian")
+    ax.set_xlabel("Năm")
     ax.set_ylabel("Số hành khách")
+    ax.xaxis.set_major_locator(mdates.YearLocator(1))
+    ax.xaxis.set_major_formatter(mdates.DateFormatter("%Y"))
     ax.grid(alpha=0.25)
     ax.legend(loc="upper left", fontsize=8.8)
 
