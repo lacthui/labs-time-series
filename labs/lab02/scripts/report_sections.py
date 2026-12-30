@@ -448,13 +448,11 @@ def build_sections(summary, table, card, integrity, duo=None, code_drawer=None):
     def adf_table(key, names):
         rows = {row["name"]: row for row in datasets[key]["transformations"]}
         return table(
-            ["Chuỗi kiểm định", "Số mẫu", "used_lag", "N (ADF)", "ADF Statistic", "Ngưỡng tới hạn 5%", "p-value", "Kết luận (alpha = 0.05)"],
+            ["Chuỗi kiểm định", "N", "ADF Statistic", "Ngưỡng tới hạn 5%", "p-value", "Kết luận (alpha = 0.05)"],
             [
                 [
                     LABELS_VI.get(name, name),
                     rows[name]["count"],
-                    rows[name]["used_lag"],
-                    rows[name]["n_obs"],
                     rows[name]["adf_stat"],
                     rows[name]["crit_5pct"],
                     f'{rows[name]["p_value"]:.4g}',
@@ -494,7 +492,6 @@ def build_sections(summary, table, card, integrity, duo=None, code_drawer=None):
     plot_differencing_and_adf(a10_train, a10_d1_series, raw_a10, diff1_a10, assets_dir / "02_a10_diff1_adf.png")
     _plot_diff2_adf(a10_d1_series, a10_d2_series, diff1_a10, adf_d2_a10, assets_dir / "02d_a10_diff2_adf.png")
     plot_seasonal_diff_comparison(a10_d1_series, a10_d1_D1_series, diff1_a10, diff1_12_a10, assets_dir / "02b_a10_diff_seasonal_adf.png")
-    _plot_adf_autolag_aic(a10_train, a10_d1_D1_series, assets_dir / "02e_a10_adf_autolag_aic.png", dataset_label="a10")
     plot_acf_pacf_stationary(compute_acf_pacf_values(a10_d1_series, nlags=36), "Bài 4 (Sai phân d=1)", assets_dir / "03_a10_acf_pacf_diff1.png")
     plot_acf_pacf_stationary(compute_acf_pacf_values(a10_d1_D1_series, nlags=36), "TH2 Mùa vụ (d=1, D=1, s=12)", assets_dir / "04_a10_acf_pacf_seasonal.png")
     plot_residual_diagnostics(res_arima_121, assets_dir / "05c_a10_arima_d2_residuals.png")
@@ -621,8 +618,6 @@ def build_sections(summary, table, card, integrity, duo=None, code_drawer=None):
         return [
             label,
             int(len(series)),
-            int(adf_res["used_lag"]),
-            int(adf_res["n_obs"]),
             f"{h1.mean():.4f} -> {h2.mean():.4f}",
             f"{h1.var():.4f} -> {h2.var():.4f}",
             f"{series.var():.4f}",
@@ -632,7 +627,7 @@ def build_sections(summary, table, card, integrity, duo=None, code_drawer=None):
         ]
 
     bai3_table = table(
-        ["Chuỗi kiểm định (Train a10)", "Số mẫu", "used_lag", "N (ADF)", "Mean (Nửa 1 -> 2)", "Var (Nửa 1 -> 2)", "Var tổng", "ADF Stat", "ADF p-value", "Kết luận ADF"],
+        ["Chuỗi kiểm định (Train a10)", "N", "Mean (Nửa 1 -> 2)", "Var (Nửa 1 -> 2)", "Var tổng", "ADF Stat", "ADF p-value", "Kết luận ADF"],
         [
             _mean_var_adf_row("Chuỗi gốc (d=0)", a10_train, raw_a10),
             _mean_var_adf_row("Lần 1: Sai phân bậc 1 (d=1)", a10_d1_series, diff1_a10),
@@ -679,12 +674,6 @@ def build_sections(summary, table, card, integrity, duo=None, code_drawer=None):
             "Lần 2 (TH2) · Đồ thị & ADF sau sai phân thường + mùa vụ (d=1, D=1, s=12)",
             "TH2: d=1, D=1, s=12",
             f"ADF đạt p = {diff1_12_a10['p_value']:.3e} < 0.05 và triệt tiêu đỉnh mùa vụ, hạ Var xuống {a10_d1_D1_series.var():.4f} (nhỏ hơn TH1 hơn 12 lần).",
-        )
-        + hero(
-            "assets/02e_a10_adf_autolag_aic.png",
-            "Cơ chế nội bộ ADF: AIC tự động chọn số độ trễ used_lag (d=0: lag=14 vs TH2: lag=4)",
-            "ADF AUTOLAG (AIC)",
-            "Trên chuỗi gốc còn mùa vụ 12 tháng, ADF phải kéo used_lag lên 14; sau khi khử mùa vụ (TH2), đường AIC đạt đáy sớm tại used_lag = 4.",
         )
         + heading("Trả Lời 2 Câu Hỏi Bài 3", "HỎI ĐÁP")
         + qa_blocks(diff_qa),
